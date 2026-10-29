@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { resolve } from 'node:path';
 
 import { type DynamicModule, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ServeStaticModule, type ServeStaticModuleOptions } from '@nestjs/serve-static';
 import { LoggerModule } from 'nestjs-pino';
 import type { DestinationStream } from 'pino';
 
@@ -25,6 +27,17 @@ function requestIdOf(request: IncomingMessage, response: ServerResponse): string
   const requestId = typeof sent === 'string' && sent.length > 0 ? sent : randomUUID();
   response.setHeader(REQUEST_ID_HEADER, requestId);
   return requestId;
+}
+
+/** API-15: em produção a API serve a web compilada, com fallback SPA fora de `/api`. */
+function webAppServing(config: ConfigService<Env, true>): ServeStaticModuleOptions[] {
+  if (config.get('NODE_ENV', { infer: true }) !== 'production') return [];
+  return [
+    {
+      rootPath: resolve(config.get('WEB_DIST_DIR', { infer: true })),
+      exclude: ['/api/{*path}'],
+    },
+  ];
 }
 
 /** Raiz da composição. O env chega já validado por `parseEnv` (API-11). */
@@ -55,6 +68,7 @@ export class AppModule {
           },
         }),
         EventEmitterModule.forRoot(),
+        ServeStaticModule.forRootAsync({ inject: [ConfigService], useFactory: webAppServing }),
         SharedModule,
       ],
     };

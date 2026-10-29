@@ -554,8 +554,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `serve-static.int-spec.ts` (dist temporário): `/` e `/ranking` → `index.html`; `/api/x` → 404 problem json; fora de produção `/` → 404
-- [ ] Gate passa: `pnpm --filter api test:int`
+- [x] `serve-static.int-spec.ts` (dist temporário): `/` e `/ranking` → `index.html`; `/api/x` → 404 problem json; fora de produção `/` → 404
+- [x] Gate passa: `pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

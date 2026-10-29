@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 import type { INestApplication, Type } from '@nestjs/common';
+import { AbstractLoader, ExpressLoader } from '@nestjs/serve-static';
 import { Test } from '@nestjs/testing';
 
 import { AppModule, type LogDestination } from '../../../src/app.module.js';
@@ -91,6 +92,10 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     ],
     controllers: [...(options.controllers ?? [])],
   });
+  // Workaround: o TestingModule cria os providers antes do adapter HTTP existir, e o
+  // @nestjs/serve-static escolheria o NoopLoader. No `NestFactory.create` do main.ts o adapter já
+  // existe e o loader escolhido é este mesmo.
+  builder = builder.overrideProvider(AbstractLoader).useValue(new ExpressLoader());
   for (const override of options.overrides ?? []) {
     builder = builder.overrideProvider(override.provide).useValue(override.useValue);
   }
