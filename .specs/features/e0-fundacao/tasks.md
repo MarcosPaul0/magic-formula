@@ -535,8 +535,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `openapi.int-spec.ts`: 200 em `test`; 404 em `production`
-- [ ] Gate passa: `pnpm --filter api test:int`
+- [x] `openapi.int-spec.ts`: 200 em `test`; 404 em `production`
+- [x] Gate passa: `pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
