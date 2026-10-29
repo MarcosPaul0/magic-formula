@@ -306,8 +306,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Testes KERN-13..16 passam, inclusive rodando com `TZ=Pacific/Kiritimati` e `TZ=Etc/GMT+12`
-- [ ] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
+- [x] Testes KERN-13..16 passam, inclusive rodando com `TZ=Pacific/Kiritimati` e `TZ=Etc/GMT+12`
+- [x] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
 
 **Tests**: unit
 **Gate**: quick
