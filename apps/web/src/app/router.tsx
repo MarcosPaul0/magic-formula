@@ -2,6 +2,8 @@ import type { RouteObject } from 'react-router';
 
 import { AppShell } from './layouts/app-shell';
 
+import { NotFoundState } from '@/components/common/not-found-state';
+
 export const appRoutes: RouteObject[] = [
   {
     element: <AppShell />,
@@ -13,6 +15,7 @@ export const appRoutes: RouteObject[] = [
           return { Component: HomePage };
         },
       },
+      { path: '*', element: <NotFoundState /> },
     ],
   },
 ];
