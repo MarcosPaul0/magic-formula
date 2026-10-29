@@ -1,8 +1,9 @@
 import path from 'node:path';
 
 const LINTED_CODE = /^(apps|packages)\/.+\.(ts|tsx|js|mjs|cjs)$/;
-// Fixtures de arquitetura violam as regras de propósito e ficam fora do ESLint.
-const LINT_IGNORED = /\/test\/fixtures\//;
+// Fixtures de arquitetura violam as regras de propósito e o código gerado pelo shadcn CLI não é
+// editado; ambos ficam fora do ESLint (como nos eslint.config.js dos workspaces).
+const LINT_IGNORED = /\/test\/fixtures\/|^apps\/web\/src\/components\/ui\//;
 
 const quote = (files) => files.map((file) => JSON.stringify(file)).join(' ');
 

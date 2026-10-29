@@ -1,0 +1,10 @@
+{
+  "extends": "@mf/tsconfig/react.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client", "@testing-library/jest-dom/vitest"],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}
