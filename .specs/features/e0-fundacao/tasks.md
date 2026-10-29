@@ -592,9 +592,9 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `pnpm depcruise` passa no código real
-- [ ] Cada fixture reprova com a regra esperada
-- [ ] Gate passa: `pnpm build && pnpm typecheck && pnpm lint && pnpm depcruise && pnpm --filter api test:int`
+- [x] `pnpm depcruise` passa no código real
+- [x] Cada fixture reprova com a regra esperada
+- [x] Gate passa: `pnpm build && pnpm typecheck && pnpm lint && pnpm depcruise && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

@@ -1,6 +1,8 @@
 import path from 'node:path';
 
 const LINTED_CODE = /^(apps|packages)\/.+\.(ts|tsx|js|mjs|cjs)$/;
+// Fixtures de arquitetura violam as regras de propósito e ficam fora do ESLint.
+const LINT_IGNORED = /\/test\/fixtures\//;
 
 const quote = (files) => files.map((file) => JSON.stringify(file)).join(' ');
 
@@ -11,9 +13,10 @@ const quote = (files) => files.map((file) => JSON.stringify(file)).join(' ');
  */
 export default {
   '*': (absoluteFiles) => {
-    const linted = absoluteFiles.filter((file) =>
-      LINTED_CODE.test(path.relative(process.cwd(), file).split(path.sep).join('/')),
-    );
+    const linted = absoluteFiles.filter((file) => {
+      const relative = path.relative(process.cwd(), file).split(path.sep).join('/');
+      return LINTED_CODE.test(relative) && !LINT_IGNORED.test(relative);
+    });
     const commands = [];
     if (linted.length > 0) {
       commands.push(

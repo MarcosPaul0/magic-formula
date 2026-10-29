@@ -16,6 +16,8 @@ coverage/
 .turbo/
 *.tsbuildinfo
 generated/
+# Fixtures de arquitetura precisam de um client gerado falso (regra DB-04)
+!apps/api/test/fixtures/architecture/**/generated/
 
 # Playwright
 playwright-report/
