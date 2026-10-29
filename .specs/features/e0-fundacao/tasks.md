@@ -669,8 +669,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `app-shell.test.tsx`: cabeçalho, item "Início" com `aria-current`, home e banner
-- [ ] Gate passa: `pnpm turbo test --filter web`
+- [x] `app-shell.test.tsx`: cabeçalho, item "Início" com `aria-current`, home e banner
+- [x] Gate passa: `pnpm turbo test --filter web`
 
 **Tests**: unit
 **Gate**: quick
