@@ -439,8 +439,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Spec API-09 passa com `EventEmitter2` real
-- [ ] Gate passa: `pnpm turbo test --filter api`
+- [x] Spec API-09 passa com `EventEmitter2` real
+- [x] Gate passa: `pnpm turbo test --filter api`
 
 **Tests**: unit
 **Gate**: quick
