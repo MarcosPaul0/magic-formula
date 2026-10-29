@@ -1,10 +1,11 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 import type { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
 
-import { PrismaClient } from './generated/client.js';
+import { type Prisma, PrismaClient } from './generated/client.js';
 
 /** `file:` relativo resolve a partir do diretório de trabalho, como faz o Prisma CLI. */
 function toDatabasePath(databaseUrl: string): string {
@@ -13,6 +14,7 @@ function toDatabasePath(databaseUrl: string): string {
 
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly databasePath: string;
+  private readonly currentTransaction = new AsyncLocalStorage<Prisma.TransactionClient>();
 
   constructor(databaseUrl: string) {
     const databasePath = toDatabasePath(databaseUrl);
@@ -30,5 +32,14 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   async onModuleDestroy(): Promise<void> {
     await this.$disconnect();
+  }
+
+  /** patterns.md (Unit of Work): repositórios usam a transação corrente, se houver. */
+  client(): Prisma.TransactionClient {
+    return this.currentTransaction.getStore() ?? this;
+  }
+
+  runWithTransaction<T>(transaction: Prisma.TransactionClient, work: () => Promise<T>): Promise<T> {
+    return this.currentTransaction.run(transaction, work);
   }
 }

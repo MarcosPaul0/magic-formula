@@ -420,8 +420,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `unit-of-work.int-spec.ts`: commit em `Ok`; rollback em throw e em `Err`, conferido pelo client base
-- [ ] Gate passa: `pnpm --filter api test:int`
+- [x] `unit-of-work.int-spec.ts`: commit em `Ok`; rollback em throw e em `Err`, conferido pelo client base
+- [x] Gate passa: `pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
