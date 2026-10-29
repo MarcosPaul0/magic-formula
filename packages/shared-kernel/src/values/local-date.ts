@@ -41,8 +41,9 @@ export class LocalDate extends ValueObject<LocalDateProps> {
   }
 
   plusDays(days: number): LocalDate {
+    requireInteger('plusDays', days);
     const date = new Date((this.epochDay + days) * MS_PER_DAY);
-    return new LocalDate({
+    return LocalDate.fromArithmetic({
       year: date.getUTCFullYear(),
       month: date.getUTCMonth() + 1,
       day: date.getUTCDate(),
@@ -51,11 +52,23 @@ export class LocalDate extends ValueObject<LocalDateProps> {
 
   /** [Adaptação B3] Fim de mês inexistente vira o último dia do mês destino (aniversário do lote). */
   plusMonths(months: number): LocalDate {
+    requireInteger('plusMonths', months);
     const monthIndex = this.props.year * MONTHS_PER_YEAR + this.props.month - 1 + months;
     const year = Math.floor(monthIndex / MONTHS_PER_YEAR);
     const month = monthIndex - year * MONTHS_PER_YEAR + 1;
     const day = Math.min(this.props.day, daysInMonth(year, month));
-    return new LocalDate({ year, month, day });
+    return LocalDate.fromArithmetic({ year, month, day });
+  }
+
+  /** Resultado fora dos anos 1–9999 é bug do chamador: `of`/`parse` jamais o aceitariam. */
+  private static fromArithmetic(props: LocalDateProps): LocalDate {
+    const { year, month, day } = props;
+    if (!isValidDate(year, month, day)) {
+      throw new RangeError(
+        `LocalDate fora dos anos ${String(MIN_YEAR)}–${String(MAX_YEAR)}: ${String(year)}-${String(month)}-${String(day)}`,
+      );
+    }
+    return new LocalDate(props);
   }
 
   daysUntil(other: LocalDate): number {
@@ -96,6 +109,12 @@ function isValidDate(year: number, month: number, day: number): boolean {
   if (year < MIN_YEAR || year > MAX_YEAR) return false;
   if (month < 1 || month > MONTHS_PER_YEAR) return false;
   return day >= 1 && day <= daysInMonth(year, month);
+}
+
+function requireInteger(operation: string, amount: number): void {
+  if (!Number.isInteger(amount)) {
+    throw new RangeError(`LocalDate.${operation} espera um inteiro, recebeu ${String(amount)}`);
+  }
 }
 
 function pad(value: number, length: number): string {

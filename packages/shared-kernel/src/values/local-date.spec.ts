@@ -121,3 +121,41 @@ describe('KERN-16 LocalDate arithmetic and comparison independent of the host ti
     expect(date('2026-10-28').equals(date('2026-10-29'))).toBe(false);
   });
 });
+
+describe('KERN-14 LocalDate arithmetic never builds an impossible date', () => {
+  it.each([0.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    'throws RangeError on plusDays(%s), a programming error',
+    (days) => {
+      expect(() => date('2026-10-28').plusDays(days)).toThrow(RangeError);
+    },
+  );
+
+  it.each([0.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    'throws RangeError on plusMonths(%s), a programming error',
+    (months) => {
+      expect(() => date('2026-10-28').plusMonths(months)).toThrow(RangeError);
+    },
+  );
+
+  it.each([
+    ['9999-12-31', 1],
+    ['0001-01-01', -1],
+    ['2026-10-28', Number.MAX_SAFE_INTEGER],
+  ])('throws RangeError when %s plus %i days leaves years 1–9999', (start, days) => {
+    expect(() => date(start).plusDays(days)).toThrow(RangeError);
+  });
+
+  it.each([
+    ['9999-12-01', 1],
+    ['0001-01-31', -1],
+  ])('throws RangeError when %s plus %i months leaves years 1–9999', (start, months) => {
+    expect(() => date(start).plusMonths(months)).toThrow(RangeError);
+  });
+
+  it('reaches the first and last representable days', () => {
+    expect(date('9999-12-30').plusDays(1).toString()).toBe('9999-12-31');
+    expect(date('0001-01-02').plusDays(-1).toString()).toBe('0001-01-01');
+    expect(date('9999-11-30').plusMonths(1).toString()).toBe('9999-12-30');
+    expect(date('0001-02-28').plusMonths(-1).toString()).toBe('0001-01-28');
+  });
+});
