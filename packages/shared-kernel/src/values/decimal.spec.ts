@@ -56,21 +56,61 @@ describe('KERN-07 Decimal canonical form', () => {
     expect(product.toString()).toBe('0');
     expect(product.isNegative()).toBe(false);
   });
+
+  it.each([
+    ['1e1000', '1' + '0'.repeat(1000)],
+    ['-1e1000', '-1' + '0'.repeat(1000)],
+    ['1e-1000', '0.' + '0'.repeat(999) + '1'],
+  ])('accepts %s at the exponent bound and round-trips it', (input, canonical) => {
+    const value = decimal(input);
+
+    expect(value.toString()).toBe(canonical);
+    expect(decimal(value.toString()).equals(value)).toBe(true);
+  });
+
+  it.each([
+    ['1e1000', 'times', '10'],
+    ['1e-1000', 'times', '0.1'],
+    ['9e1000', 'plus', '1e1000'],
+    ['-9e1000', 'minus', '1e1000'],
+  ] as const)(
+    'throws RangeError when %s %s %s leaves the exponent bound',
+    (left, operation, right) => {
+      expect(() => decimal(left)[operation](decimal(right))).toThrow(RangeError);
+    },
+  );
+
+  it('throws RangeError when a division leaves the exponent bound', () => {
+    expect(() => decimal('1e1000').dividedBy(decimal('0.1'))).toThrow(RangeError);
+  });
 });
 
 describe('KERN-08 Decimal invalid input', () => {
-  it.each(['abc', '', 'NaN', 'Infinity', '-Infinity', '0x1A', '1,5', ' 1', '1.', '.5'])(
-    'returns DECIMAL_INVALID for %j',
-    (input) => {
-      const result = Decimal.fromString(input);
+  it.each([
+    'abc',
+    '',
+    'NaN',
+    'Infinity',
+    '-Infinity',
+    '0x1A',
+    '1,5',
+    ' 1',
+    '1.',
+    '.5',
+    '1e9999999999999999',
+    '-1e9999999999999999',
+    '1e1001',
+    '-1e1001',
+    '1e-1001',
+  ])('returns DECIMAL_INVALID for %j', (input) => {
+    const result = Decimal.fromString(input);
 
-      expect(result.ok).toBe(false);
-      if (result.ok) return;
-      expect(result.error.code).toBe('DECIMAL_INVALID');
-      expect(result.error.message).toContain('ponto como separador decimal');
-      expect(result.error.details).toEqual({ input });
-    },
-  );
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('DECIMAL_INVALID');
+    expect(result.error.message).toContain('ponto como separador decimal');
+    expect(result.error.details).toEqual({ input });
+  });
 });
 
 describe('KERN-09 Decimal division by zero', () => {

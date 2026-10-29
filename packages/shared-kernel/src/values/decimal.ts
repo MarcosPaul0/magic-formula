@@ -16,6 +16,16 @@ const Engine = DecimalJs.clone({
 /** Rejeita hex, `NaN`, `Infinity`, vírgula, espaços e vazio, que o decimal.js aceitaria. */
 const DECIMAL_PATTERN = /^-?\d+(\.\d+)?([eE][+-]?\d+)?$/;
 
+/**
+ * [Adaptação B3] |expoente| ≤ 1000: muito além de qualquer valor financeiro e mantém a forma
+ * canônica (`toFixed`, sem notação científica) com no máximo ~1000 dígitos.
+ */
+const MAX_EXPONENT = 1000;
+
+function isWithinBounds(value: DecimalJs): boolean {
+  return value.isFinite() && Math.abs(value.e) <= MAX_EXPONENT;
+}
+
 export type DecimalComparison = -1 | 0 | 1;
 
 /** RNF-PRE-01: aritmética financeira exata; `toString()` canônico para gravar como TEXT. */
@@ -28,7 +38,9 @@ export class Decimal extends ValueObject<{ value: DecimalJs }> {
 
   static fromString(input: string): Result<Decimal, InvalidDecimalError> {
     if (!DECIMAL_PATTERN.test(input)) return err(new InvalidDecimalError(input));
-    return ok(new Decimal(new Engine(input)));
+    const value = new Engine(input);
+    if (!isWithinBounds(value)) return err(new InvalidDecimalError(input));
+    return ok(new Decimal(value));
   }
 
   static fromInteger(value: number): Decimal {
@@ -41,20 +53,30 @@ export class Decimal extends ValueObject<{ value: DecimalJs }> {
   }
 
   plus(other: Decimal): Decimal {
-    return new Decimal(this.props.value.plus(other.props.value));
+    return Decimal.fromArithmetic(this.props.value.plus(other.props.value));
   }
 
   minus(other: Decimal): Decimal {
-    return new Decimal(this.props.value.minus(other.props.value));
+    return Decimal.fromArithmetic(this.props.value.minus(other.props.value));
   }
 
   times(other: Decimal): Decimal {
-    return new Decimal(this.props.value.times(other.props.value));
+    return Decimal.fromArithmetic(this.props.value.times(other.props.value));
   }
 
   dividedBy(divisor: Decimal): Result<Decimal, DivisionByZeroError> {
     if (divisor.isZero()) return err(new DivisionByZeroError());
-    return ok(new Decimal(this.props.value.dividedBy(divisor.props.value)));
+    return ok(Decimal.fromArithmetic(this.props.value.dividedBy(divisor.props.value)));
+  }
+
+  /** Resultado fora do limite de expoente é bug do chamador, não erro de negócio. */
+  private static fromArithmetic(value: DecimalJs): Decimal {
+    if (!isWithinBounds(value)) {
+      throw new RangeError(
+        `Resultado decimal fora do limite de expoente ±${String(MAX_EXPONENT)}: ${value.toString()}`,
+      );
+    }
+    return new Decimal(value);
   }
 
   compareTo(other: Decimal): DecimalComparison {
