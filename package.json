@@ -14,9 +14,15 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
-    "verify": "turbo run lint typecheck test build && prettier --check . && pnpm depcruise"
+    "verify": "turbo run lint typecheck test build && prettier --check . && pnpm depcruise",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4",
+    "eslint": "9.39.5",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.0",
     "prettier": "3.9.10",
     "turbo": "2.11.10"
   }
