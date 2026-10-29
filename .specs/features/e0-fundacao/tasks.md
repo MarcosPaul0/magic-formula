@@ -726,7 +726,7 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `bash docker/smoke-test.sh` passa (health 200, `/` com o shell, usuário não-root, porta só em 127.0.0.1)
+- [x] `bash docker/smoke-test.sh` passa (health 200, `/` com o shell, usuário não-root, porta só em 127.0.0.1)
 
 **Tests**: none
 **Gate**: build
