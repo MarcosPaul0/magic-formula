@@ -1,0 +1,11 @@
+// DB-01: um arquivo .prisma por bounded context nesta pasta; este guarda generator e datasource.
+generator client {
+  provider         = "prisma-client"
+  output           = "../../src/shared/infrastructure/prisma/generated"
+  moduleFormat     = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "sqlite"
+}

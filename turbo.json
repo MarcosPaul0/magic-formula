@@ -19,6 +19,14 @@
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
+    },
+    "prisma:generate": {
+      "inputs": ["prisma/**", "prisma.config.ts"],
+      "outputs": ["src/shared/infrastructure/prisma/generated/**"]
+    },
+    "test:int": {
+      "dependsOn": ["^build"],
+      "cache": false
     }
   }
 }

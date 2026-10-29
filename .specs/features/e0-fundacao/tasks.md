@@ -382,8 +382,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `database.int-spec.ts`: migração em diretório vazio cria o banco e registra a baseline; `journal_mode` = `wal`; diretório inexistente é criado
-- [ ] Gate passa: `pnpm --filter api test:int`
+- [x] `database.int-spec.ts`: migração em diretório vazio cria o banco e registra a baseline; `journal_mode` = `wal`; diretório inexistente é criado
+- [x] Gate passa: `pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

@@ -1,0 +1,1 @@
+-- Baseline da E0: nenhuma tabela ainda. Cada contexto adiciona as suas em migrações próprias.
