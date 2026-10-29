@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import type { INestApplication, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { AppModule } from '../../../src/app.module.js';
+import { AppModule, type LogDestination } from '../../../src/app.module.js';
 import { parseEnv, type RawEnv } from '../../../src/config/env.schema.js';
 import { configureApp } from '../../../src/configure-app.js';
 
@@ -61,6 +61,8 @@ export interface TestAppOptions {
   /** Controllers só de teste, registrados ao lado do `AppModule`. */
   readonly controllers?: readonly Type[];
   readonly overrides?: readonly ProviderOverride[];
+  /** Captura as linhas de log JSON em vez de escrevê-las no stdout. */
+  readonly logDestination?: LogDestination;
 }
 
 export interface TestApp {
@@ -81,7 +83,12 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     ...options.env,
   });
   let builder = Test.createTestingModule({
-    imports: [AppModule.forRoot(env)],
+    imports: [
+      AppModule.forRoot(
+        env,
+        options.logDestination ? { logDestination: options.logDestination } : {},
+      ),
+    ],
     controllers: [...(options.controllers ?? [])],
   });
   for (const override of options.overrides ?? []) {

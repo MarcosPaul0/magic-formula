@@ -516,8 +516,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `logging.int-spec.ts`: resposta ecoa `x-request-id` enviado e gera um quando ausente; linha de log capturada é JSON com `req.id`
-- [ ] Gate passa: `pnpm --filter api test:int`
+- [x] `logging.int-spec.ts`: resposta ecoa `x-request-id` enviado e gera um quando ausente; linha de log capturada é JSON com `req.id`
+- [x] Gate passa: `pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
