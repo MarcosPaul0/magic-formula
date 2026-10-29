@@ -5,6 +5,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
+import type { INestApplication, Type } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+
+import { AppModule } from '../../../src/app.module.js';
+import { parseEnv, type RawEnv } from '../../../src/config/env.schema.js';
+import { configureApp } from '../../../src/configure-app.js';
+
 const run = promisify(execFile);
 
 const API_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
@@ -41,4 +48,55 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   const database = await createTestDatabaseLocation();
   await migrateDatabase(database.databaseUrl);
   return database;
+}
+
+export interface ProviderOverride {
+  readonly provide: unknown;
+  readonly useValue: unknown;
+}
+
+export interface TestAppOptions {
+  /** Variáveis de ambiente cruas, validadas por `parseEnv` como no boot real. */
+  readonly env?: RawEnv;
+  /** Controllers só de teste, registrados ao lado do `AppModule`. */
+  readonly controllers?: readonly Type[];
+  readonly overrides?: readonly ProviderOverride[];
+}
+
+export interface TestApp {
+  readonly app: INestApplication;
+  /** URL real em que o app escuta (`http://127.0.0.1:<porta livre>`). */
+  readonly baseUrl: string;
+  readonly database: TestDatabase;
+  close(): Promise<void>;
+}
+
+/** `AppModule` + `configureApp` reais sobre um SQLite temporário migrado. */
+export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
+  const database = await createTestDatabase();
+  const env = parseEnv({
+    NODE_ENV: 'test',
+    LOG_LEVEL: 'silent',
+    DATABASE_URL: database.databaseUrl,
+    ...options.env,
+  });
+  let builder = Test.createTestingModule({
+    imports: [AppModule.forRoot(env)],
+    controllers: [...(options.controllers ?? [])],
+  });
+  for (const override of options.overrides ?? []) {
+    builder = builder.overrideProvider(override.provide).useValue(override.useValue);
+  }
+  const moduleRef = await builder.compile();
+  const app = configureApp(moduleRef.createNestApplication());
+  await app.listen(0, '127.0.0.1');
+  return {
+    app,
+    baseUrl: await app.getUrl(),
+    database,
+    close: async () => {
+      await app.close();
+      await database.cleanup();
+    },
+  };
 }

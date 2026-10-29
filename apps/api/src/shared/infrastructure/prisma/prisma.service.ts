@@ -34,6 +34,11 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     await this.$disconnect();
   }
 
+  /** API-02: falha quando o banco está inacessível. */
+  async ping(): Promise<void> {
+    await this.$queryRaw`SELECT 1`;
+  }
+
   /** patterns.md (Unit of Work): repositórios usam a transação corrente, se houver. */
   client(): Prisma.TransactionClient {
     return this.currentTransaction.getStore() ?? this;
