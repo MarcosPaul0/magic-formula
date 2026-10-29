@@ -1,0 +1,32 @@
+# Livro (direitos autorais) — nunca versionar
+docs/magic-formula.pdf
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Dados de runtime (banco SQLite e arquivos baixados)
+data/
+
+# Dependências e builds
+node_modules/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+generated/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Python (scripts das skills)
+__pycache__/
+*.pyc
+
+# Sistema e editores
+.DS_Store
+*.log
