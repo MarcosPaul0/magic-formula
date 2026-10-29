@@ -650,8 +650,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Teste WEB-01 compara o texto completo
-- [ ] Gate passa: `pnpm turbo test --filter web`
+- [x] Teste WEB-01 compara o texto completo
+- [x] Gate passa: `pnpm turbo test --filter web`
 
 **Tests**: unit
 **Gate**: quick
