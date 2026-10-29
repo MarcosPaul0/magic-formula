@@ -287,8 +287,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Testes KERN-12 passam
-- [ ] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
+- [x] Testes KERN-12 passam
+- [x] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
 
 **Tests**: unit
 **Gate**: quick
