@@ -41,9 +41,7 @@ describe('QUAL-02 base config forbids unsafe escapes', () => {
   });
 
   it('reports an error for a @ts-ignore comment', async () => {
-    const errors = await lint(
-      '// @ts-ignore\nexport const total: number = Number("1");\n',
-    );
+    const errors = await lint('// @ts-ignore\nexport const total: number = Number("1");\n');
 
     expect(errors).toContain('@typescript-eslint/ban-ts-comment');
   });

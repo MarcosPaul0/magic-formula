@@ -174,7 +174,7 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `pnpm lint` passa sem warnings
+- [x] `pnpm lint` passa sem warnings
 
 **Tests**: none
 **Gate**: build

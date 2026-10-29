@@ -1,0 +1,15 @@
+# Gerados
+pnpm-lock.yaml
+dist/
+coverage/
+generated/
+.turbo/
+playwright-report/
+test-results/
+
+# Documentação escrita à mão e artefatos de spec/skills: formatação fica com os autores
+docs/
+.claude/
+.specs/
+AGENTS.md
+CLAUDE.md
