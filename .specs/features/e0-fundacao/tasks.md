@@ -137,7 +137,7 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Flags exigidas presentes em `base.json` e herdadas pelos demais
+- [x] Flags exigidas presentes em `base.json` e herdadas pelos demais
 
 **Tests**: none
 **Gate**: build
