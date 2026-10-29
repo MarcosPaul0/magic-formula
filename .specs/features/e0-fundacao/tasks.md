@@ -325,8 +325,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Teste KERN-17 (tipo implementável com `FixedClock` local ao teste) passa
-- [ ] Cobertura ≥ 90% linhas e branches; `pnpm build` gera `dist`
+- [x] Teste KERN-17 (tipo implementável com `FixedClock` local ao teste) passa
+- [x] Cobertura ≥ 90% linhas e branches; `pnpm build` gera `dist`
 
 **Tests**: unit
 **Gate**: quick

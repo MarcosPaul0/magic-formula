@@ -168,6 +168,7 @@ packages/shared-kernel/src/
 ├── result/        # result.ts (Ok/Err), guard.ts
 ├── values/        # decimal.ts, money.ts, percentage.ts, local-date.ts, cnpj.ts, ticker.ts
 ├── time/          # clock.ts (interface)
+├── ports/         # unit-of-work.ts, domain-event-publisher.ts (application ports shared by every context)
 └── index.ts
 
 packages/contracts/src/
