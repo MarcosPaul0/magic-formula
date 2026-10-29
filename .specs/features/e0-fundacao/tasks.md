@@ -458,8 +458,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Specs unitários: 404 `NOT_FOUND`, 500 `INTERNAL_ERROR` sem stack, `*_NOT_FOUND`/`*_CONFLICT`/outro → 404/409/422
-- [ ] Gate passa: `pnpm turbo test --filter api`
+- [x] Specs unitários: 404 `NOT_FOUND`, 500 `INTERNAL_ERROR` sem stack, `*_NOT_FOUND`/`*_CONFLICT`/outro → 404/409/422
+- [x] Gate passa: `pnpm turbo test --filter api`
 
 **Tests**: unit
 **Gate**: quick
