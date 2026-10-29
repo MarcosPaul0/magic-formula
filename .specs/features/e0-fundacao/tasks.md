@@ -117,9 +117,9 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `pnpm install` passa no Node 24 e gera `pnpm-lock.yaml`
-- [ ] Com Node 23 o install aborta com erro de engine (walk)
-- [ ] Nenhum `package.json` tem `^`, `~` ou `*` fora de `workspace:*`
+- [x] `pnpm install` passa no Node 24 e gera `pnpm-lock.yaml`
+- [x] Com Node 23 o install aborta com erro de engine (walk)
+- [x] Nenhum `package.json` tem `^`, `~` ou `*` fora de `workspace:*`
 
 **Tests**: none
 **Gate**: build
@@ -988,7 +988,7 @@ Proof: `grep -q 'pnpm dev' README.md && grep -q 'docker compose up' README.md &&
 
 **Settled mid-build:** 2026-10-28 - pasta `packages/shared-kernel/src/ports/` aprovada (user: "1 - pode"); execução por sub-agentes (user: "2 - sub-agents"); Node 24 instalado (user: "3 - pronto")
 **Dispatched:** lote 1 (fase 1, T1–T6) - HEAD: sem repositório - 2026-10-28
-**Walked:** none
+**Walked:** T2/C2 - Node v23.5.0 (`~/.nvm/versions/node/v23.5.0`), `pnpm install --frozen-lockfile` numa cópia descartável de `package.json`/`.npmrc`/lockfile: `ERR_PNPM_UNSUPPORTED_ENGINE`, "Expected version: 24.x, Got: v23.5.0", exit 1
 
 ---
 

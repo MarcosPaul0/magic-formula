@@ -1,0 +1,22 @@
+{
+  "name": "magic-formula",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.29.2",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "verify": "turbo run lint typecheck test build && prettier --check . && pnpm depcruise"
+  },
+  "devDependencies": {
+    "turbo": "2.11.10"
+  }
+}
