@@ -137,6 +137,18 @@ describe('ARCH-05 cross-context imports', () => {
       fixture: 'cross-context-index-outside-adapters',
       rules: ['cross-context-only-from-adapters', 'application-only-domain-and-kernel'],
     },
+    {
+      fixture: 'cross-context-index-from-presentation',
+      rules: ['cross-context-only-from-adapters'],
+    },
+    {
+      fixture: 'cross-context-index-from-domain',
+      rules: ['cross-context-only-from-adapters', 'domain-only-own-domain-and-kernel'],
+    },
+    {
+      fixture: 'cross-context-index-from-persistence',
+      rules: ['cross-context-only-from-adapters'],
+    },
   ])('rejects $fixture', expectViolations);
 });
 
