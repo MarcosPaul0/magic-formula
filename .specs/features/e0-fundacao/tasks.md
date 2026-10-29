@@ -762,7 +762,7 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Seções presentes e conferidas pelo comando da C70
+- [x] Seções presentes e conferidas pelo comando da C70
 
 **Tests**: none
 **Gate**: build
