@@ -155,8 +155,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `index.spec.ts` prova que `any`, `!` e `@ts-ignore` geram erro e que código limpo passa
-- [ ] Gate passa: `pnpm turbo test --filter @mf/eslint-config`
+- [x] `index.spec.ts` prova que `any`, `!` e `@ts-ignore` geram erro e que código limpo passa
+- [x] Gate passa: `pnpm turbo test --filter @mf/eslint-config`
 
 **Tests**: unit
 **Gate**: quick
