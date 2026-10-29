@@ -707,8 +707,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Todos os testes e2e passam
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int && pnpm --filter e2e test`
+- [x] Todos os testes e2e passam
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int && pnpm --filter e2e test`
 
 **Tests**: e2e
 **Gate**: full
@@ -988,7 +988,7 @@ Proof: `grep -q 'pnpm dev' README.md && grep -q 'docker compose up' README.md &&
 
 **Settled mid-build:** 2026-10-28 - pasta `packages/shared-kernel/src/ports/` aprovada (user: "1 - pode"); execução por sub-agentes (user: "2 - sub-agents"); Node 24 instalado (user: "3 - pronto")
 **Dispatched:** lote 1 (fase 1, T1–T6) - HEAD: sem repositório - 2026-10-28 - returned (T1–T6 ok); lote 2 (fase 2, T7–T13) - HEAD: d6e840f - 2026-10-28 - returned (T7–T13 ok); lote 3 (fase 3, T14–T21) - HEAD: 041da45 - 2026-10-28 - returned (T14–T21 ok); lote 4 (fase 4, T22–T27) - HEAD: bebbac4 - 2026-10-28 - returned (T22–T27 ok); lote 5 (fases 5–6, T28–T36) - HEAD: 8bd7c6d - 2026-10-28
-**Walked:** T2/C2 - Node v23.5.0 (`~/.nvm/versions/node/v23.5.0`), `pnpm install --frozen-lockfile` numa cópia descartável de `package.json`/`.npmrc`/lockfile: `ERR_PNPM_UNSUPPORTED_ENGINE`, "Expected version: 24.x, Got: v23.5.0", exit 1; T6/C61 - staged `commitlint.config.mjs` mal formatado (aspas duplas, espaços) e `packages/eslint-config/src/index.ts` com exports fora de ordem; `pnpm exec lint-staged` (o mesmo do pre-commit) rodou `eslint --fix` só no arquivo de `packages/` e `prettier --write` em todos, restageou ambos corrigidos (exit 0); o commit da T6 passou pelos hooks pre-commit e commit-msg; T22 - `pnpm turbo build --filter api` + `node dist/main.js` (sem `HOST`, `DATABASE_URL` no scratchpad): `curl -i http://127.0.0.1:3000/api/health` → `HTTP/1.1 200 OK` `{"status":"ok","database":"up"}`; `ss -ltnp` mostrou só `127.0.0.1:3000`; processo parado
+**Walked:** T2/C2 - Node v23.5.0 (`~/.nvm/versions/node/v23.5.0`), `pnpm install --frozen-lockfile` numa cópia descartável de `package.json`/`.npmrc`/lockfile: `ERR_PNPM_UNSUPPORTED_ENGINE`, "Expected version: 24.x, Got: v23.5.0", exit 1; T6/C61 - staged `commitlint.config.mjs` mal formatado (aspas duplas, espaços) e `packages/eslint-config/src/index.ts` com exports fora de ordem; `pnpm exec lint-staged` (o mesmo do pre-commit) rodou `eslint --fix` só no arquivo de `packages/` e `prettier --write` em todos, restageou ambos corrigidos (exit 0); o commit da T6 passou pelos hooks pre-commit e commit-msg; T22 - `pnpm turbo build --filter api` + `node dist/main.js` (sem `HOST`, `DATABASE_URL` no scratchpad): `curl -i http://127.0.0.1:3000/api/health` → `HTTP/1.1 200 OK` `{"status":"ok","database":"up"}`; `ss -ltnp` mostrou só `127.0.0.1:3000`; processo parado; T33/edge case 2 - `PLAYWRIGHT_BROWSERS_PATH=<diretório vazio no scratchpad> pnpm --filter e2e test`: "browserType.launch: Executable doesn't exist" com a dica `pnpm exec playwright install`, 8 failed / 1 passed (MONO-04 não abre navegador), exit 1, nada pulado
 
 ---
 

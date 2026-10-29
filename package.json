@@ -12,9 +12,9 @@
     "build": "turbo run build",
     "lint": "turbo run lint && prettier --check .",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
+    "test": "turbo run test --filter=!e2e",
     "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
-    "verify": "turbo run lint typecheck test build && prettier --check . && pnpm depcruise",
+    "verify": "turbo run lint typecheck build && pnpm test && prettier --check . && pnpm depcruise",
     "prepare": "husky"
   },
   "devDependencies": {
