@@ -344,8 +344,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Specs aceitam/rejeitam os formatos de API-01/02 e Problem Details
-- [ ] Gate passa: `pnpm turbo test --filter @mf/contracts`
+- [x] Specs aceitam/rejeitam os formatos de API-01/02 e Problem Details
+- [x] Gate passa: `pnpm turbo test --filter @mf/contracts`
 
 **Tests**: unit
 **Gate**: quick
@@ -987,7 +987,7 @@ Proof: `grep -q 'pnpm dev' README.md && grep -q 'docker compose up' README.md &&
 ## Handoff
 
 **Settled mid-build:** 2026-10-28 - pasta `packages/shared-kernel/src/ports/` aprovada (user: "1 - pode"); execução por sub-agentes (user: "2 - sub-agents"); Node 24 instalado (user: "3 - pronto")
-**Dispatched:** lote 1 (fase 1, T1–T6) - HEAD: sem repositório - 2026-10-28 - returned (T1–T6 ok); lote 2 (fase 2, T7–T13) - HEAD: d6e840f - 2026-10-28
+**Dispatched:** lote 1 (fase 1, T1–T6) - HEAD: sem repositório - 2026-10-28 - returned (T1–T6 ok); lote 2 (fase 2, T7–T13) - HEAD: d6e840f - 2026-10-28 - returned (T7–T13 ok); lote 3 (fase 3, T14–T21) - HEAD: 041da45 - 2026-10-28
 **Walked:** T2/C2 - Node v23.5.0 (`~/.nvm/versions/node/v23.5.0`), `pnpm install --frozen-lockfile` numa cópia descartável de `package.json`/`.npmrc`/lockfile: `ERR_PNPM_UNSUPPORTED_ENGINE`, "Expected version: 24.x, Got: v23.5.0", exit 1; T6/C61 - staged `commitlint.config.mjs` mal formatado (aspas duplas, espaços) e `packages/eslint-config/src/index.ts` com exports fora de ordem; `pnpm exec lint-staged` (o mesmo do pre-commit) rodou `eslint --fix` só no arquivo de `packages/` e `prettier --write` em todos, restageou ambos corrigidos (exit 0); o commit da T6 passou pelos hooks pre-commit e commit-msg
 
 ---
