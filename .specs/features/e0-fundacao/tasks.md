@@ -363,8 +363,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `env.schema.spec.ts`: `PORT=abc` lança mencionando `PORT`; `HOST` padrão `127.0.0.1`
-- [ ] Gate passa: `pnpm turbo test --filter api`
+- [x] `env.schema.spec.ts`: `PORT=abc` lança mencionando `PORT`; `HOST` padrão `127.0.0.1`
+- [x] Gate passa: `pnpm turbo test --filter api`
 
 **Tests**: unit
 **Gate**: quick
