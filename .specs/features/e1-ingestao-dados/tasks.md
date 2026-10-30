@@ -880,15 +880,15 @@ T43 → T44
 
 **Done when**:
 
-- [ ] REG-02 coberto por teste nomeado com o ID
-- [ ] REG-03 coberto por teste nomeado com o ID
-- [ ] REG-04 coberto por teste nomeado com o ID
-- [ ] REG-05 coberto por teste nomeado com o ID
-- [ ] REG-06 coberto por teste nomeado com o ID
-- [ ] REG-07 coberto por teste nomeado com o ID
-- [ ] REG-11 coberto por teste nomeado com o ID
-- [ ] REG-12 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] REG-02 coberto por teste nomeado com o ID
+- [x] REG-03 coberto por teste nomeado com o ID
+- [x] REG-04 coberto por teste nomeado com o ID
+- [x] REG-05 coberto por teste nomeado com o ID
+- [x] REG-06 coberto por teste nomeado com o ID
+- [x] REG-07 coberto por teste nomeado com o ID
+- [x] REG-11 coberto por teste nomeado com o ID
+- [x] REG-12 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
