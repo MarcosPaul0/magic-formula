@@ -54,6 +54,7 @@ A API lê as variáveis do ambiente do processo e valida tudo no boot (`apps/api
 | `PORT`         | `3000`                   | Porta HTTP                                                     |
 | `DATABASE_URL` | `file:../../data/app.db` | Arquivo SQLite, relativo a `apps/api`                          |
 | `LOG_LEVEL`    | `info`                   | `fatal`, `error`, `warn`, `info`, `debug`, `trace` ou `silent` |
+| `RAW_DATA_DIR` | `../../data/raw`         | Arquivos brutos baixados ou enviados, relativo a `apps/api`    |
 | `WEB_DIST_DIR` | `../web/dist`            | Web compilada servida pela API quando `NODE_ENV=production`    |
 
 ## Uso pessoal

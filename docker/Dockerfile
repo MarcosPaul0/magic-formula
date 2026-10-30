@@ -22,6 +22,7 @@ ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
     DATABASE_URL=file:/app/data/app.db \
+    RAW_DATA_DIR=/app/data/raw \
     WEB_DIST_DIR=/app/web \
     PATH=/app/api/node_modules/.bin:$PATH
 WORKDIR /app/api

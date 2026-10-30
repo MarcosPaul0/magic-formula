@@ -7,6 +7,8 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
   // Relativo a apps/api: o banco fica em <raiz>/data/app.db.
   DATABASE_URL: z.string().startsWith('file:').default('file:../../data/app.db'),
+  // Relativo a apps/api: os arquivos brutos ficam em <raiz>/data/raw.
+  RAW_DATA_DIR: z.string().min(1).default('../../data/raw'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   WEB_DIST_DIR: z.string().min(1).default('../web/dist'),
 });

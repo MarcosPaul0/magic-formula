@@ -55,6 +55,7 @@ describe('API-12 parseEnv', () => {
       HOST: '127.0.0.1',
       PORT: 3000,
       DATABASE_URL: 'file:../../data/app.db',
+      RAW_DATA_DIR: '../../data/raw',
       LOG_LEVEL: 'info',
       WEB_DIST_DIR: '../web/dist',
     });
