@@ -5,6 +5,7 @@ import {
   DataStatusError,
   DataStatusSkeleton,
 } from '../components/data-status-card';
+import { ImportInstructions } from '../components/import-instructions';
 import { UpdateDataButton } from '../components/update-data-button';
 
 function DataStatusSection() {
@@ -32,6 +33,10 @@ export function DataPage() {
         <UpdateDataButton />
       </div>
       <DataStatusSection />
+      <section id="envio-manual" className="flex scroll-mt-4 flex-col gap-4">
+        <h2 className="text-title-md">Envio manual</h2>
+        <ImportInstructions />
+      </section>
     </section>
   );
 }

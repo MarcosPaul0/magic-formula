@@ -22,7 +22,8 @@ const startAccepted = () =>
 const button = () => screen.findByRole('button', { name: 'Atualizar dados' });
 
 const sourceRow = (name: string): HTMLElement => {
-  const row = screen.getByText(name).closest('li');
+  const progress = screen.getByRole('list', { name: 'Andamento por fonte' });
+  const row = within(progress).getByText(name).closest('li');
   if (!row) throw new Error(`sem linha para ${name}`);
   return row;
 };
