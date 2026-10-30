@@ -320,6 +320,45 @@ describe('HttpDownloader', () => {
     });
   });
 
+  describe('DL-10 redirects', () => {
+    const redirectTo =
+      (location: string): Respond =>
+      (response) => {
+        response.writeHead(302, { location }).end();
+      };
+
+    it('refuses a redirect to another host without contacting it', async () => {
+      responses = [redirectTo(url('/fora.zip', 'localhost')), fileBody('nunca')];
+
+      const result = await downloader.download(url(), {});
+
+      expect(requests).toHaveLength(1);
+      expect(result).toMatchObject({ ok: false, error: { code: 'DOWNLOAD_FAILED' } });
+      if (result.ok) return;
+      expect(result.error.message).toContain('outro servidor');
+      expect(await readdir(directory)).toEqual([]);
+    });
+
+    it('follows a redirect within the same host, waiting the interval between requests', async () => {
+      responses = [redirectTo('/novo.zip'), fileBody('conteúdo')];
+
+      const outcome = expectOutcome(await downloader.download(url(), {}));
+
+      expect(requests.map((request) => request.path)).toEqual(['/arquivo.zip', '/novo.zip']);
+      expect(outcome).toMatchObject({ kind: 'file', fileName: 'arquivo.zip' });
+      expect(time.sleeps).toEqual([1_000]);
+    });
+
+    it('gives up on an endless redirect within the host', async () => {
+      responses = [redirectTo('/arquivo.zip')];
+
+      const result = await downloader.download(url(), {});
+
+      expect(result.ok).toBe(false);
+      expect(requests).toHaveLength(6);
+    });
+  });
+
   describe('DL-08 client errors', () => {
     it.each([400, 401, 403, 410, 429])('fails on %i without retrying', async (status) => {
       responses = [plainStatus(status)];

@@ -15,6 +15,8 @@ const MIN_INTERVAL_PER_HOST_MS = 1_000;
 const MAX_RETRIES = 3;
 const RETRY_BASE_DELAY_MS = 1_000;
 const DEFAULT_REQUEST_TIMEOUT_MS = 10 * 60 * 1000;
+const MAX_REDIRECTS = 5;
+const REDIRECT_STATUSES: readonly number[] = [301, 302, 303, 307, 308];
 
 export interface DownloadValidators {
   readonly etag?: string | undefined;
@@ -84,14 +86,37 @@ export class HttpDownloader {
 
   private async attempt(url: string, validators: DownloadValidators): Promise<AttemptResult> {
     try {
-      const response = await fetch(url, {
-        headers: this.requestHeaders(validators),
-        signal: AbortSignal.timeout(this.requestTimeoutMs),
-      });
-      return await this.handleResponse(url, response);
+      return await this.followRedirectsWithinHost(url, validators);
     } catch (error) {
       return { kind: 'retry', reason: error instanceof Error ? error.message : String(error) };
     }
+  }
+
+  /** DL-10: o `fetch` seguiria o redirect sozinho e contataria um host fora da lista fechada. */
+  private async followRedirectsWithinHost(
+    url: string,
+    validators: DownloadValidators,
+  ): Promise<AttemptResult> {
+    const { host } = new URL(url);
+    let current = url;
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+      if (hop > 0) await this.waitForHostSlot(host);
+      const response = await fetch(current, {
+        headers: this.requestHeaders(validators),
+        redirect: 'manual',
+        signal: AbortSignal.timeout(this.requestTimeoutMs),
+      });
+      if (!REDIRECT_STATUSES.includes(response.status)) return this.handleResponse(url, response);
+      await response.body?.cancel();
+      const target = new URL(response.headers.get('location') ?? '', current);
+      if (target.host !== host) {
+        const reason = `a fonte redirecionou para outro servidor (${target.host})`;
+        return { kind: 'done', result: err(new DownloadFailedError(url, reason)) };
+      }
+      current = target.href;
+    }
+    const reason = 'a fonte redirecionou vezes demais';
+    return { kind: 'done', result: err(new DownloadFailedError(url, reason)) };
   }
 
   private requestHeaders(validators: DownloadValidators): Record<string, string> {
