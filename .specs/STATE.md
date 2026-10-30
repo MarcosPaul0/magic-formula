@@ -18,6 +18,14 @@
 - **Date**: 2026-10-28
 - **Status**: active
 
+### AD-003
+- **Decision**: A CI remota fica fora por enquanto (user: "sem ci por hora"). "A CI passa", no DoD da E0, não bloqueia a etapa; vale `pnpm verify` local. `.github/workflows/ci.yml` continua no repositório, sem nunca ter rodado.
+- **Reason**: O repositório não tem remote.
+- **Trade-off**: Nada garante os gates fora da máquina local, e o workflow segue sem prova de execução real.
+- **Scope**: monorepo inteiro.
+- **Date**: 2026-10-30
+- **Status**: active
+
 ## Handoff
 
 _vazio_
