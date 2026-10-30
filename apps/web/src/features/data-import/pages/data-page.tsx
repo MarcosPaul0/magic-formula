@@ -5,6 +5,7 @@ import {
   DataStatusError,
   DataStatusSkeleton,
 } from '../components/data-status-card';
+import { UpdateDataButton } from '../components/update-data-button';
 
 function DataStatusSection() {
   const status = useDataStatus();
@@ -28,6 +29,7 @@ export function DataPage() {
     <section data-testid="data-page" className="flex min-w-0 flex-col gap-6 p-4 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-title-lg font-normal">Dados</h1>
+        <UpdateDataButton />
       </div>
       <DataStatusSection />
     </section>
