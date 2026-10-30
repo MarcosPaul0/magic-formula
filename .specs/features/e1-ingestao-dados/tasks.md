@@ -644,12 +644,12 @@ T43 → T44
 
 **Done when**:
 
-- [ ] REL-01 coberto por teste nomeado com o ID
-- [ ] REL-02 coberto por teste nomeado com o ID
-- [ ] REL-03 coberto por teste nomeado com o ID
-- [ ] REL-08 coberto por teste nomeado com o ID
-- [ ] REG-01 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] REL-01 coberto por teste nomeado com o ID
+- [x] REL-02 coberto por teste nomeado com o ID
+- [x] REL-03 coberto por teste nomeado com o ID
+- [x] REL-08 coberto por teste nomeado com o ID
+- [x] REG-01 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
