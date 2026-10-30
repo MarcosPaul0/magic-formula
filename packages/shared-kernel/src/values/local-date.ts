@@ -7,6 +7,10 @@ const MONTHS_PER_YEAR = 12;
 const MIN_YEAR = 1;
 const MAX_YEAR = 9999;
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DAYS_PER_WEEK = 7;
+/** 1970-01-01, dia-época zero, foi uma quinta-feira. */
+const EPOCH_DAY_OF_WEEK_OFFSET = 3;
+const SATURDAY = 6;
 
 export type LocalDateComparison = -1 | 0 | 1;
 
@@ -86,6 +90,20 @@ export class LocalDate extends ValueObject<LocalDateProps> {
 
   isAfter(other: LocalDate): boolean {
     return this.epochDay > other.epochDay;
+  }
+
+  get year(): number {
+    return this.props.year;
+  }
+
+  /** ISO 8601: 1 = segunda-feira, 7 = domingo. */
+  dayOfWeek(): number {
+    const daysSinceMonday = this.epochDay + EPOCH_DAY_OF_WEEK_OFFSET;
+    return (((daysSinceMonday % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK) + 1;
+  }
+
+  isWeekday(): boolean {
+    return this.dayOfWeek() < SATURDAY;
   }
 
   override toString(): string {
