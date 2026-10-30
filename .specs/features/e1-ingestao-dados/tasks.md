@@ -419,11 +419,11 @@ T43 → T44
 
 **Done when**:
 
-- [ ] FCA-01 coberto por teste nomeado com o ID
-- [ ] FCA-02 coberto por teste nomeado com o ID
-- [ ] FCA-03 coberto por teste nomeado com o ID
-- [ ] FCA-04 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] FCA-01 coberto por teste nomeado com o ID
+- [x] FCA-02 coberto por teste nomeado com o ID
+- [x] FCA-03 coberto por teste nomeado com o ID
+- [x] FCA-04 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
