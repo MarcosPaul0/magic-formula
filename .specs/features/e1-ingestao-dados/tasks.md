@@ -497,8 +497,8 @@ T43 → T44
 
 **Done when**:
 
-- [ ] BEN-02 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] BEN-02 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
