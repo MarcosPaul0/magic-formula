@@ -539,10 +539,10 @@ T43 → T44
 
 **Done when**:
 
-- [ ] SET-01 coberto por teste nomeado com o ID
-- [ ] SET-02 coberto por teste nomeado com o ID
-- [ ] SET-03 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] SET-01 coberto por teste nomeado com o ID
+- [x] SET-02 coberto por teste nomeado com o ID
+- [x] SET-03 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
