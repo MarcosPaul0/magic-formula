@@ -990,8 +990,8 @@ T43 → T44
 
 **Done when**:
 
-- [ ] END-05 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int && pnpm --filter e2e test`
+- [x] END-05 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int && pnpm --filter e2e test`
 
 **Tests**: e2e
 **Gate**: full

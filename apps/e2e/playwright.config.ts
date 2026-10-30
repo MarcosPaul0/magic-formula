@@ -1,11 +1,22 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { defineConfig, devices } from '@playwright/test';
 
 const isCI = Boolean(process.env.CI);
+
+/**
+ * A API dos testes nunca toca em `data/app.db` nem nas fontes reais. Os workers relêem este
+ * arquivo; a variável faz todos verem a mesma pasta temporária criada pelo processo principal.
+ */
+const e2eDataDir = (process.env.MF_E2E_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'mf-e2e-')));
 
 /** Fluxos críticos na web real: API e web em modo dev, só Chromium. */
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.e2e.ts',
+  globalTeardown: './global-teardown.ts',
   forbidOnly: isCI,
   reporter: isCI ? 'github' : 'list',
   use: {
@@ -15,10 +26,19 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
+      // O script `dev` aplica as migrações no banco temporário antes de subir.
       command: 'pnpm --filter api dev',
       url: 'http://127.0.0.1:3000/api/health',
-      reuseExistingServer: !isCI,
+      // SPEC_DEVIATION: não reaproveita a API, ao contrário da web.
+      // Reason: uma API de desenvolvimento já no ar gravaria o upload do teste em `data/app.db`.
+      // Com a porta ocupada, o Playwright para e avisa.
+      reuseExistingServer: false,
       timeout: 120_000,
+      env: {
+        DATABASE_URL: `file:${join(e2eDataDir, 'app.db')}`,
+        RAW_DATA_DIR: join(e2eDataDir, 'raw'),
+        MARKET_DATA_SCHEDULE_ENABLED: 'false',
+      },
     },
     {
       command: 'pnpm --filter web dev',
