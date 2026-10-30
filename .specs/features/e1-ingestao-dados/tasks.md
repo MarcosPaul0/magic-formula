@@ -209,9 +209,9 @@ T43 → T44
 
 **Done when**:
 
-- [ ] UPL-09 coberto por teste nomeado com o ID
-- [ ] UPL-10 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] UPL-09 coberto por teste nomeado com o ID
+- [x] UPL-10 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
