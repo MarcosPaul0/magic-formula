@@ -17,7 +17,17 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` sobe a API em `http://127.0.0.1:3000` e a web em `http://localhost:5173`. A web repassa `/api` para a API, então `http://localhost:5173/api/health` responde pelo proxy. O banco SQLite fica em `data/app.db`, criado na primeira execução.
+`pnpm dev` aplica as migrações e sobe a API em `http://127.0.0.1:3000` e a web em `http://localhost:5173`. A web repassa `/api` para a API, então `http://localhost:5173/api/health` responde pelo proxy. O banco SQLite fica em `data/app.db`, criado na primeira execução.
+
+## Como importar dados
+
+Abra `/dados` (item **Dados** no menu). A tela mostra o último pregão, o último ITR/DFP recebido, a última importação do cadastro e o histórico de importações.
+
+- **Atualizar dados:** baixa das fontes oficiais o cadastro, o FCA, os ITR e DFP do ano corrente e dos 2 anteriores, o COTAHIST e o CDI. A tela mostra o andamento por fonte. Uma fonte com falha não impede as outras, e a mensagem aponta o envio manual. A primeira carga baixa centenas de MB e leva alguns minutos.
+- **Envio manual:** siga o passo a passo da tela, arraste os arquivos ou use **Selecionar arquivos**, confira a prévia e use **Confirmar importação**. É o único caminho para o Ibovespa e a classificação setorial da B3. Prévias não confirmadas expiram em 24 horas.
+- **Agendamento:** com a API no ar, as atualizações rodam sozinhas nos horários da tabela de variáveis de ambiente, salvo com `MARKET_DATA_SCHEDULE_ENABLED=false`.
+
+Importar o mesmo arquivo de novo não muda nada: ele fica registrado no histórico como "Já importado". Os arquivos brutos ficam em `data/raw/`.
 
 ## Scripts
 

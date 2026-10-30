@@ -10,16 +10,16 @@ Liga cada requisito à regra da metodologia ([01](01-metodologia-do-livro.md)) e
 
 | Requisito | Etapa | Origem | Regra (01) | Páginas do livro | Status |
 |---|---|---|---|---|---|
-| RF-ING-01 | E1 | Livro + Sistema | M-03 | nota 48 (p. 148) — LTM e balanço mais recente | Pendente |
-| RF-ING-02 | E1 | Livro | M-04 | nota 11 (p. 139) — empresas listadas na B3 | Pendente |
-| RF-ING-03 | E1 | Livro | M-04 | p. 105; nota 47 (p. 147) — excluir estrangeiras/BDR | Pendente |
-| RF-ING-04 | E1 | Livro | M-03, M-04 | nota 48 (p. 148) — preço de fechamento; liquidez | Pendente |
-| RF-ING-05 | E1 | Adaptação B3 | M-07 | p. 24–26, p. 43 — comparação com título do governo | Pendente |
-| RF-ING-06 | E1 | Adaptação B3 | M-07 | p. 53 — comparação com média de mercado / índice | Pendente |
-| RF-ING-07 | E1 | Sistema | — | — | Pendente |
+| RF-ING-01 | E1 | Livro + Sistema | M-03 | nota 48 (p. 148) — LTM e balanço mais recente | Implementado |
+| RF-ING-02 | E1 | Livro | M-04 | nota 11 (p. 139) — empresas listadas na B3 | Implementado |
+| RF-ING-03 | E1 | Livro | M-04 | p. 105; nota 47 (p. 147) — excluir estrangeiras/BDR | Implementado |
+| RF-ING-04 | E1 | Livro | M-03, M-04 | nota 48 (p. 148) — preço de fechamento; liquidez | Implementado |
+| RF-ING-05 | E1 | Adaptação B3 | M-07 | p. 24–26, p. 43 — comparação com título do governo | Implementado |
+| RF-ING-06 | E1 | Adaptação B3 | M-07 | p. 53 — comparação com média de mercado / índice | Implementado |
+| RF-ING-07 | E1 | Sistema | — | — | Implementado |
 | RF-ING-08 | E7 | Livro | M-06 | nota 44 (p. 147) — Fundamentus/Guiainvest | Pendente |
-| RF-ING-09 | E1 | Sistema | — | — | Pendente |
-| RF-ING-10 | E1 | Sistema | — | — | Pendente |
+| RF-ING-09 | E1 | Sistema | — | — | Implementado |
+| RF-ING-10 | E1 | Sistema | — | — | Implementado |
 | RF-UNI-01 | E2 | Livro | M-04 | p. 51; p. 105; notas 12 (p. 139) e 48 (p. 148) | Pendente |
 | RF-UNI-02 | E2 | Livro | M-04 | p. 105; nota 48 (p. 148) — financeiras e utilities | Pendente |
 | RF-UNI-03 | E2 | Livro + Adaptação B3 | M-04 | p. 55–56; p. 103–104 (Passo 2); nota 48 | Pendente |

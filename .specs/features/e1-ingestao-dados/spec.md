@@ -333,107 +333,107 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| STM-01 | P1: Demonstrações (RF-ING-01) | Design | Pending |
-| STM-02 | P1: Demonstrações (RF-ING-01 CA3) | Design | Pending |
-| STM-03 | P1: Demonstrações (DoD) | Design | Pending |
-| STM-04 | P1: Demonstrações (RF-ING-01 CA3) | Design | Pending |
-| STM-05 | P1: Demonstrações (RF-ING-01 CA3) | Design | Pending |
-| STM-06 | P1: Demonstrações (RNF-DES-02) | Design | Pending |
-| STM-07 | P1: Demonstrações (03 §2.1) | Design | Pending |
-| STM-08 | P1: Demonstrações (02 §1) | Design | Pending |
-| STM-09 | P1: Demonstrações (RF-ING-01) | Design | Pending |
-| STM-10 | P1: Demonstrações (RF-ING-01) | Design | Pending |
-| STM-11 | P1: Demonstrações (RNF-CON-03) | Design | Pending |
-| CAD-01 | P1: Cadastro (RF-ING-02 CA1) | Design | Pending |
-| CAD-02 | P1: Cadastro (RF-ING-02) | Design | Pending |
-| FCA-01 | P1: Cadastro (RF-ING-03 CA1) | Design | Pending |
-| FCA-02 | P1: Cadastro (RF-ING-03 CA2) | Design | Pending |
-| FCA-03 | P1: Cadastro (RF-ING-03) | Design | Pending |
-| FCA-04 | P1: Cadastro (RF-ING-03) | Design | Pending |
-| FCA-05 | P1: Cadastro (ADR-0001 §4) | Design | Pending |
-| COT-01 | P1: Cotações (RF-ING-04 CA1) | Design | Pending |
-| COT-02 | P1: Cotações (RF-ING-04) | Design | Pending |
-| COT-03 | P1: Cotações (RF-ING-04) | Design | Pending |
-| COT-04 | P1: Cotações (RF-ING-04) | Design | Pending |
-| COT-05 | P1: Cotações (RF-ING-04) | Design | Pending |
-| COT-06 | P1: Cotações (RF-ING-04 CA3) | Design | Pending |
-| COT-07 | P1: Cotações (RF-ING-04 CA2) | Design | Pending |
-| COT-08 | P1: Cotações (RF-ING-04 CA2) | Design | Pending |
-| COT-09 | P1: Cotações (RF-ING-04 CA2) | Design | Pending |
-| BEN-01 | P1: Benchmarks (RF-ING-05) | Design | Pending |
-| BEN-02 | P1: Benchmarks (RF-ING-05) | Design | Pending |
-| BEN-03 | P1: Benchmarks (RF-ING-05 CA1) | Design | Pending |
-| BEN-04 | P1: Benchmarks (RF-ING-06 CA1) | Design | Pending |
-| BEN-05 | P1: Benchmarks (RF-ING-06) | Design | Pending |
-| BEN-06 | P1: Benchmarks (RNF-CON-03) | Design | Pending |
-| BEN-07 | P1: Benchmarks (RNF-CON-02) | Design | Pending |
-| SET-01 | P1: Setorial (RF-ING-07) | Design | Pending |
-| SET-02 | P1: Setorial (RF-ING-07) | Design | Pending |
-| SET-03 | P1: Setorial (RF-ING-07) | Design | Pending |
-| SET-04 | P1: Setorial (RF-ING-07) | Design | Pending |
-| REL-01 | P1: Confiável (RNF-CON-01) | Design | Pending |
-| REL-02 | P1: Confiável (RNF-CON-02) | Design | Pending |
-| REL-03 | P1: Confiável (RNF-CON-02) | Design | Pending |
-| REL-04 | P1: Confiável (RNF-CON-03) | Design | Pending |
-| REL-05 | P1: Confiável (RNF-CON-03) | Design | Pending |
-| REL-06 | P1: Confiável (RNF-POR-02) | Design | Pending |
-| REL-07 | P1: Confiável (RNF-DES-02) | Design | Pending |
-| REL-08 | P1: Confiável (RNF-MAN-04) | Design | Pending |
-| DL-01 | P1: Download (RF-ING-01 CA1) | Design | Pending |
-| DL-02 | P1: Download | Design | Pending |
-| DL-03 | P1: Download (RF-ING-01 CA2) | Design | Pending |
-| DL-04 | P1: Download (RF-ING-01 CA2) | Design | Pending |
-| DL-05 | P1: Download (RNF-LEG-03) | Design | Pending |
-| DL-06 | P1: Download (RNF-LEG-03) | Design | Pending |
-| DL-07 | P1: Download (RNF-CON-04) | Design | Pending |
-| DL-08 | P1: Download (RNF-CON-04) | Design | Pending |
-| DL-09 | P1: Download (RF-ING-01 CA4) | Design | Pending |
-| DL-10 | P1: Download (RNF-CUS-01) | Design | Pending |
-| DL-11 | P1: Download | Design | Pending |
-| UPL-01 | P1: Upload (RF-ING-07 CA1) | Design | Pending |
-| UPL-02 | P1: Upload (RF-ING-07) | Design | Pending |
-| UPL-03 | P1: Upload (RF-ING-07 CA2) | Design | Pending |
-| UPL-04 | P1: Upload (RF-ING-07) | Design | Pending |
-| UPL-05 | P1: Upload (RF-ING-07) | Design | Pending |
-| UPL-06 | P1: Upload (RF-ING-07) | Design | Pending |
-| UPL-07 | P1: Upload (RF-ING-07 CA3) | Design | Pending |
-| UPL-08 | P1: Upload (RNF-SEG-03) | Design | Pending |
-| UPL-09 | P1: Upload (RNF-SEG-03) | Design | Pending |
-| UPL-10 | P1: Upload (RNF-SEG-03) | Design | Pending |
-| UPL-11 | P1: Upload (RF-ING-07 CA4) | Design | Pending |
-| UPL-12 | P1: Upload | Design | Pending |
-| UPL-13 | P1: Upload | Design | Pending |
-| REG-01 | P1: Tela Dados (RF-ING-09) | Design | Pending |
-| REG-02 | P1: Tela Dados (RF-ING-09 CA1) | Design | Pending |
-| REG-03 | P1: Tela Dados (RF-ING-09 CA1) | Design | Pending |
-| REG-04 | P1: Tela Dados (RF-ING-09 CA1) | Design | Pending |
-| REG-05 | P1: Tela Dados | Design | Pending |
-| REG-06 | P1: Tela Dados | Design | Pending |
-| REG-07 | P1: Tela Dados | Design | Pending |
-| REG-08 | P1: Tela Dados (RF-ING-01 CA1) | Design | Pending |
-| REG-09 | P1: Tela Dados (RF-ING-01 CA4) | Design | Pending |
-| REG-10 | P1: Tela Dados (RF-ING-09) | Design | Pending |
-| REG-11 | P1: Tela Dados | Design | Pending |
-| REG-12 | P1: Tela Dados | Design | Pending |
-| SCH-01 | P2: Agendamento (RF-ING-10) | Design | Pending |
-| SCH-02 | P2: Agendamento (RF-ING-10) | Design | Pending |
-| SCH-03 | P2: Agendamento (RF-ING-10 CA1) | Design | Pending |
-| SCH-04 | P2: Agendamento (RF-ING-10 CA1) | Design | Pending |
-| SCH-05 | P2: Agendamento (RF-ING-10 CA1) | Design | Pending |
-| SCH-06 | P2: Agendamento | Design | Pending |
-| PERF-01 | P2: Desempenho (RNF-DES-02) | Design | Pending |
-| END-01 | P1: Fechamento (RNF-QUA-03) | Design | Pending |
-| END-02 | P1: Fechamento (DoD) | Design | Pending |
-| END-03 | P1: Fechamento (RNF-MAN-05) | Design | Pending |
-| END-04 | P1: Fechamento | Design | Pending |
-| END-05 | P1: Fechamento (testing.md) | Design | Pending |
-| END-06 | P1: Fechamento (RNF-MAN-03) | Design | Pending |
+| STM-01 | P1: Demonstrações (RF-ING-01) | Execute | Implementing |
+| STM-02 | P1: Demonstrações (RF-ING-01 CA3) | Execute | Implementing |
+| STM-03 | P1: Demonstrações (DoD) | Execute | Implementing |
+| STM-04 | P1: Demonstrações (RF-ING-01 CA3) | Execute | Implementing |
+| STM-05 | P1: Demonstrações (RF-ING-01 CA3) | Execute | Implementing |
+| STM-06 | P1: Demonstrações (RNF-DES-02) | Execute | Implementing |
+| STM-07 | P1: Demonstrações (03 §2.1) | Execute | Implementing |
+| STM-08 | P1: Demonstrações (02 §1) | Execute | Implementing |
+| STM-09 | P1: Demonstrações (RF-ING-01) | Execute | Implementing |
+| STM-10 | P1: Demonstrações (RF-ING-01) | Execute | Implementing |
+| STM-11 | P1: Demonstrações (RNF-CON-03) | Execute | Implementing |
+| CAD-01 | P1: Cadastro (RF-ING-02 CA1) | Execute | Implementing |
+| CAD-02 | P1: Cadastro (RF-ING-02) | Execute | Implementing |
+| FCA-01 | P1: Cadastro (RF-ING-03 CA1) | Execute | Implementing |
+| FCA-02 | P1: Cadastro (RF-ING-03 CA2) | Execute | Implementing |
+| FCA-03 | P1: Cadastro (RF-ING-03) | Execute | Implementing |
+| FCA-04 | P1: Cadastro (RF-ING-03) | Execute | Implementing |
+| FCA-05 | P1: Cadastro (ADR-0001 §4) | Execute | Implementing |
+| COT-01 | P1: Cotações (RF-ING-04 CA1) | Execute | Implementing |
+| COT-02 | P1: Cotações (RF-ING-04) | Execute | Implementing |
+| COT-03 | P1: Cotações (RF-ING-04) | Execute | Implementing |
+| COT-04 | P1: Cotações (RF-ING-04) | Execute | Implementing |
+| COT-05 | P1: Cotações (RF-ING-04) | Execute | Implementing |
+| COT-06 | P1: Cotações (RF-ING-04 CA3) | Execute | Implementing |
+| COT-07 | P1: Cotações (RF-ING-04 CA2) | Execute | Implementing |
+| COT-08 | P1: Cotações (RF-ING-04 CA2) | Execute | Implementing |
+| COT-09 | P1: Cotações (RF-ING-04 CA2) | Execute | Implementing |
+| BEN-01 | P1: Benchmarks (RF-ING-05) | Execute | Implementing |
+| BEN-02 | P1: Benchmarks (RF-ING-05) | Execute | Implementing |
+| BEN-03 | P1: Benchmarks (RF-ING-05 CA1) | Execute | Implementing |
+| BEN-04 | P1: Benchmarks (RF-ING-06 CA1) | Execute | Implementing |
+| BEN-05 | P1: Benchmarks (RF-ING-06) | Execute | Implementing |
+| BEN-06 | P1: Benchmarks (RNF-CON-03) | Execute | Implementing |
+| BEN-07 | P1: Benchmarks (RNF-CON-02) | Execute | Implementing |
+| SET-01 | P1: Setorial (RF-ING-07) | Execute | Implementing |
+| SET-02 | P1: Setorial (RF-ING-07) | Execute | Implementing |
+| SET-03 | P1: Setorial (RF-ING-07) | Execute | Implementing |
+| SET-04 | P1: Setorial (RF-ING-07) | Execute | Implementing |
+| REL-01 | P1: Confiável (RNF-CON-01) | Execute | Implementing |
+| REL-02 | P1: Confiável (RNF-CON-02) | Execute | Implementing |
+| REL-03 | P1: Confiável (RNF-CON-02) | Execute | Implementing |
+| REL-04 | P1: Confiável (RNF-CON-03) | Execute | Implementing |
+| REL-05 | P1: Confiável (RNF-CON-03) | Execute | Implementing |
+| REL-06 | P1: Confiável (RNF-POR-02) | Execute | Implementing |
+| REL-07 | P1: Confiável (RNF-DES-02) | Execute | Implementing |
+| REL-08 | P1: Confiável (RNF-MAN-04) | Execute | Implementing |
+| DL-01 | P1: Download (RF-ING-01 CA1) | Execute | Implementing |
+| DL-02 | P1: Download | Execute | Implementing |
+| DL-03 | P1: Download (RF-ING-01 CA2) | Execute | Implementing |
+| DL-04 | P1: Download (RF-ING-01 CA2) | Execute | Implementing |
+| DL-05 | P1: Download (RNF-LEG-03) | Execute | Implementing |
+| DL-06 | P1: Download (RNF-LEG-03) | Execute | Implementing |
+| DL-07 | P1: Download (RNF-CON-04) | Execute | Implementing |
+| DL-08 | P1: Download (RNF-CON-04) | Execute | Implementing |
+| DL-09 | P1: Download (RF-ING-01 CA4) | Execute | Implementing |
+| DL-10 | P1: Download (RNF-CUS-01) | Execute | Implementing |
+| DL-11 | P1: Download | Execute | Implementing |
+| UPL-01 | P1: Upload (RF-ING-07 CA1) | Execute | Implementing |
+| UPL-02 | P1: Upload (RF-ING-07) | Execute | Implementing |
+| UPL-03 | P1: Upload (RF-ING-07 CA2) | Execute | Implementing |
+| UPL-04 | P1: Upload (RF-ING-07) | Execute | Implementing |
+| UPL-05 | P1: Upload (RF-ING-07) | Execute | Implementing |
+| UPL-06 | P1: Upload (RF-ING-07) | Execute | Implementing |
+| UPL-07 | P1: Upload (RF-ING-07 CA3) | Execute | Implementing |
+| UPL-08 | P1: Upload (RNF-SEG-03) | Execute | Implementing |
+| UPL-09 | P1: Upload (RNF-SEG-03) | Execute | Implementing |
+| UPL-10 | P1: Upload (RNF-SEG-03) | Execute | Implementing |
+| UPL-11 | P1: Upload (RF-ING-07 CA4) | Execute | Implementing |
+| UPL-12 | P1: Upload | Execute | Implementing |
+| UPL-13 | P1: Upload | Execute | Implementing |
+| REG-01 | P1: Tela Dados (RF-ING-09) | Execute | Implementing |
+| REG-02 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Implementing |
+| REG-03 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Implementing |
+| REG-04 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Implementing |
+| REG-05 | P1: Tela Dados | Execute | Implementing |
+| REG-06 | P1: Tela Dados | Execute | Implementing |
+| REG-07 | P1: Tela Dados | Execute | Implementing |
+| REG-08 | P1: Tela Dados (RF-ING-01 CA1) | Execute | Implementing |
+| REG-09 | P1: Tela Dados (RF-ING-01 CA4) | Execute | Implementing |
+| REG-10 | P1: Tela Dados (RF-ING-09) | Execute | Implementing |
+| REG-11 | P1: Tela Dados | Execute | Implementing |
+| REG-12 | P1: Tela Dados | Execute | Implementing |
+| SCH-01 | P2: Agendamento (RF-ING-10) | Execute | Implementing |
+| SCH-02 | P2: Agendamento (RF-ING-10) | Execute | Implementing |
+| SCH-03 | P2: Agendamento (RF-ING-10 CA1) | Execute | Implementing |
+| SCH-04 | P2: Agendamento (RF-ING-10 CA1) | Execute | Implementing |
+| SCH-05 | P2: Agendamento (RF-ING-10 CA1) | Execute | Implementing |
+| SCH-06 | P2: Agendamento | Execute | Implementing |
+| PERF-01 | P2: Desempenho (RNF-DES-02) | Execute | Implementing |
+| END-01 | P1: Fechamento (RNF-QUA-03) | Execute | Implementing |
+| END-02 | P1: Fechamento (DoD) | Execute | Implementing |
+| END-03 | P1: Fechamento (RNF-MAN-05) | Execute | Implementing |
+| END-04 | P1: Fechamento | Execute | Implementing |
+| END-05 | P1: Fechamento (testing.md) | Execute | Implementing |
+| END-06 | P1: Fechamento (RNF-MAN-03) | Execute | Implementing |
 
 **ID format:** `[CATEGORY]-[NUMBER]`
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 95 total, 0 mapped to tasks, 95 unmapped ⚠️ (o mapeamento acontece na fase Tasks)
+**Coverage:** 95 total, 95 mapped to tasks, 0 unmapped
 
 ---
 

@@ -1010,9 +1010,9 @@ T43 → T44
 
 **Done when**:
 
-- [ ] END-03 cumprido
-- [ ] END-04 cumprido
-- [ ] Gate passa: `pnpm verify`
+- [x] END-03 cumprido
+- [x] END-04 cumprido
+- [x] Gate passa: `pnpm verify`
 
 **Tests**: none
 **Gate**: build
