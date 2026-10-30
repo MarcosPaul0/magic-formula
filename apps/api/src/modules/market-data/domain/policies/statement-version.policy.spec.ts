@@ -57,3 +57,28 @@ describe('STM-05 StatementVersionPolicy with a later file', () => {
     expect(older.isCurrent).toBe(false);
   });
 });
+
+describe('STM-05 StatementVersionPolicy.reconcile', () => {
+  it('keeps the highest version current across stored and incoming versions', () => {
+    const stored = aFinancialStatement().withVersion(2).build();
+    const incoming = aFinancialStatement().withVersion(1).build();
+
+    const result = StatementVersionPolicy.reconcile([stored], [incoming]);
+
+    expect(result).toHaveLength(2);
+    expect(stored.isCurrent).toBe(true);
+    expect(incoming.isCurrent).toBe(false);
+  });
+
+  it('decides each document apart and prefers the incoming copy of a version', () => {
+    const stored = aFinancialStatement().withVersion(1).build();
+    const incoming = aFinancialStatement().withVersion(1).build();
+    const annual = aFinancialStatement().withVersion(1).withType('ANNUAL').build();
+
+    const result = StatementVersionPolicy.reconcile([stored], [incoming, annual]);
+
+    expect(result).toEqual([incoming, annual]);
+    expect(incoming.isCurrent).toBe(true);
+    expect(annual.isCurrent).toBe(true);
+  });
+});

@@ -4,6 +4,7 @@ import {
   FinancialStatement,
   type StatementType,
 } from '../../src/modules/market-data/domain/model/financial-statement.aggregate.js';
+import { ShareCount } from '../../src/modules/market-data/domain/value-objects/share-count.vo.js';
 import { StatementLine } from '../../src/modules/market-data/domain/value-objects/statement-line.vo.js';
 import { localDate } from './dates.js';
 
@@ -36,6 +37,7 @@ class FinancialStatementBuilder {
   private type: StatementType = 'QUARTERLY';
   private receivedAt: LocalDate = localDate('2026-08-12');
   private lines: readonly StatementLine[] = [];
+  private shareCount: ShareCount | undefined;
 
   withVersion(version: number): this {
     this.version = version;
@@ -57,6 +59,16 @@ class FinancialStatementBuilder {
     return this;
   }
 
+  withShareCount(commonPaidIn: string): this {
+    this.shareCount = ShareCount.of({
+      commonPaidIn: decimal(commonPaidIn),
+      preferredPaidIn: decimal('0'),
+      commonTreasury: decimal('1488307'),
+      preferredTreasury: decimal('0'),
+    });
+    return this;
+  }
+
   build(): FinancialStatement {
     const statement = FinancialStatement.create({
       cnpj: unwrapCnpj('84.429.695/0001-11'),
@@ -67,7 +79,7 @@ class FinancialStatementBuilder {
       link: 'http://www.rad.cvm.gov.br/documento',
       cvmCode: '005410',
       lines: this.lines,
-      shareCount: undefined,
+      shareCount: this.shareCount,
     });
     if (!statement.ok) throw statement.error;
     return statement.value;

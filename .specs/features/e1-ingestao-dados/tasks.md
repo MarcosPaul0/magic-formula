@@ -582,8 +582,8 @@ T43 → T44
 
 **Done when**:
 
-- [ ] Testes do comportamento público passam
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] Testes do comportamento público passam
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
