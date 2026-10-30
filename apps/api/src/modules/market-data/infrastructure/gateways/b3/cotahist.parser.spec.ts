@@ -148,6 +148,32 @@ describe('REL-05 CotahistParser', () => {
     expect(result.error.message).toBe(`Layout do arquivo ${ENTRY} mudou: campo ${field} inválido`);
   }
 
+  it('reads the real record whose name came in UTF-8 inside the Latin-1 file', async () => {
+    const realRecord =
+      '012026102252FR0T5L      017FROTA OCE\u00c3\u0082NIPNA*         R$  ' +
+      '0000000000005000000000000500000000000050000000000005000000000000500000000000000000' +
+      '00000000000001000000000006930312000000000000034652000000000000009999123100010000' +
+      '000000000000BRFR0TACNPA9109';
+
+    const result = await parseRecords([realRecord]);
+
+    expect(result.ok && result.value.records).toEqual([]);
+  });
+
+  it('keeps the fields aligned when a kept record has a name in UTF-8', async () => {
+    const record = `${aQuoteRecord().slice(0, 27)}OCE\u00c3\u0082NICA${aQuoteRecord().slice(35)}`;
+
+    const result = await parseRecords([record]);
+
+    expect(result.ok && result.value.records[0]?.close.toString()).toBe('46.16');
+  });
+
+  it('still fails when a record with a UTF-8 name lacks one character', async () => {
+    const record = `${aQuoteRecord().slice(0, 27)}OCE\u00c3\u0082NICA${aQuoteRecord().slice(37)}`;
+
+    await expectInvalidField(record, 'TAMANHO_DO_REGISTRO');
+  });
+
   it('fails on a record without 245 characters', async () => {
     await expectInvalidField(aQuoteRecord().slice(0, 244), 'TAMANHO_DO_REGISTRO');
     await expectInvalidField(`${aQuoteRecord()}0`, 'TAMANHO_DO_REGISTRO');

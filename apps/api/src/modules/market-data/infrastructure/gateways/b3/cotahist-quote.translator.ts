@@ -90,8 +90,17 @@ function toQuote(line: string, sessionDate: LocalDate, fileName: string): Result
   );
 }
 
+/**
+ * O arquivo é Latin-1, mas a B3 publicou nomes em UTF-8 (`OCEÂNIPNA`, COTAHIST_A2026): lidos como
+ * Latin-1, viram um caractere a mais e deslocam os campos. Só o registro fora do tamanho é refeito.
+ */
+function realignUtf8Name(line: string): string {
+  return line.length === RECORD_LENGTH ? line : Buffer.from(line, 'latin1').toString('utf8');
+}
+
 /** REL-05: confere o layout de todo registro `01`; `undefined` = fora dos filtros de COT-02. */
-export function translateQuoteRecord(line: string, fileName: string): Result<Quote | undefined> {
+export function translateQuoteRecord(rawLine: string, fileName: string): Result<Quote | undefined> {
+  const line = realignUtf8Name(rawLine);
   if (line.length !== RECORD_LENGTH) {
     return err(FileLayoutChangedError.invalidField(fileName, 'TAMANHO_DO_REGISTRO'));
   }
