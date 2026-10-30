@@ -750,8 +750,8 @@ T43 → T44
 
 **Done when**:
 
-- [ ] Testes do comportamento público passam
-- [ ] Gate passa: `pnpm test`
+- [x] Testes do comportamento público passam
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
@@ -1336,5 +1336,5 @@ Proof: walk - ITR 2026 real em até 3 min e até 1,5 GB, medidos com `/usr/bin/t
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** user: "aprovado", em resposta às tarefas, ao design e à recomendação de 4 workers sequenciais (fases 1–2, 3–4, 5 e 6–8)
-**Dispatched:** batches 1–2 (T1–T22) returned; batch 3 (fase 5, T23–T30)
+**Dispatched:** batches 1–3 (T1–T30) returned; batch 4 (fases 6–8, T31–T44)
 **Walked:** none
