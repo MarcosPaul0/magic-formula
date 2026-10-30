@@ -144,6 +144,17 @@ describe('FCA-04 FcaTickerParser', () => {
     expect(warningCount).toBe(3);
   });
 
+  it.each([
+    ['B3SA3', 'B3SA3'],
+    ['EQMA3B', 'EQMA3B'],
+    ['tgma3', 'TGMA3'],
+  ])('stores the real code %s as %s with no warning', async (code, ticker) => {
+    const result = await parseRows([row(WEG, 1, 'Ações Ordinárias', code)]);
+
+    expect(result.ok && result.value.records.map((listing) => listing.id)).toEqual([ticker]);
+    expect(result.ok && result.value.warningCount).toBe(0);
+  });
+
   it('skips an empty code with no warning', async () => {
     const result = await parseRows([row(WEG, 1, 'Ações Ordinárias', '')]);
 

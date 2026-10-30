@@ -46,7 +46,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 | Unidade do CDI | Guardado como fração diária: `0.050788` % a.d. vira `0.00050788` | `Percentage` guarda fração (E0) | y - user: "aprovado" |
 | Prova do CDI acumulado (RF-ING-05 CA1) | Compara o composto da série 12 com a série oficial SGS 4391 (set/2026: 1,0817% × 1,08%) | A calculadora do BCB é um formulário sem API; a 4391 é o mesmo dado oficial e dá prova determinística | y - user: "aprovado" |
 | Classe do ticker | `Ações Ordinárias`→ON, `Ações Preferenciais`→PN, `Units`→UNIT, `Certificados de depósito de valores mobiliários` ou texto com "BDR"→BDR; os demais valores são ignorados | RF-ING-03; a CVM não usa a palavra BDR em todas as linhas | y - user: "aprovado" |
-| Lixo no FCA (`NÃO HÁ`, `N/A`, `0000`) | Código fora de `^[A-Z]{4}[0-9]{1,2}$` é ignorado e contado como alerta; a importação continua | Dado real de 2026 tem esses valores; rejeitar o arquivo impediria o uso | y - user: "aprovado" |
+| Lixo no FCA (`NÃO HÁ`, `N/A`, `0000`) | Código fora de `^[A-Z][A-Z0-9]{2}[A-Z][0-9]{1,2}B?$`, depois de passar para maiúsculas, é ignorado e contado como alerta; a importação continua | Dado real de 2026 tem esses valores; rejeitar o arquivo impediria o uso | y - user: "aprovado" |
 | CNPJ repetido no cadastro | Filtrar `TP_MERC = BOLSA` antes de gravar | Arquivo real: 2.678 linhas, 140 CNPJs repetidos entre mercados, 495 linhas `BOLSA` com CNPJ único | y - user: "aprovado" |
 | Dia útil sem COTAHIST (404) | Tratado como dia sem pregão, sem falha | Não há feriados até a E4 | y - user: "aprovado" |
 | Contagem de "5 pregões" no alerta | Conta dias de segunda a sexta desde o último pregão | Não há feriados até a E4 | y - user: "aprovado" |
@@ -60,6 +60,8 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 | Limites do ZIP (RNF-SEG-03) | 600 MB por upload, 2 GB descompactados por arquivo ZIP, taxa máxima de 200:1 por entrada | ZIP real tem 20 MB → 505 MB (cerca de 25:1) | y - user: "aprovado" |
 | Dependências de runtime | Só as já previstas na ADR-0001: `yauzl`, `iconv-lite`, `csv-parse`, `p-retry`, `@nestjs/schedule`, `exceljs`, `@tanstack/react-query`, `sonner`. O `multer` já vem com `@nestjs/platform-express` | AGENTS.md pede confirmação para dependência nova; aprovar esta spec confirma a lista | y - user: "aprovado" |
 | Branch | `feat/market-data-ingestao`, só local | AGENTS.md; o repositório não tem remote | y - user: "aprovado" |
+
+**Correção durante a execução (2026-10-30):** o padrão original de FCA-04, `^[A-Z]{4}[0-9]{1,2}$`, descartava tickers reais como `B3SA3`, `EQMA3B` e `tgma3`. O novo padrão foi conferido com o FCA 2026 e continua rejeitando `NÃO HÁ`, `N/A` e `0000`. Ajuste do agente, a confirmar pelo usuário no relatório final.
 
 **Open questions:** none - all resolved or logged above (required before the spec is confirmed).
 
@@ -104,7 +106,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 3. WHEN the FCA ZIP is imported THEN `WEGE3` SHALL be linked to CNPJ `84.429.695/0001-11` with class ON and segment Novo Mercado <!-- FCA-01 -->
 4. WHEN a security has `Data_Fim_Negociacao` filled THEN the system SHALL store its ticker as inactive <!-- FCA-02 -->
 5. WHEN a company has several versions in the FCA file THEN the system SHALL use only its highest `Versao` <!-- FCA-03 -->
-6. IF `Codigo_Negociacao` does not match `^[A-Z]{4}[0-9]{1,2}$` or the security is outside the ON, PN, UNIT and BDR classes THEN the system SHALL skip the line, and only a malformed code on one of those classes SHALL add to the warning count <!-- FCA-04 -->
+6. IF `Codigo_Negociacao`, once upper-cased, does not match `^[A-Z][A-Z0-9]{2}[A-Z][0-9]{1,2}B?$` or the security is outside the ON, PN, UNIT and BDR classes THEN the system SHALL skip the line, and only a malformed code on one of those classes SHALL add to the warning count <!-- FCA-04 -->
 7. The `Cnpj` and `Ticker` value objects SHALL live in `@mf/shared-kernel` and reject malformed values with a `Result` error <!-- FCA-05 -->
 
 **Independent Test**: importar as fixtures e consultar o WEGE3.

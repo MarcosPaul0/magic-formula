@@ -121,7 +121,7 @@ T43 → T44
 
 ### T2: shared-kernel — `Ticker`
 
-**What**: VO de ticker com o padrão `^[A-Z]{4}[0-9]{1,2}$`.
+**What**: VO de ticker com o padrão `^[A-Z][A-Z0-9]{2}[A-Z][0-9]{1,2}B?$`.
 **Where**: `packages/shared-kernel/src/values/ticker.ts`
 **Depends on**: T1
 **Reuses**: design.md, Code Reuse Analysis
@@ -1110,7 +1110,7 @@ Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/market-da
 **C22** - WHEN a company has several versions in the FCA file THEN the system SHALL use only its highest `Versao` (FCA-03, AC 5)
 Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/infrastructure/gateways/cvm/fca-ticker.parser.spec.ts -t "FCA-03"`
 
-**C23** - IF `Codigo_Negociacao` does not match `^[A-Z]{4}[0-9]{1,2}$` or the security is outside the ON, PN, UNIT and BDR classes THEN the system SHALL skip the line, and only a malformed code on one of those classes SHALL add to the warning count (FCA-04, AC 6)
+**C23** - IF `Codigo_Negociacao`, once upper-cased, does not match `^[A-Z][A-Z0-9]{2}[A-Z][0-9]{1,2}B?$` or the security is outside the ON, PN, UNIT and BDR classes THEN the system SHALL skip the line, and only a malformed code on one of those classes SHALL add to the warning count (FCA-04, AC 6)
 Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/infrastructure/gateways/cvm/fca-ticker.parser.spec.ts -t "FCA-04"`
 
 **C24** - WHEN a ITR or DFP ZIP is imported THEN the system SHALL store each document from the index file with `cnpj`, `referenceDate`, `version`, `receivedAt`, document type and link (STM-01, AC 1)

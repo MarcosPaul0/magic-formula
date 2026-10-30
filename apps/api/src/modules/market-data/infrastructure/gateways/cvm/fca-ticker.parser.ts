@@ -52,7 +52,8 @@ function emptyToUndefined(value: string): string | undefined {
 function collectRow(row: CsvRow, cnpj: Cnpj, securities: CompanySecurities): void {
   const shareClass = toShareClass(row('Valor_Mobiliario'));
   if (!shareClass) return;
-  const code = row('Codigo_Negociacao');
+  // Workaround: o FCA real traz código em minúsculas (`tgma3`).
+  const code = row('Codigo_Negociacao').toUpperCase();
   if (code === '') return;
   const ticker = Ticker.create(code);
   if (!ticker.ok) {

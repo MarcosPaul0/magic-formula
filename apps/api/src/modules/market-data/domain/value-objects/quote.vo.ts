@@ -1,7 +1,7 @@
 import { type Decimal, type LocalDate, ValueObject } from '@mf/shared-kernel';
 
 export interface QuoteProps {
-  /** `CODNEG` cru: há códigos reais fora do padrão do VO `Ticker`, como `B3SA3`. */
+  /** `CODNEG` cru: o COTAHIST também traz códigos fora do padrão do VO `Ticker`, como opções e recibos. */
   readonly ticker: string;
   readonly sessionDate: LocalDate;
   /** COT-03: em R$ por ação, já dividido pelo fator de cotação. */
