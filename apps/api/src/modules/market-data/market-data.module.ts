@@ -11,13 +11,17 @@ import type { FileStorage } from '../../shared/infrastructure/files/file-storage
 import type { HttpDownloader } from '../../shared/infrastructure/http/http-downloader.js';
 import { PrismaService } from '../../shared/infrastructure/prisma/prisma.service.js';
 import { CLOCK, FILE_STORAGE, HTTP_DOWNLOADER, UNIT_OF_WORK } from '../../shared/shared.tokens.js';
+import type { DataImportHistoryReader } from './application/ports/data-import-history-reader.port.js';
+import type { DataStatusReader } from './application/ports/data-status-reader.port.js';
 import type { FileHasher } from './application/ports/file-hasher.port.js';
 import type { FileTypeDetector } from './application/ports/file-type-detector.port.js';
 import type { IdGenerator } from './application/ports/id-generator.port.js';
 import type { ImportLogger } from './application/ports/import-logger.port.js';
 import type { SourceFileProvider } from './application/ports/source-file-provider.port.js';
 import type { UploadFileStore } from './application/ports/upload-file-store.port.js';
+import { GetDataStatusHandler } from './application/queries/get-data-status/get-data-status.handler.js';
 import { GetImportRunHandler } from './application/queries/get-import-run/get-import-run.handler.js';
+import { ListDataImportsHandler } from './application/queries/list-data-imports/list-data-imports.handler.js';
 import { DiscardUploadUseCase } from './application/use-cases/discard-upload/discard-upload.use-case.js';
 import { ImportFileUseCase } from './application/use-cases/import-file/import-file.use-case.js';
 import {
@@ -54,13 +58,17 @@ import {
   type SourceBaseUrls,
 } from './infrastructure/gateways/source-file.provider.js';
 import { PrismaDataImportRepository } from './infrastructure/persistence/prisma-data-import.repository.js';
+import { PrismaDataImportHistoryReader } from './infrastructure/persistence/prisma-data-import-history.reader.js';
+import { PrismaDataStatusReader } from './infrastructure/persistence/prisma-data-status.reader.js';
 import { PrismaDownloadValidatorRepository } from './infrastructure/persistence/prisma-download-validator.repository.js';
 import { PrismaFinancialStatementRepository } from './infrastructure/persistence/prisma-financial-statement.repository.js';
 import { PrismaImportRunRepository } from './infrastructure/persistence/prisma-import-run.repository.js';
 import { PrismaMarketRecordsRepository } from './infrastructure/persistence/prisma-market-records.repository.js';
 import { PrismaUploadPreviewRepository } from './infrastructure/persistence/prisma-upload-preview.repository.js';
 import {
+  DATA_IMPORT_HISTORY_READER,
   DATA_IMPORT_REPOSITORY,
+  DATA_STATUS_READER,
   DOWNLOAD_VALIDATOR_REPOSITORY,
   FILE_HASHER,
   FILE_TYPE_DETECTOR,
@@ -77,6 +85,7 @@ import {
 } from './market-data.tokens.js';
 import { DataImportUpdatesController } from './presentation/http/data-import-updates.controller.js';
 import { DataImportUploadsController } from './presentation/http/data-import-uploads.controller.js';
+import { DataImportsController } from './presentation/http/data-imports.controller.js';
 import { UPLOAD_MAX_BYTES } from './presentation/http/upload-too-large.filter.js';
 import { MarketDataBootJob } from './presentation/jobs/market-data-boot.job.js';
 import { PreviewPurgeJob } from './presentation/jobs/preview-purge.job.js';
@@ -88,6 +97,8 @@ const repositoryProviders = [
   [IMPORT_RUN_REPOSITORY, PrismaImportRunRepository],
   [DOWNLOAD_VALIDATOR_REPOSITORY, PrismaDownloadValidatorRepository],
   [UPLOAD_PREVIEW_REPOSITORY, PrismaUploadPreviewRepository],
+  [DATA_STATUS_READER, PrismaDataStatusReader],
+  [DATA_IMPORT_HISTORY_READER, PrismaDataImportHistoryReader],
 ] as const;
 
 /** Composição do contexto: a application não conhece o Nest (architecture.md). */
@@ -102,7 +113,7 @@ const repositoryProviders = [
       }),
     }),
   ],
-  controllers: [DataImportUpdatesController, DataImportUploadsController],
+  controllers: [DataImportUpdatesController, DataImportUploadsController, DataImportsController],
   providers: [
     ...repositoryProviders.map(([provide, Repository]) => ({
       provide,
@@ -224,6 +235,17 @@ const repositoryProviders = [
       provide: GetImportRunHandler,
       useFactory: (runs: ImportRunRepository) => new GetImportRunHandler(runs),
       inject: [IMPORT_RUN_REPOSITORY],
+    },
+    {
+      provide: GetDataStatusHandler,
+      useFactory: (reader: DataStatusReader, clock: Clock) =>
+        new GetDataStatusHandler(reader, clock),
+      inject: [DATA_STATUS_READER, CLOCK],
+    },
+    {
+      provide: ListDataImportsHandler,
+      useFactory: (reader: DataImportHistoryReader) => new ListDataImportsHandler(reader),
+      inject: [DATA_IMPORT_HISTORY_READER],
     },
     {
       provide: RecoverInterruptedRunsUseCase,
