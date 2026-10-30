@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 5,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "surviving_mutant::prove each architecture rule with a fixture from every layer it must catch not from a single source layer",
+      "text": "Prove each architecture rule with a fixture from every layer it must catch, not from a single source layer",
+      "signal": "surviving_mutant",
+      "scope": "dependency-cruiser",
+      "status": "candidate",
+      "features": [
+        "e0-fundacao"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md ARCH-05 / C55 (dependency-cruiser)"
+      ],
+      "created": "2026-10-30T21:36:18Z",
+      "last_seen": "2026-10-30T21:36:18Z"
+    },
+    {
+      "id": "L-002",
+      "key": "surviving_mutant::assert runtime configuration on the running server not only on the parsed config default",
+      "text": "Assert runtime configuration on the running server, not only on the parsed config default",
+      "signal": "surviving_mutant",
+      "scope": "api-bootstrap",
+      "status": "candidate",
+      "features": [
+        "e0-fundacao"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md API-12 / C35 (api-bootstrap)"
+      ],
+      "created": "2026-10-30T21:36:18Z",
+      "last_seen": "2026-10-30T21:36:18Z"
+    },
+    {
+      "id": "L-003",
+      "key": "ac_gap::reject non finite values and out of range exponents when a numeric value object parses input",
+      "text": "Reject non-finite values and out-of-range exponents when a numeric value object parses input",
+      "signal": "ac_gap",
+      "scope": "shared-kernel",
+      "status": "candidate",
+      "features": [
+        "e0-fundacao"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md KERN-07 KERN-08 / decimal.ts (shared-kernel)"
+      ],
+      "created": "2026-10-30T21:36:18Z",
+      "last_seen": "2026-10-30T21:36:18Z"
+    },
+    {
+      "id": "L-004",
+      "key": "ac_gap::validate value object invariants on the results of arithmetic not only in the public factories",
+      "text": "Validate value object invariants on the results of arithmetic, not only in the public factories",
+      "signal": "ac_gap",
+      "scope": "shared-kernel",
+      "status": "candidate",
+      "features": [
+        "e0-fundacao"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md KERN-13 KERN-14 / local-date.ts (shared-kernel)"
+      ],
+      "created": "2026-10-30T21:36:18Z",
+      "last_seen": "2026-10-30T21:36:18Z"
+    }
+  ]
+}
