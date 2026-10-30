@@ -3,7 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
-import { aDataStatus, aProblem, dataImportUrls, dataPageHandlers } from '@/test/data-import-api';
+import {
+  aDataStatus,
+  aHistoryItem,
+  aHistoryPage,
+  aProblem,
+  dataImportUrls,
+  dataPageHandlers,
+} from '@/test/data-import-api';
 import { server } from '@/test/msw-server';
 import { renderRoute } from '@/test/render-route';
 
@@ -161,6 +168,23 @@ describe('/dados status', () => {
       const page = await screen.findByTestId('data-page');
       expect(page).toHaveClass('min-w-0');
       expect(page.className).not.toMatch(/overflow|w-\[/);
+    });
+
+    it('scrolls sideways only inside the history table', async () => {
+      server.use(
+        http.get(dataImportUrls.status, () => HttpResponse.json(aDataStatus())),
+        http.get(dataImportUrls.history, () =>
+          HttpResponse.json(
+            aHistoryPage({ items: [aHistoryItem()], totalItems: 1, totalPages: 1 }),
+          ),
+        ),
+      );
+
+      renderRoute('/dados');
+
+      const table = await screen.findByRole('table');
+      expect(table.parentElement).toHaveClass('overflow-x-auto');
+      expect(screen.getByTestId('data-page').querySelectorAll('.overflow-x-auto')).toHaveLength(1);
     });
   });
 });

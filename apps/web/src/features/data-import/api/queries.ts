@@ -1,6 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import { DataStatusResponseSchema, ImportRunResponseSchema } from '@mf/contracts';
+import {
+  DataImportHistoryResponseSchema,
+  DataStatusResponseSchema,
+  ImportRunResponseSchema,
+} from '@mf/contracts';
 
 import { dataImportKeys } from './query-keys';
 
@@ -25,5 +29,15 @@ export function useImportRun(runId: string | undefined) {
     enabled: runId !== undefined,
     refetchInterval: (query) =>
       query.state.data?.status === 'RUNNING' ? RUN_POLL_INTERVAL_MS : false,
+  });
+}
+
+/** REG-10: a página anterior fica na tela até a próxima chegar. */
+export function useDataImportHistory(page: number) {
+  return useQuery({
+    queryKey: dataImportKeys.history(page),
+    queryFn: () =>
+      apiRequest(`${DATA_IMPORTS_URL}?page=${String(page)}`, DataImportHistoryResponseSchema),
+    placeholderData: keepPreviousData,
   });
 }

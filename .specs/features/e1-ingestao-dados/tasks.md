@@ -970,8 +970,8 @@ T43 → T44
 
 **Done when**:
 
-- [ ] REG-10 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] REG-10 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
