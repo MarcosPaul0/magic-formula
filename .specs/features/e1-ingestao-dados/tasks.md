@@ -378,8 +378,8 @@ T43 → T44
 
 **Done when**:
 
-- [ ] Testes do comportamento público passam
-- [ ] Gate passa: `pnpm test`
+- [x] Testes do comportamento público passam
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
