@@ -71,6 +71,10 @@ describe('BEN-01 CdiRequestPlanner', () => {
     expect(windows).toHaveLength(1);
   });
 
+  it('asks nothing for a single day, which the SGS rejects with HTTP 400', () => {
+    expect(CdiRequestPlanner.windows(localDate('2026-10-30'), localDate('2026-10-30'))).toEqual([]);
+  });
+
   it('asks nothing when the start is after the end', () => {
     expect(CdiRequestPlanner.windows(localDate('2026-10-31'), localDate('2026-10-30'))).toEqual([]);
   });
