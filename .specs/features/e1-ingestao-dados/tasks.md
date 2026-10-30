@@ -169,8 +169,8 @@ T43 → T44
 
 **Done when**:
 
-- [ ] END-06 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] END-06 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

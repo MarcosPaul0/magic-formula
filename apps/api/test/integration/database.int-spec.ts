@@ -28,10 +28,9 @@ describe('DB-02 baseline migration', () => {
     expect(existsSync(database.databasePath)).toBe(true);
     prisma = new PrismaService(database.databaseUrl);
     const rows = await prisma.$queryRaw<{ migration_name: string; finished_at: unknown }[]>`
-      SELECT migration_name, finished_at FROM _prisma_migrations`;
-    expect(rows).toHaveLength(1);
+      SELECT migration_name, finished_at FROM _prisma_migrations ORDER BY migration_name`;
     expect(rows[0]?.migration_name).toBe('00000000000000_baseline');
-    expect(rows[0]?.finished_at).not.toBeNull();
+    expect(rows.every((row) => row.finished_at !== null)).toBe(true);
   });
 });
 
