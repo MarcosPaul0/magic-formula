@@ -792,11 +792,11 @@ T43 → T44
 
 **Done when**:
 
-- [ ] UPL-03 coberto por teste nomeado com o ID
-- [ ] UPL-08 coberto por teste nomeado com o ID
-- [ ] UPL-11 coberto por teste nomeado com o ID
-- [ ] UPL-13 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] UPL-03 coberto por teste nomeado com o ID
+- [x] UPL-08 coberto por teste nomeado com o ID
+- [x] UPL-11 coberto por teste nomeado com o ID
+- [x] UPL-13 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

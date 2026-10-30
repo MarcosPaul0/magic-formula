@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { MulterModule } from '@nestjs/platform-express';
 
 import type { Clock, UnitOfWork } from '@mf/shared-kernel';
 
@@ -11,18 +12,22 @@ import type { HttpDownloader } from '../../shared/infrastructure/http/http-downl
 import { PrismaService } from '../../shared/infrastructure/prisma/prisma.service.js';
 import { CLOCK, FILE_STORAGE, HTTP_DOWNLOADER, UNIT_OF_WORK } from '../../shared/shared.tokens.js';
 import type { FileHasher } from './application/ports/file-hasher.port.js';
+import type { FileTypeDetector } from './application/ports/file-type-detector.port.js';
 import type { IdGenerator } from './application/ports/id-generator.port.js';
 import type { ImportLogger } from './application/ports/import-logger.port.js';
 import type { SourceFileProvider } from './application/ports/source-file-provider.port.js';
 import type { UploadFileStore } from './application/ports/upload-file-store.port.js';
 import { GetImportRunHandler } from './application/queries/get-import-run/get-import-run.handler.js';
+import { DiscardUploadUseCase } from './application/use-cases/discard-upload/discard-upload.use-case.js';
 import { ImportFileUseCase } from './application/use-cases/import-file/import-file.use-case.js';
 import {
   createImportPipelines,
   type ImportPipelines,
 } from './application/use-cases/import-file/import-pipeline.js';
 import { LaunchImportRunUseCase } from './application/use-cases/launch-import-run/launch-import-run.use-case.js';
+import { PreviewUploadUseCase } from './application/use-cases/preview-upload/preview-upload.use-case.js';
 import { ProcessImportRunUseCase } from './application/use-cases/process-import-run/process-import-run.use-case.js';
+import { PurgeExpiredPreviewsUseCase } from './application/use-cases/purge-expired-previews/purge-expired-previews.use-case.js';
 import { RecoverInterruptedRunsUseCase } from './application/use-cases/recover-interrupted-runs/recover-interrupted-runs.use-case.js';
 import { StartImportRunUseCase } from './application/use-cases/start-import-run/start-import-run.use-case.js';
 import type { DataImportRepository } from './domain/repositories/data-import.repository.js';
@@ -42,6 +47,7 @@ import { SgsCdiTranslator } from './infrastructure/gateways/bcb/sgs-cdi.translat
 import { CvmCompanyParser } from './infrastructure/gateways/cvm/cvm-company.parser.js';
 import { CvmStatementParser } from './infrastructure/gateways/cvm/cvm-statement.parser.js';
 import { FcaTickerParser } from './infrastructure/gateways/cvm/fca-ticker.parser.js';
+import { OfficialFileTypeDetector } from './infrastructure/gateways/file-type.detector.js';
 import {
   OFFICIAL_SOURCE_BASE_URLS,
   OfficialSourceFileProvider,
@@ -57,6 +63,7 @@ import {
   DATA_IMPORT_REPOSITORY,
   DOWNLOAD_VALIDATOR_REPOSITORY,
   FILE_HASHER,
+  FILE_TYPE_DETECTOR,
   FINANCIAL_STATEMENT_REPOSITORY,
   ID_GENERATOR,
   IMPORT_LOGGER,
@@ -69,7 +76,10 @@ import {
   UPLOAD_PREVIEW_REPOSITORY,
 } from './market-data.tokens.js';
 import { DataImportUpdatesController } from './presentation/http/data-import-updates.controller.js';
+import { DataImportUploadsController } from './presentation/http/data-import-uploads.controller.js';
+import { UPLOAD_MAX_BYTES } from './presentation/http/upload-too-large.filter.js';
 import { MarketDataBootJob } from './presentation/jobs/market-data-boot.job.js';
+import { PreviewPurgeJob } from './presentation/jobs/preview-purge.job.js';
 
 const repositoryProviders = [
   [FINANCIAL_STATEMENT_REPOSITORY, PrismaFinancialStatementRepository],
@@ -82,7 +92,17 @@ const repositoryProviders = [
 
 /** Composição do contexto: a application não conhece o Nest (architecture.md). */
 @Module({
-  controllers: [DataImportUpdatesController],
+  imports: [
+    // UPL-08: disco, nunca memória: o upload pode ter centenas de MB.
+    MulterModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => ({
+        dest: join(config.get('RAW_DATA_DIR', { infer: true }), 'uploads-tmp'),
+        limits: { fileSize: UPLOAD_MAX_BYTES },
+      }),
+    }),
+  ],
+  controllers: [DataImportUpdatesController, DataImportUploadsController],
   providers: [
     ...repositoryProviders.map(([provide, Repository]) => ({
       provide,
@@ -90,6 +110,7 @@ const repositoryProviders = [
       inject: [PrismaService],
     })),
     { provide: FILE_HASHER, useFactory: () => new Sha256FileHasher() },
+    { provide: FILE_TYPE_DETECTOR, useFactory: () => new OfficialFileTypeDetector() },
     { provide: ID_GENERATOR, useFactory: () => new UuidIdGenerator() },
     { provide: IMPORT_LOGGER, useFactory: () => new NestImportLogger() },
     {
@@ -209,6 +230,42 @@ const repositoryProviders = [
       useFactory: (runs: ImportRunRepository, clock: Clock) =>
         new RecoverInterruptedRunsUseCase(runs, clock),
       inject: [IMPORT_RUN_REPOSITORY, CLOCK],
+    },
+    {
+      provide: PreviewUploadUseCase,
+      useFactory: (
+        previews: UploadPreviewRepository,
+        uploadFiles: UploadFileStore,
+        detector: FileTypeDetector,
+        pipelines: ImportPipelines,
+        ids: IdGenerator,
+        clock: Clock,
+      ) => new PreviewUploadUseCase({ previews, uploadFiles, detector, pipelines, ids, clock }),
+      inject: [
+        UPLOAD_PREVIEW_REPOSITORY,
+        UPLOAD_FILE_STORE,
+        FILE_TYPE_DETECTOR,
+        IMPORT_PIPELINES,
+        ID_GENERATOR,
+        CLOCK,
+      ],
+    },
+    {
+      provide: DiscardUploadUseCase,
+      useFactory: (previews: UploadPreviewRepository, uploadFiles: UploadFileStore) =>
+        new DiscardUploadUseCase(previews, uploadFiles),
+      inject: [UPLOAD_PREVIEW_REPOSITORY, UPLOAD_FILE_STORE],
+    },
+    {
+      provide: PurgeExpiredPreviewsUseCase,
+      useFactory: (previews: UploadPreviewRepository, uploadFiles: UploadFileStore, clock: Clock) =>
+        new PurgeExpiredPreviewsUseCase(previews, uploadFiles, clock),
+      inject: [UPLOAD_PREVIEW_REPOSITORY, UPLOAD_FILE_STORE, CLOCK],
+    },
+    {
+      provide: PreviewPurgeJob,
+      useFactory: (purge: PurgeExpiredPreviewsUseCase) => new PreviewPurgeJob(purge),
+      inject: [PurgeExpiredPreviewsUseCase],
     },
     {
       provide: MarketDataBootJob,
