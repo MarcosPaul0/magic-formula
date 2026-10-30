@@ -230,8 +230,8 @@ T43 → T44
 
 **Done when**:
 
-- [ ] REL-07 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] REL-07 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
