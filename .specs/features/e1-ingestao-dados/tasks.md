@@ -442,18 +442,18 @@ T43 → T44
 
 **Done when**:
 
-- [ ] STM-01 coberto por teste nomeado com o ID
-- [ ] STM-02 coberto por teste nomeado com o ID
-- [ ] STM-03 coberto por teste nomeado com o ID
-- [ ] STM-06 coberto por teste nomeado com o ID
-- [ ] STM-07 coberto por teste nomeado com o ID
-- [ ] STM-08 coberto por teste nomeado com o ID
-- [ ] STM-09 coberto por teste nomeado com o ID
-- [ ] STM-10 coberto por teste nomeado com o ID
-- [ ] STM-11 coberto por teste nomeado com o ID
-- [ ] REL-04 coberto por teste nomeado com o ID
-- [ ] REL-06 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] STM-01 coberto por teste nomeado com o ID
+- [x] STM-02 coberto por teste nomeado com o ID
+- [x] STM-03 coberto por teste nomeado com o ID
+- [x] STM-06 coberto por teste nomeado com o ID
+- [x] STM-07 coberto por teste nomeado com o ID
+- [x] STM-08 coberto por teste nomeado com o ID
+- [x] STM-09 coberto por teste nomeado com o ID
+- [x] STM-10 coberto por teste nomeado com o ID
+- [x] STM-11 coberto por teste nomeado com o ID
+- [x] REL-04 coberto por teste nomeado com o ID
+- [x] REL-06 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
