@@ -1,0 +1,9 @@
+{
+  "extends": "@mf/tsconfig/nest.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src", "test", "vitest.config.ts", "prisma.config.ts"],
+  "exclude": ["test/fixtures"]
+}

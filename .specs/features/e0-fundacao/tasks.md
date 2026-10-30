@@ -117,9 +117,9 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `pnpm install` passa no Node 24 e gera `pnpm-lock.yaml`
-- [ ] Com Node 23 o install aborta com erro de engine (walk)
-- [ ] Nenhum `package.json` tem `^`, `~` ou `*` fora de `workspace:*`
+- [x] `pnpm install` passa no Node 24 e gera `pnpm-lock.yaml`
+- [x] Com Node 23 o install aborta com erro de engine (walk)
+- [x] Nenhum `package.json` tem `^`, `~` ou `*` fora de `workspace:*`
 
 **Tests**: none
 **Gate**: build
@@ -137,7 +137,7 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Flags exigidas presentes em `base.json` e herdadas pelos demais
+- [x] Flags exigidas presentes em `base.json` e herdadas pelos demais
 
 **Tests**: none
 **Gate**: build
@@ -155,8 +155,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `index.spec.ts` prova que `any`, `!` e `@ts-ignore` geram erro e que código limpo passa
-- [ ] Gate passa: `pnpm turbo test --filter @mf/eslint-config`
+- [x] `index.spec.ts` prova que `any`, `!` e `@ts-ignore` geram erro e que código limpo passa
+- [x] Gate passa: `pnpm turbo test --filter @mf/eslint-config`
 
 **Tests**: unit
 **Gate**: quick
@@ -174,7 +174,7 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `pnpm lint` passa sem warnings
+- [x] `pnpm lint` passa sem warnings
 
 **Tests**: none
 **Gate**: build
@@ -192,8 +192,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `update stuff` reprovado; `feat(api): adiciona health` aprovado
-- [ ] Commit desta tarefa passa pelo lint-staged (walk)
+- [x] `update stuff` reprovado; `feat(api): adiciona health` aprovado
+- [x] Commit desta tarefa passa pelo lint-staged (walk)
 
 **Tests**: none
 **Gate**: build
@@ -211,8 +211,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Testes KERN-01, KERN-02 passam; `package.json` só depende de `decimal.js`
-- [ ] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
+- [x] Testes KERN-01, KERN-02 passam; `package.json` só depende de `decimal.js`
+- [x] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
 
 **Tests**: unit
 **Gate**: quick
@@ -230,8 +230,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Testes KERN-03..05 passam
-- [ ] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
+- [x] Testes KERN-03..05 passam
+- [x] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
 
 **Tests**: unit
 **Gate**: quick
@@ -249,8 +249,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Testes KERN-06..10 passam
-- [ ] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
+- [x] Testes KERN-06..10 passam
+- [x] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
 
 **Tests**: unit
 **Gate**: quick
@@ -268,8 +268,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Testes KERN-11 passam
-- [ ] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
+- [x] Testes KERN-11 passam
+- [x] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
 
 **Tests**: unit
 **Gate**: quick
@@ -287,8 +287,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Testes KERN-12 passam
-- [ ] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
+- [x] Testes KERN-12 passam
+- [x] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
 
 **Tests**: unit
 **Gate**: quick
@@ -306,8 +306,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Testes KERN-13..16 passam, inclusive rodando com `TZ=Pacific/Kiritimati` e `TZ=Etc/GMT+12`
-- [ ] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
+- [x] Testes KERN-13..16 passam, inclusive rodando com `TZ=Pacific/Kiritimati` e `TZ=Etc/GMT+12`
+- [x] Gate passa: `pnpm turbo test --filter @mf/shared-kernel`
 
 **Tests**: unit
 **Gate**: quick
@@ -325,8 +325,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Teste KERN-17 (tipo implementável com `FixedClock` local ao teste) passa
-- [ ] Cobertura ≥ 90% linhas e branches; `pnpm build` gera `dist`
+- [x] Teste KERN-17 (tipo implementável com `FixedClock` local ao teste) passa
+- [x] Cobertura ≥ 90% linhas e branches; `pnpm build` gera `dist`
 
 **Tests**: unit
 **Gate**: quick
@@ -344,8 +344,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Specs aceitam/rejeitam os formatos de API-01/02 e Problem Details
-- [ ] Gate passa: `pnpm turbo test --filter @mf/contracts`
+- [x] Specs aceitam/rejeitam os formatos de API-01/02 e Problem Details
+- [x] Gate passa: `pnpm turbo test --filter @mf/contracts`
 
 **Tests**: unit
 **Gate**: quick
@@ -363,8 +363,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `env.schema.spec.ts`: `PORT=abc` lança mencionando `PORT`; `HOST` padrão `127.0.0.1`
-- [ ] Gate passa: `pnpm turbo test --filter api`
+- [x] `env.schema.spec.ts`: `PORT=abc` lança mencionando `PORT`; `HOST` padrão `127.0.0.1`
+- [x] Gate passa: `pnpm turbo test --filter api`
 
 **Tests**: unit
 **Gate**: quick
@@ -382,8 +382,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `database.int-spec.ts`: migração em diretório vazio cria o banco e registra a baseline; `journal_mode` = `wal`; diretório inexistente é criado
-- [ ] Gate passa: `pnpm --filter api test:int`
+- [x] `database.int-spec.ts`: migração em diretório vazio cria o banco e registra a baseline; `journal_mode` = `wal`; diretório inexistente é criado
+- [x] Gate passa: `pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
@@ -401,8 +401,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Spec API-10 passa (instante `2026-10-29T01:30:00Z` → `2026-10-28`)
-- [ ] Gate passa: `pnpm turbo test --filter api`
+- [x] Spec API-10 passa (instante `2026-10-29T01:30:00Z` → `2026-10-28`)
+- [x] Gate passa: `pnpm turbo test --filter api`
 
 **Tests**: unit
 **Gate**: quick
@@ -420,8 +420,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `unit-of-work.int-spec.ts`: commit em `Ok`; rollback em throw e em `Err`, conferido pelo client base
-- [ ] Gate passa: `pnpm --filter api test:int`
+- [x] `unit-of-work.int-spec.ts`: commit em `Ok`; rollback em throw e em `Err`, conferido pelo client base
+- [x] Gate passa: `pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
@@ -439,8 +439,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Spec API-09 passa com `EventEmitter2` real
-- [ ] Gate passa: `pnpm turbo test --filter api`
+- [x] Spec API-09 passa com `EventEmitter2` real
+- [x] Gate passa: `pnpm turbo test --filter api`
 
 **Tests**: unit
 **Gate**: quick
@@ -458,8 +458,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Specs unitários: 404 `NOT_FOUND`, 500 `INTERNAL_ERROR` sem stack, `*_NOT_FOUND`/`*_CONFLICT`/outro → 404/409/422
-- [ ] Gate passa: `pnpm turbo test --filter api`
+- [x] Specs unitários: 404 `NOT_FOUND`, 500 `INTERNAL_ERROR` sem stack, `*_NOT_FOUND`/`*_CONFLICT`/outro → 404/409/422
+- [x] Gate passa: `pnpm turbo test --filter api`
 
 **Tests**: unit
 **Gate**: quick
@@ -477,8 +477,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Spec API-05 passa (entrada inválida → `errors[{path,message}]`)
-- [ ] Gate passa: `pnpm turbo test --filter api`
+- [x] Spec API-05 passa (entrada inválida → `errors[{path,message}]`)
+- [x] Gate passa: `pnpm turbo test --filter api`
 
 **Tests**: unit
 **Gate**: quick
@@ -496,9 +496,9 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `health.int-spec.ts`: 200 com banco; 503 com `PrismaService` falhando
-- [ ] `problem-details.int-spec.ts`: rota desconhecida → 404 `application/problem+json`; exceção e validação por controller de teste → 500 e 400
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] `health.int-spec.ts`: 200 com banco; 503 com `PrismaService` falhando
+- [x] `problem-details.int-spec.ts`: rota desconhecida → 404 `application/problem+json`; exceção e validação por controller de teste → 500 e 400
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
@@ -516,8 +516,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `logging.int-spec.ts`: resposta ecoa `x-request-id` enviado e gera um quando ausente; linha de log capturada é JSON com `req.id`
-- [ ] Gate passa: `pnpm --filter api test:int`
+- [x] `logging.int-spec.ts`: resposta ecoa `x-request-id` enviado e gera um quando ausente; linha de log capturada é JSON com `req.id`
+- [x] Gate passa: `pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
@@ -535,8 +535,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `openapi.int-spec.ts`: 200 em `test`; 404 em `production`
-- [ ] Gate passa: `pnpm --filter api test:int`
+- [x] `openapi.int-spec.ts`: 200 em `test`; 404 em `production`
+- [x] Gate passa: `pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
@@ -554,8 +554,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `serve-static.int-spec.ts` (dist temporário): `/` e `/ranking` → `index.html`; `/api/x` → 404 problem json; fora de produção `/` → 404
-- [ ] Gate passa: `pnpm --filter api test:int`
+- [x] `serve-static.int-spec.ts` (dist temporário): `/` e `/ranking` → `index.html`; `/api/x` → 404 problem json; fora de produção `/` → 404
+- [x] Gate passa: `pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
@@ -573,8 +573,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Specs de cada fake passam
-- [ ] Gate passa: `pnpm turbo test --filter api`
+- [x] Specs de cada fake passam
+- [x] Gate passa: `pnpm turbo test --filter api`
 
 **Tests**: unit
 **Gate**: quick
@@ -592,9 +592,9 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `pnpm depcruise` passa no código real
-- [ ] Cada fixture reprova com a regra esperada
-- [ ] Gate passa: `pnpm build && pnpm typecheck && pnpm lint && pnpm depcruise && pnpm --filter api test:int`
+- [x] `pnpm depcruise` passa no código real
+- [x] Cada fixture reprova com a regra esperada
+- [x] Gate passa: `pnpm build && pnpm typecheck && pnpm lint && pnpm depcruise && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
@@ -612,8 +612,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `index-html.test.ts`: `lang="pt-BR"` e título
-- [ ] Gate passa: `pnpm turbo test --filter web`
+- [x] `index-html.test.ts`: `lang="pt-BR"` e título
+- [x] Gate passa: `pnpm turbo test --filter web`
 
 **Tests**: unit
 **Gate**: quick
@@ -631,8 +631,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `theme.test.ts` confere cada variável da tabela de `frontend-react.md`
-- [ ] Gate passa: `pnpm turbo test --filter web`
+- [x] `theme.test.ts` confere cada variável da tabela de `frontend-react.md`
+- [x] Gate passa: `pnpm turbo test --filter web`
 
 **Tests**: unit
 **Gate**: quick
@@ -650,8 +650,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Teste WEB-01 compara o texto completo
-- [ ] Gate passa: `pnpm turbo test --filter web`
+- [x] Teste WEB-01 compara o texto completo
+- [x] Gate passa: `pnpm turbo test --filter web`
 
 **Tests**: unit
 **Gate**: quick
@@ -669,8 +669,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `app-shell.test.tsx`: cabeçalho, item "Início" com `aria-current`, home e banner
-- [ ] Gate passa: `pnpm turbo test --filter web`
+- [x] `app-shell.test.tsx`: cabeçalho, item "Início" com `aria-current`, home e banner
+- [x] Gate passa: `pnpm turbo test --filter web`
 
 **Tests**: unit
 **Gate**: quick
@@ -688,8 +688,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Teste WEB-03: rota desconhecida mostra a mensagem e o link volta a `/`
-- [ ] Gate passa: `pnpm turbo test --filter web`
+- [x] Teste WEB-03: rota desconhecida mostra a mensagem e o link volta a `/`
+- [x] Gate passa: `pnpm turbo test --filter web`
 
 **Tests**: unit
 **Gate**: quick
@@ -707,8 +707,8 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Todos os testes e2e passam
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int && pnpm --filter e2e test`
+- [x] Todos os testes e2e passam
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int && pnpm --filter e2e test`
 
 **Tests**: e2e
 **Gate**: full
@@ -726,7 +726,7 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `bash docker/smoke-test.sh` passa (health 200, `/` com o shell, usuário não-root, porta só em 127.0.0.1)
+- [x] `bash docker/smoke-test.sh` passa (health 200, `/` com o shell, usuário não-root, porta só em 127.0.0.1)
 
 **Tests**: none
 **Gate**: build
@@ -744,7 +744,7 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] `pnpm verify` passa localmente; falha quando um passo falha (walk com um teste quebrado temporariamente, revertido)
+- [x] `pnpm verify` passa localmente; falha quando um passo falha (walk com um teste quebrado temporariamente, revertido)
 
 **Tests**: none
 **Gate**: build
@@ -762,7 +762,7 @@ T33 → T34 → T35 → T36
 
 **Done when**:
 
-- [ ] Seções presentes e conferidas pelo comando da C70
+- [x] Seções presentes e conferidas pelo comando da C70
 
 **Tests**: none
 **Gate**: build
@@ -773,13 +773,13 @@ T33 → T34 → T35 → T36
 ## Checks
 
 **C1** - `pnpm install --frozen-lockfile` instala os 7 workspaces a partir do lockfile commitado (MONO-01, AC 1)
-Proof: `pnpm install --frozen-lockfile && test $(pnpm ls -r --depth -1 --json | grep -c '"name"') -ge 8`
+Proof: `pnpm install --frozen-lockfile && node -e "const r=JSON.parse(require('child_process').execSync('pnpm ls -r --depth -1 --json'));process.exit(r.length>=8?0:1)"`
 
 **C2** - Install com Node ≠ 24 aborta com erro de engine (MONO-02, AC 2)
 Proof: walk - `nvm exec 23 pnpm install` termina com `ERR_PNPM_UNSUPPORTED_ENGINE`
 
 **C3** - Nenhum `package.json` usa `^`, `~` ou `*` (exceto `workspace:*`) (MONO-03, AC 3)
-Proof: `! git ls-files '*package.json' | xargs grep -nE '": "(\^|~|\*|>|<)'`
+Proof: `! grep -nE '": "[~*<>^]' $(git ls-files '*package.json')`
 
 **C4** - Via proxy do Vite, `GET :5173/api/health` = 200 (MONO-04, AC 4)
 Proof: `cd apps/e2e && pnpm exec playwright test tests/app-shell.e2e.ts -g "MONO-04"`
@@ -839,7 +839,7 @@ Proof: `cd packages/shared-kernel && TZ=Pacific/Kiritimati pnpm exec vitest run 
 Proof: `cd apps/api && pnpm exec vitest run test/fakes/fixed-clock.spec.ts -t "KERN-17"`
 
 **C23** - shared-kernel só depende de `decimal.js` e reprova abaixo de 90% de cobertura (KERN-18, AC 18)
-Proof: `pnpm --filter @mf/shared-kernel test && grep -q '"lines": 90\|lines: 90' packages/shared-kernel/vitest.config.ts && node -e "const d=require('./packages/shared-kernel/package.json').dependencies;process.exit(Object.keys(d).join()==='decimal.js'?0:1)"`
+Proof: `pnpm --filter @mf/shared-kernel test && grep -qE '"?lines"?: 90' packages/shared-kernel/vitest.config.ts && node -e "const d=require('./packages/shared-kernel/package.json').dependencies;process.exit(Object.keys(d).join()==='decimal.js'?0:1)"`
 
 **C24** - `GET /api/health` = 200 `{"status":"ok","database":"up"}` válido no schema (API-01, AC 1)
 Proof: `cd apps/api && pnpm exec vitest run test/integration/health.int-spec.ts -t "API-01"`
@@ -875,7 +875,7 @@ Proof: `cd apps/api && pnpm exec vitest run src/shared/infrastructure/clock/syst
 Proof: `cd apps/api && pnpm exec vitest run src/config/env.schema.spec.ts -t "API-11"`
 
 **C35** - Sem `HOST`, escuta só em `127.0.0.1` (API-12, AC 12)
-Proof: `cd apps/api && pnpm exec vitest run src/config/env.schema.spec.ts -t "API-12"`
+Proof: `cd apps/api && pnpm exec vitest run test/integration/bootstrap.int-spec.ts -t "API-12" && pnpm exec vitest run src/config/env.schema.spec.ts -t "API-12"`
 
 **C36** - Log JSON com `requestId` por requisição (API-13, AC 13)
 Proof: `cd apps/api && pnpm exec vitest run test/integration/logging.int-spec.ts -t "API-13"`
@@ -950,7 +950,7 @@ Proof: `pnpm lint`
 Proof: `cd packages/eslint-config && pnpm exec vitest run src/index.spec.ts -t "QUAL-02"`
 
 **C60** - Mensagem fora do padrão é rejeitada; válida é aceita (QUAL-03, AC 3)
-Proof: `! (echo "update stuff" | pnpm exec commitlint) && echo "feat(api): adiciona health" | pnpm exec commitlint`
+Proof: `f=$(mktemp) && printf 'update stuff\n' > $f && ! pnpm exec commitlint --edit $f && printf 'feat(api): adiciona health\n' > $f && pnpm exec commitlint --edit $f`
 
 **C61** - pre-commit roda lint-staged (QUAL-04, AC 4)
 Proof: walk - um commit com arquivo mal formatado sai formatado pelo lint-staged
@@ -987,8 +987,8 @@ Proof: `grep -q 'pnpm dev' README.md && grep -q 'docker compose up' README.md &&
 ## Handoff
 
 **Settled mid-build:** 2026-10-28 - pasta `packages/shared-kernel/src/ports/` aprovada (user: "1 - pode"); execução por sub-agentes (user: "2 - sub-agents"); Node 24 instalado (user: "3 - pronto")
-**Dispatched:** lote 1 (fase 1, T1–T6) - HEAD: sem repositório - 2026-10-28
-**Walked:** none
+**Dispatched:** lote 1 (fase 1, T1–T6) - HEAD: sem repositório - 2026-10-28 - returned (T1–T6 ok); lote 2 (fase 2, T7–T13) - HEAD: d6e840f - 2026-10-28 - returned (T7–T13 ok); lote 3 (fase 3, T14–T21) - HEAD: 041da45 - 2026-10-28 - returned (T14–T21 ok); lote 4 (fase 4, T22–T27) - HEAD: bebbac4 - 2026-10-28 - returned (T22–T27 ok); lote 5 (fases 5–6, T28–T36) - HEAD: 8bd7c6d - 2026-10-28 - returned (T28–T36 ok); Verifier - HEAD: b281f15 - 2026-10-28 - returned (FAIL, 4 achados); fixer - 2026-10-28 - returned (4 achados fechados); rodada 2 - HEAD: e57318b - 2026-10-30 - gate exit 0
+**Walked:** T2/C2 - Node v23.5.0 (`~/.nvm/versions/node/v23.5.0`), `pnpm install --frozen-lockfile` numa cópia descartável de `package.json`/`.npmrc`/lockfile: `ERR_PNPM_UNSUPPORTED_ENGINE`, "Expected version: 24.x, Got: v23.5.0", exit 1; T6/C61 - staged `commitlint.config.mjs` mal formatado (aspas duplas, espaços) e `packages/eslint-config/src/index.ts` com exports fora de ordem; `pnpm exec lint-staged` (o mesmo do pre-commit) rodou `eslint --fix` só no arquivo de `packages/` e `prettier --write` em todos, restageou ambos corrigidos (exit 0); o commit da T6 passou pelos hooks pre-commit e commit-msg; T22 - `pnpm turbo build --filter api` + `node dist/main.js` (sem `HOST`, `DATABASE_URL` no scratchpad): `curl -i http://127.0.0.1:3000/api/health` → `HTTP/1.1 200 OK` `{"status":"ok","database":"up"}`; `ss -ltnp` mostrou só `127.0.0.1:3000`; processo parado; T33/edge case 2 - `PLAYWRIGHT_BROWSERS_PATH=<diretório vazio no scratchpad> pnpm --filter e2e test`: "browserType.launch: Executable doesn't exist" com a dica `pnpm exec playwright install`, 8 failed / 1 passed (MONO-04 não abre navegador), exit 1, nada pulado; T35/C62 - título esperado trocado temporariamente em `apps/web/src/index-html.test.ts`: `pnpm verify` falhou em `web#test` ("titles the page") com exit 1; arquivo revertido com `git checkout` e `pnpm verify` voltou a exit 0
 
 ---
 

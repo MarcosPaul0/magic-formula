@@ -1,0 +1,26 @@
+# Produção local (RNF-POR-01): `docker compose up` em 127.0.0.1:3000, banco em ./data.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: magic-formula:local
+    # RNF-SEG-02: a porta só é publicada na interface local.
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      data-permissions:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # O Docker cria ./data como root quando a pasta não existe; este passo único entrega a pasta ao
+  # usuário `node` da imagem, e a aplicação continua rodando sem root.
+  data-permissions:
+    image: magic-formula:local
+    user: root
+    volumes:
+      - ./data:/app/data
+    command:
+      ['sh', '-c', 'if [ "$$(stat -c %u /app/data)" = 0 ]; then chown node:node /app/data; fi']

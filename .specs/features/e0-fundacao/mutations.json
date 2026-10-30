@@ -1,0 +1,23 @@
+[
+  {
+    "file": "packages/shared-kernel/src/values/local-date.ts",
+    "old": "      day: date.getUTCDate(),",
+    "new": "      day: date.getDate(),",
+    "proof": "cd packages/shared-kernel && TZ=Pacific/Kiritimati pnpm exec vitest run src/values/local-date.spec.ts -t \"KERN-16\" && TZ=Etc/GMT+12 pnpm exec vitest run src/values/local-date.spec.ts -t \"KERN-16\"",
+    "label": "C21 plusDays reads the host-local day instead of the UTC day"
+  },
+  {
+    "file": ".dependency-cruiser.cjs",
+    "old": "        pathNot: `${MODULE}[^/]+/infrastructure/adapters/`,",
+    "new": "        pathNot: `${MODULE}[^/]+/(?:infrastructure/adapters|presentation)/`,",
+    "proof": "cd apps/api && pnpm exec vitest run test/integration/dependency-rules.int-spec.ts -t \"ARCH-05\"",
+    "label": "C55 presentation may import another context's index.ts"
+  },
+  {
+    "file": "apps/api/src/bootstrap.ts",
+    "old": "await app.listen(env.PORT, env.HOST);",
+    "new": "await app.listen(env.PORT);",
+    "proof": "cd apps/api && pnpm exec vitest run test/integration/bootstrap.int-spec.ts -t \"API-12\" && pnpm exec vitest run src/config/env.schema.spec.ts -t \"API-12\"",
+    "label": "C35 API listens on every interface, ignoring HOST"
+  }
+]

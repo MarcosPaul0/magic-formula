@@ -1,0 +1,18 @@
+# Contexto de build só com o código; dependências e builds são refeitos na imagem.
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+**/generated
+**/*.tsbuildinfo
+**/playwright-report
+**/test-results
+.git
+.husky
+.claude
+.specs
+docs
+data
+.env
+.env.*
+!.env.example
