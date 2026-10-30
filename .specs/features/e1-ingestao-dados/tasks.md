@@ -472,13 +472,13 @@ T43 → T44
 
 **Done when**:
 
-- [ ] COT-01 coberto por teste nomeado com o ID
-- [ ] COT-02 coberto por teste nomeado com o ID
-- [ ] COT-03 coberto por teste nomeado com o ID
-- [ ] COT-04 coberto por teste nomeado com o ID
-- [ ] COT-05 coberto por teste nomeado com o ID
-- [ ] REL-05 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] COT-01 coberto por teste nomeado com o ID
+- [x] COT-02 coberto por teste nomeado com o ID
+- [x] COT-03 coberto por teste nomeado com o ID
+- [x] COT-04 coberto por teste nomeado com o ID
+- [x] COT-05 coberto por teste nomeado com o ID
+- [x] REL-05 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
