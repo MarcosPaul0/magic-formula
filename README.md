@@ -29,6 +29,8 @@ Abra `/dados` (item **Dados** no menu). A tela mostra o último pregão, o últi
 
 Importar o mesmo arquivo de novo não muda nada: ele fica registrado no histórico como "Já importado". Os arquivos brutos ficam em `data/raw/`.
 
+Para repetir a prova com as fontes reais, num banco temporário e sem tocar em `data/`: `pnpm --filter api proof:real`.
+
 ## Scripts
 
 | Comando                            | O que faz                                                               |

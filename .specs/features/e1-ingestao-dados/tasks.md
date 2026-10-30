@@ -1031,9 +1031,9 @@ T43 → T44
 
 **Done when**:
 
-- [ ] END-02 cumprido
-- [ ] PERF-01 cumprido
-- [ ] Gate passa: `pnpm verify`
+- [x] END-02 cumprido
+- [x] PERF-01 cumprido
+- [x] Gate passa: `pnpm verify`
 
 **Tests**: none
 **Gate**: build
@@ -1337,4 +1337,4 @@ The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** user: "aprovado", em resposta às tarefas, ao design e à recomendação de 4 workers sequenciais (fases 1–2, 3–4, 5 e 6–8)
 **Dispatched:** batches 1–3 (T1–T30) returned; batch 4 (fases 6–8, T31–T44)
-**Walked:** none
+**Walked:** fontes reais em 2026-10-30 (`real-proof.md`): 10 fontes SUCCEEDED em 103 s; repetição toda NOT_MODIFIED em 7 s, com contagens iguais; WEGE3 46.16 e volume 1003920441; WEG 3.05 = 3805395000; ITR 2026 em 11,5 s e pico de 382 MiB

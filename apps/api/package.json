@@ -13,7 +13,8 @@
     "test": "vitest run --project unit",
     "test:int": "prisma generate && vitest run --project int",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "proof:real": "tsc -p scripts/tsconfig.json && node dist/proof/scripts/real-import-proof.js full"
   },
   "dependencies": {
     "@mf/contracts": "workspace:*",
