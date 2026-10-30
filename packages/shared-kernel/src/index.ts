@@ -13,6 +13,8 @@ export { DivisionByZeroError } from './values/division-by-zero.error.js';
 export { InvalidCnpjError } from './values/invalid-cnpj.error.js';
 export { InvalidDecimalError } from './values/invalid-decimal.error.js';
 export { InvalidLocalDateError } from './values/invalid-local-date.error.js';
+export { InvalidTickerError } from './values/invalid-ticker.error.js';
 export { LocalDate, type LocalDateComparison } from './values/local-date.js';
 export { type Currency, Money } from './values/money.js';
 export { Percentage } from './values/percentage.js';
+export { Ticker } from './values/ticker.js';
