@@ -294,9 +294,9 @@ T43 → T44
 
 **Done when**:
 
-- [ ] STM-04 coberto por teste nomeado com o ID
-- [ ] STM-05 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] STM-04 coberto por teste nomeado com o ID
+- [x] STM-05 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
