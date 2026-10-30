@@ -1,0 +1,220 @@
+import { join } from 'node:path';
+
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
+import type { Clock, UnitOfWork } from '@mf/shared-kernel';
+
+import type { Env } from '../../config/env.schema.js';
+import type { FileStorage } from '../../shared/infrastructure/files/file-storage.js';
+import type { HttpDownloader } from '../../shared/infrastructure/http/http-downloader.js';
+import { PrismaService } from '../../shared/infrastructure/prisma/prisma.service.js';
+import { CLOCK, FILE_STORAGE, HTTP_DOWNLOADER, UNIT_OF_WORK } from '../../shared/shared.tokens.js';
+import type { FileHasher } from './application/ports/file-hasher.port.js';
+import type { IdGenerator } from './application/ports/id-generator.port.js';
+import type { ImportLogger } from './application/ports/import-logger.port.js';
+import type { SourceFileProvider } from './application/ports/source-file-provider.port.js';
+import type { UploadFileStore } from './application/ports/upload-file-store.port.js';
+import { GetImportRunHandler } from './application/queries/get-import-run/get-import-run.handler.js';
+import { ImportFileUseCase } from './application/use-cases/import-file/import-file.use-case.js';
+import {
+  createImportPipelines,
+  type ImportPipelines,
+} from './application/use-cases/import-file/import-pipeline.js';
+import { LaunchImportRunUseCase } from './application/use-cases/launch-import-run/launch-import-run.use-case.js';
+import { ProcessImportRunUseCase } from './application/use-cases/process-import-run/process-import-run.use-case.js';
+import { RecoverInterruptedRunsUseCase } from './application/use-cases/recover-interrupted-runs/recover-interrupted-runs.use-case.js';
+import { StartImportRunUseCase } from './application/use-cases/start-import-run/start-import-run.use-case.js';
+import type { DataImportRepository } from './domain/repositories/data-import.repository.js';
+import type { DownloadValidatorRepository } from './domain/repositories/download-validator.repository.js';
+import type { FinancialStatementRepository } from './domain/repositories/financial-statement.repository.js';
+import type { ImportRunRepository } from './domain/repositories/import-run.repository.js';
+import type { MarketRecordsRepository } from './domain/repositories/market-records.repository.js';
+import type { UploadPreviewRepository } from './domain/repositories/upload-preview.repository.js';
+import { NestImportLogger } from './infrastructure/adapters/nest-import-logger.adapter.js';
+import { PreviewFileStore } from './infrastructure/adapters/preview-file-store.adapter.js';
+import { Sha256FileHasher } from './infrastructure/adapters/sha256-file-hasher.adapter.js';
+import { UuidIdGenerator } from './infrastructure/adapters/uuid-id-generator.adapter.js';
+import { CotahistParser } from './infrastructure/gateways/b3/cotahist.parser.js';
+import { IbovespaParser } from './infrastructure/gateways/b3/ibovespa.parser.js';
+import { SectorClassificationParser } from './infrastructure/gateways/b3/sector-classification.parser.js';
+import { SgsCdiTranslator } from './infrastructure/gateways/bcb/sgs-cdi.translator.js';
+import { CvmCompanyParser } from './infrastructure/gateways/cvm/cvm-company.parser.js';
+import { CvmStatementParser } from './infrastructure/gateways/cvm/cvm-statement.parser.js';
+import { FcaTickerParser } from './infrastructure/gateways/cvm/fca-ticker.parser.js';
+import {
+  OFFICIAL_SOURCE_BASE_URLS,
+  OfficialSourceFileProvider,
+  type SourceBaseUrls,
+} from './infrastructure/gateways/source-file.provider.js';
+import { PrismaDataImportRepository } from './infrastructure/persistence/prisma-data-import.repository.js';
+import { PrismaDownloadValidatorRepository } from './infrastructure/persistence/prisma-download-validator.repository.js';
+import { PrismaFinancialStatementRepository } from './infrastructure/persistence/prisma-financial-statement.repository.js';
+import { PrismaImportRunRepository } from './infrastructure/persistence/prisma-import-run.repository.js';
+import { PrismaMarketRecordsRepository } from './infrastructure/persistence/prisma-market-records.repository.js';
+import { PrismaUploadPreviewRepository } from './infrastructure/persistence/prisma-upload-preview.repository.js';
+import {
+  DATA_IMPORT_REPOSITORY,
+  DOWNLOAD_VALIDATOR_REPOSITORY,
+  FILE_HASHER,
+  FINANCIAL_STATEMENT_REPOSITORY,
+  ID_GENERATOR,
+  IMPORT_LOGGER,
+  IMPORT_PIPELINES,
+  IMPORT_RUN_REPOSITORY,
+  MARKET_RECORDS_REPOSITORY,
+  SOURCE_BASE_URLS,
+  SOURCE_FILE_PROVIDER,
+  UPLOAD_FILE_STORE,
+  UPLOAD_PREVIEW_REPOSITORY,
+} from './market-data.tokens.js';
+import { DataImportUpdatesController } from './presentation/http/data-import-updates.controller.js';
+import { MarketDataBootJob } from './presentation/jobs/market-data-boot.job.js';
+
+const repositoryProviders = [
+  [FINANCIAL_STATEMENT_REPOSITORY, PrismaFinancialStatementRepository],
+  [MARKET_RECORDS_REPOSITORY, PrismaMarketRecordsRepository],
+  [DATA_IMPORT_REPOSITORY, PrismaDataImportRepository],
+  [IMPORT_RUN_REPOSITORY, PrismaImportRunRepository],
+  [DOWNLOAD_VALIDATOR_REPOSITORY, PrismaDownloadValidatorRepository],
+  [UPLOAD_PREVIEW_REPOSITORY, PrismaUploadPreviewRepository],
+] as const;
+
+/** Composição do contexto: a application não conhece o Nest (architecture.md). */
+@Module({
+  controllers: [DataImportUpdatesController],
+  providers: [
+    ...repositoryProviders.map(([provide, Repository]) => ({
+      provide,
+      useFactory: (prisma: PrismaService) => new Repository(prisma),
+      inject: [PrismaService],
+    })),
+    { provide: FILE_HASHER, useFactory: () => new Sha256FileHasher() },
+    { provide: ID_GENERATOR, useFactory: () => new UuidIdGenerator() },
+    { provide: IMPORT_LOGGER, useFactory: () => new NestImportLogger() },
+    {
+      provide: UPLOAD_FILE_STORE,
+      useFactory: (config: ConfigService<Env, true>) =>
+        new PreviewFileStore(join(config.get('RAW_DATA_DIR', { infer: true }), 'previews')),
+      inject: [ConfigService],
+    },
+    { provide: SOURCE_BASE_URLS, useValue: OFFICIAL_SOURCE_BASE_URLS },
+    {
+      provide: SOURCE_FILE_PROVIDER,
+      useFactory: (
+        downloader: HttpDownloader,
+        validators: DownloadValidatorRepository,
+        baseUrls: SourceBaseUrls,
+      ) => new OfficialSourceFileProvider({ downloader, validators, baseUrls }),
+      inject: [HTTP_DOWNLOADER, DOWNLOAD_VALIDATOR_REPOSITORY, SOURCE_BASE_URLS],
+    },
+    {
+      provide: IMPORT_PIPELINES,
+      useFactory: (statements: FinancialStatementRepository, records: MarketRecordsRepository) =>
+        createImportPipelines(
+          {
+            companies: new CvmCompanyParser(),
+            tickers: new FcaTickerParser(),
+            statements: new CvmStatementParser(),
+            quotes: new CotahistParser(),
+            ibovespa: new IbovespaParser(),
+            cdi: new SgsCdiTranslator(),
+            sectors: new SectorClassificationParser(),
+          },
+          { statements, records },
+        ),
+      inject: [FINANCIAL_STATEMENT_REPOSITORY, MARKET_RECORDS_REPOSITORY],
+    },
+    {
+      provide: ImportFileUseCase,
+      useFactory: (
+        pipelines: ImportPipelines,
+        imports: DataImportRepository,
+        hasher: FileHasher,
+        ids: IdGenerator,
+        unitOfWork: UnitOfWork,
+        clock: Clock,
+        logger: ImportLogger,
+      ) => new ImportFileUseCase({ pipelines, imports, hasher, ids, unitOfWork, clock, logger }),
+      inject: [
+        IMPORT_PIPELINES,
+        DATA_IMPORT_REPOSITORY,
+        FILE_HASHER,
+        ID_GENERATOR,
+        UNIT_OF_WORK,
+        CLOCK,
+        IMPORT_LOGGER,
+      ],
+    },
+    {
+      provide: StartImportRunUseCase,
+      useFactory: (
+        runs: ImportRunRepository,
+        previews: UploadPreviewRepository,
+        ids: IdGenerator,
+        unitOfWork: UnitOfWork,
+        clock: Clock,
+      ) => new StartImportRunUseCase({ runs, previews, ids, unitOfWork, clock }),
+      inject: [IMPORT_RUN_REPOSITORY, UPLOAD_PREVIEW_REPOSITORY, ID_GENERATOR, UNIT_OF_WORK, CLOCK],
+    },
+    {
+      provide: ProcessImportRunUseCase,
+      useFactory: (
+        runs: ImportRunRepository,
+        importFile: ImportFileUseCase,
+        provider: SourceFileProvider,
+        rawFiles: FileStorage,
+        records: MarketRecordsRepository,
+        previews: UploadPreviewRepository,
+        uploadFiles: UploadFileStore,
+        clock: Clock,
+      ) =>
+        new ProcessImportRunUseCase({
+          runs,
+          importFile,
+          provider,
+          rawFiles,
+          records,
+          previews,
+          uploadFiles,
+          clock,
+        }),
+      inject: [
+        IMPORT_RUN_REPOSITORY,
+        ImportFileUseCase,
+        SOURCE_FILE_PROVIDER,
+        FILE_STORAGE,
+        MARKET_RECORDS_REPOSITORY,
+        UPLOAD_PREVIEW_REPOSITORY,
+        UPLOAD_FILE_STORE,
+        CLOCK,
+      ],
+    },
+    {
+      provide: LaunchImportRunUseCase,
+      useFactory: (
+        start: StartImportRunUseCase,
+        process: ProcessImportRunUseCase,
+        logger: ImportLogger,
+      ) => new LaunchImportRunUseCase({ start, process, logger }),
+      inject: [StartImportRunUseCase, ProcessImportRunUseCase, IMPORT_LOGGER],
+    },
+    {
+      provide: GetImportRunHandler,
+      useFactory: (runs: ImportRunRepository) => new GetImportRunHandler(runs),
+      inject: [IMPORT_RUN_REPOSITORY],
+    },
+    {
+      provide: RecoverInterruptedRunsUseCase,
+      useFactory: (runs: ImportRunRepository, clock: Clock) =>
+        new RecoverInterruptedRunsUseCase(runs, clock),
+      inject: [IMPORT_RUN_REPOSITORY, CLOCK],
+    },
+    {
+      provide: MarketDataBootJob,
+      useFactory: (recover: RecoverInterruptedRunsUseCase) => new MarketDataBootJob(recover),
+      inject: [RecoverInterruptedRunsUseCase],
+    },
+  ],
+})
+export class MarketDataModule {}

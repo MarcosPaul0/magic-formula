@@ -2,11 +2,13 @@ import type {
   ImportEndLogEntry,
   ImportLogEntry,
   ImportLogger,
+  ImportRunCrashEntry,
 } from '../../src/modules/market-data/application/ports/import-logger.port.js';
 
 export type CapturedImportLog =
   | ({ readonly event: 'started' } & ImportLogEntry)
-  | ({ readonly event: 'ended' } & ImportEndLogEntry);
+  | ({ readonly event: 'ended' } & ImportEndLogEntry)
+  | ({ readonly event: 'run-crashed' } & ImportRunCrashEntry);
 
 export class InMemoryImportLogger implements ImportLogger {
   readonly entries: CapturedImportLog[] = [];
@@ -17,5 +19,9 @@ export class InMemoryImportLogger implements ImportLogger {
 
   importEnded(entry: ImportEndLogEntry): void {
     this.entries.push({ event: 'ended', ...entry });
+  }
+
+  importRunCrashed(entry: ImportRunCrashEntry): void {
+    this.entries.push({ event: 'run-crashed', ...entry });
   }
 }

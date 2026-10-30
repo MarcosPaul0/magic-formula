@@ -13,7 +13,14 @@ export interface ImportEndLogEntry extends ImportLogEntry {
   readonly errorMessage?: string;
 }
 
+/** Exceção que escapou do processamento em segundo plano: não há quem receba o erro. */
+export interface ImportRunCrashEntry {
+  readonly runId: string;
+  readonly reason: string;
+}
+
 export interface ImportLogger {
   importStarted(entry: ImportLogEntry): void;
   importEnded(entry: ImportEndLogEntry): void;
+  importRunCrashed(entry: ImportRunCrashEntry): void;
 }

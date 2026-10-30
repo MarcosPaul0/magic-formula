@@ -770,10 +770,10 @@ T43 → T44
 
 **Done when**:
 
-- [ ] DL-01 coberto por teste nomeado com o ID
-- [ ] DL-02 coberto por teste nomeado com o ID
-- [ ] DL-11 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] DL-01 coberto por teste nomeado com o ID
+- [x] DL-02 coberto por teste nomeado com o ID
+- [x] DL-11 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

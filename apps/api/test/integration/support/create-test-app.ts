@@ -64,6 +64,8 @@ export interface TestAppOptions {
   readonly overrides?: readonly ProviderOverride[];
   /** Captura as linhas de log JSON em vez de escrevê-las no stdout. */
   readonly logDestination?: LogDestination;
+  /** Banco já migrado, para simular um reinício; quem o criou é quem o apaga. */
+  readonly database?: TestDatabase;
 }
 
 export interface TestApp {
@@ -76,11 +78,13 @@ export interface TestApp {
 
 /** `AppModule` + `configureApp` reais sobre um SQLite temporário migrado. */
 export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
-  const database = await createTestDatabase();
+  const database = options.database ?? (await createTestDatabase());
   const env = parseEnv({
     NODE_ENV: 'test',
     LOG_LEVEL: 'silent',
     DATABASE_URL: database.databaseUrl,
+    // Nenhum teste escreve na pasta `data/` do usuário.
+    RAW_DATA_DIR: join(database.directory, 'raw'),
     ...options.env,
   });
   let builder = Test.createTestingModule({
@@ -108,7 +112,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     database,
     close: async () => {
       await app.close();
-      await database.cleanup();
+      if (!options.database) await database.cleanup();
     },
   };
 }

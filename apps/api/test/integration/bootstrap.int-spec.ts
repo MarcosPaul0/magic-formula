@@ -1,4 +1,5 @@
 import type { Server } from 'node:http';
+import { join } from 'node:path';
 
 import type { INestApplication } from '@nestjs/common';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -19,7 +20,12 @@ describe('API-12 bootstrap without HOST', () => {
   it('listens only on 127.0.0.1', async () => {
     database = await createTestDatabase();
     const env = {
-      ...parseEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent', DATABASE_URL: database.databaseUrl }),
+      ...parseEnv({
+        NODE_ENV: 'test',
+        LOG_LEVEL: 'silent',
+        DATABASE_URL: database.databaseUrl,
+        RAW_DATA_DIR: join(database.directory, 'raw'),
+      }),
       // Porta livre escolhida pelo SO; o schema exige PORT ≥ 1 no boot real.
       PORT: 0,
     };

@@ -4,6 +4,7 @@ import type {
   ImportEndLogEntry,
   ImportLogEntry,
   ImportLogger,
+  ImportRunCrashEntry,
 } from '../../application/ports/import-logger.port.js';
 
 /** Objeto em vez de texto: o `nestjs-pino` grava os campos como JSON (REL-08). */
@@ -18,5 +19,9 @@ export class NestImportLogger implements ImportLogger {
     const line = { msg: 'importação encerrada', ...entry };
     if (entry.result === 'FAILED') this.logger.error(line);
     else this.logger.log(line);
+  }
+
+  importRunCrashed(entry: ImportRunCrashEntry): void {
+    this.logger.error({ msg: 'execução de importação abortada', ...entry });
   }
 }
