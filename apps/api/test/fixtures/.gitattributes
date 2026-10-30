@@ -1,0 +1,4 @@
+# Fixtures reais em Latin-1 com CRLF: o git não pode normalizar os bytes.
+cvm/** -text
+b3/** -text
+bcb/** -text
