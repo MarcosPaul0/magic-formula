@@ -773,13 +773,13 @@ T33 → T34 → T35 → T36
 ## Checks
 
 **C1** - `pnpm install --frozen-lockfile` instala os 7 workspaces a partir do lockfile commitado (MONO-01, AC 1)
-Proof: `pnpm install --frozen-lockfile && test $(pnpm ls -r --depth -1 --json | grep -c '"name"') -ge 8`
+Proof: `pnpm install --frozen-lockfile && node -e "const r=JSON.parse(require('child_process').execSync('pnpm ls -r --depth -1 --json'));process.exit(r.length>=8?0:1)"`
 
 **C2** - Install com Node ≠ 24 aborta com erro de engine (MONO-02, AC 2)
 Proof: walk - `nvm exec 23 pnpm install` termina com `ERR_PNPM_UNSUPPORTED_ENGINE`
 
 **C3** - Nenhum `package.json` usa `^`, `~` ou `*` (exceto `workspace:*`) (MONO-03, AC 3)
-Proof: `! git ls-files '*package.json' | xargs grep -nE '": "(\^|~|\*|>|<)'`
+Proof: `! grep -nE '": "[~*<>^]' $(git ls-files '*package.json')`
 
 **C4** - Via proxy do Vite, `GET :5173/api/health` = 200 (MONO-04, AC 4)
 Proof: `cd apps/e2e && pnpm exec playwright test tests/app-shell.e2e.ts -g "MONO-04"`
@@ -839,7 +839,7 @@ Proof: `cd packages/shared-kernel && TZ=Pacific/Kiritimati pnpm exec vitest run 
 Proof: `cd apps/api && pnpm exec vitest run test/fakes/fixed-clock.spec.ts -t "KERN-17"`
 
 **C23** - shared-kernel só depende de `decimal.js` e reprova abaixo de 90% de cobertura (KERN-18, AC 18)
-Proof: `pnpm --filter @mf/shared-kernel test && grep -q '"lines": 90\|lines: 90' packages/shared-kernel/vitest.config.ts && node -e "const d=require('./packages/shared-kernel/package.json').dependencies;process.exit(Object.keys(d).join()==='decimal.js'?0:1)"`
+Proof: `pnpm --filter @mf/shared-kernel test && grep -qE '"?lines"?: 90' packages/shared-kernel/vitest.config.ts && node -e "const d=require('./packages/shared-kernel/package.json').dependencies;process.exit(Object.keys(d).join()==='decimal.js'?0:1)"`
 
 **C24** - `GET /api/health` = 200 `{"status":"ok","database":"up"}` válido no schema (API-01, AC 1)
 Proof: `cd apps/api && pnpm exec vitest run test/integration/health.int-spec.ts -t "API-01"`
@@ -950,7 +950,7 @@ Proof: `pnpm lint`
 Proof: `cd packages/eslint-config && pnpm exec vitest run src/index.spec.ts -t "QUAL-02"`
 
 **C60** - Mensagem fora do padrão é rejeitada; válida é aceita (QUAL-03, AC 3)
-Proof: `! (echo "update stuff" | pnpm exec commitlint) && echo "feat(api): adiciona health" | pnpm exec commitlint`
+Proof: `f=$(mktemp) && printf 'update stuff\n' > $f && ! pnpm exec commitlint --edit $f && printf 'feat(api): adiciona health\n' > $f && pnpm exec commitlint --edit $f`
 
 **C61** - pre-commit roda lint-staged (QUAL-04, AC 4)
 Proof: walk - um commit com arquivo mal formatado sai formatado pelo lint-staged
@@ -987,7 +987,7 @@ Proof: `grep -q 'pnpm dev' README.md && grep -q 'docker compose up' README.md &&
 ## Handoff
 
 **Settled mid-build:** 2026-10-28 - pasta `packages/shared-kernel/src/ports/` aprovada (user: "1 - pode"); execução por sub-agentes (user: "2 - sub-agents"); Node 24 instalado (user: "3 - pronto")
-**Dispatched:** lote 1 (fase 1, T1–T6) - HEAD: sem repositório - 2026-10-28 - returned (T1–T6 ok); lote 2 (fase 2, T7–T13) - HEAD: d6e840f - 2026-10-28 - returned (T7–T13 ok); lote 3 (fase 3, T14–T21) - HEAD: 041da45 - 2026-10-28 - returned (T14–T21 ok); lote 4 (fase 4, T22–T27) - HEAD: bebbac4 - 2026-10-28 - returned (T22–T27 ok); lote 5 (fases 5–6, T28–T36) - HEAD: 8bd7c6d - 2026-10-28 - returned (T28–T36 ok); Verifier - HEAD: b281f15 - 2026-10-28 - returned (FAIL, 4 achados); fixer - 2026-10-28
+**Dispatched:** lote 1 (fase 1, T1–T6) - HEAD: sem repositório - 2026-10-28 - returned (T1–T6 ok); lote 2 (fase 2, T7–T13) - HEAD: d6e840f - 2026-10-28 - returned (T7–T13 ok); lote 3 (fase 3, T14–T21) - HEAD: 041da45 - 2026-10-28 - returned (T14–T21 ok); lote 4 (fase 4, T22–T27) - HEAD: bebbac4 - 2026-10-28 - returned (T22–T27 ok); lote 5 (fases 5–6, T28–T36) - HEAD: 8bd7c6d - 2026-10-28 - returned (T28–T36 ok); Verifier - HEAD: b281f15 - 2026-10-28 - returned (FAIL, 4 achados); fixer - 2026-10-28 - returned (4 achados fechados); rodada 2 - HEAD: e57318b - 2026-10-30 - gate exit 0
 **Walked:** T2/C2 - Node v23.5.0 (`~/.nvm/versions/node/v23.5.0`), `pnpm install --frozen-lockfile` numa cópia descartável de `package.json`/`.npmrc`/lockfile: `ERR_PNPM_UNSUPPORTED_ENGINE`, "Expected version: 24.x, Got: v23.5.0", exit 1; T6/C61 - staged `commitlint.config.mjs` mal formatado (aspas duplas, espaços) e `packages/eslint-config/src/index.ts` com exports fora de ordem; `pnpm exec lint-staged` (o mesmo do pre-commit) rodou `eslint --fix` só no arquivo de `packages/` e `prettier --write` em todos, restageou ambos corrigidos (exit 0); o commit da T6 passou pelos hooks pre-commit e commit-msg; T22 - `pnpm turbo build --filter api` + `node dist/main.js` (sem `HOST`, `DATABASE_URL` no scratchpad): `curl -i http://127.0.0.1:3000/api/health` → `HTTP/1.1 200 OK` `{"status":"ok","database":"up"}`; `ss -ltnp` mostrou só `127.0.0.1:3000`; processo parado; T33/edge case 2 - `PLAYWRIGHT_BROWSERS_PATH=<diretório vazio no scratchpad> pnpm --filter e2e test`: "browserType.launch: Executable doesn't exist" com a dica `pnpm exec playwright install`, 8 failed / 1 passed (MONO-04 não abre navegador), exit 1, nada pulado; T35/C62 - título esperado trocado temporariamente em `apps/web/src/index-html.test.ts`: `pnpm verify` falhou em `web#test` ("titles the page") com exit 1; arquivo revertido com `git checkout` e `pnpm verify` voltou a exit 0
 
 ---
