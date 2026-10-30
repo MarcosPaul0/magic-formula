@@ -28,6 +28,7 @@
     "@prisma/adapter-better-sqlite3": "7.10.1",
     "@prisma/client": "7.10.1",
     "better-sqlite3": "12.11.1",
+    "csv-parse": "7.0.3",
     "iconv-lite": "0.7.3",
     "nestjs-pino": "5.3.1",
     "nestjs-zod": "5.5.0",

@@ -398,9 +398,9 @@ T43 → T44
 
 **Done when**:
 
-- [ ] CAD-01 coberto por teste nomeado com o ID
-- [ ] CAD-02 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] CAD-01 coberto por teste nomeado com o ID
+- [x] CAD-02 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
