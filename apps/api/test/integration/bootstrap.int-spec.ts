@@ -25,6 +25,7 @@ describe('API-12 bootstrap without HOST', () => {
         LOG_LEVEL: 'silent',
         DATABASE_URL: database.databaseUrl,
         RAW_DATA_DIR: join(database.directory, 'raw'),
+        MARKET_DATA_SCHEDULE_ENABLED: 'false',
       }),
       // Porta livre escolhida pelo SO; o schema exige PORT ≥ 1 no boot real.
       PORT: 0,

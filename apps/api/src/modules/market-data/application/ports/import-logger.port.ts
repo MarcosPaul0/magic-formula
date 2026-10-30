@@ -19,8 +19,15 @@ export interface ImportRunCrashEntry {
   readonly reason: string;
 }
 
+/** SCH-06. */
+export interface ScheduledUpdateSkipEntry {
+  readonly update: string;
+  readonly reason: string;
+}
+
 export interface ImportLogger {
   importStarted(entry: ImportLogEntry): void;
   importEnded(entry: ImportEndLogEntry): void;
   importRunCrashed(entry: ImportRunCrashEntry): void;
+  scheduledUpdateSkipped(entry: ScheduledUpdateSkipEntry): void;
 }

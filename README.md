@@ -47,15 +47,22 @@ Para conferir a imagem de ponta a ponta: `bash docker/smoke-test.sh`.
 
 A API lê as variáveis do ambiente do processo e valida tudo no boot (`apps/api/src/config/env.schema.ts`). Um valor inválido impede a subida com uma mensagem que nomeia a variável.
 
-| Variável       | Padrão                   | Descrição                                                      |
-| -------------- | ------------------------ | -------------------------------------------------------------- |
-| `NODE_ENV`     | `development`            | `development`, `test` ou `production`                          |
-| `HOST`         | `127.0.0.1`              | Interface em que a API escuta                                  |
-| `PORT`         | `3000`                   | Porta HTTP                                                     |
-| `DATABASE_URL` | `file:../../data/app.db` | Arquivo SQLite, relativo a `apps/api`                          |
-| `LOG_LEVEL`    | `info`                   | `fatal`, `error`, `warn`, `info`, `debug`, `trace` ou `silent` |
-| `RAW_DATA_DIR` | `../../data/raw`         | Arquivos brutos baixados ou enviados, relativo a `apps/api`    |
-| `WEB_DIST_DIR` | `../web/dist`            | Web compilada servida pela API quando `NODE_ENV=production`    |
+| Variável                       | Padrão                   | Descrição                                                       |
+| ------------------------------ | ------------------------ | --------------------------------------------------------------- |
+| `NODE_ENV`                     | `development`            | `development`, `test` ou `production`                           |
+| `HOST`                         | `127.0.0.1`              | Interface em que a API escuta                                   |
+| `PORT`                         | `3000`                   | Porta HTTP                                                      |
+| `DATABASE_URL`                 | `file:../../data/app.db` | Arquivo SQLite, relativo a `apps/api`                           |
+| `LOG_LEVEL`                    | `info`                   | `fatal`, `error`, `warn`, `info`, `debug`, `trace` ou `silent`  |
+| `RAW_DATA_DIR`                 | `../../data/raw`         | Arquivos brutos baixados ou enviados, relativo a `apps/api`     |
+| `WEB_DIST_DIR`                 | `../web/dist`            | Web compilada servida pela API quando `NODE_ENV=production`     |
+| `MARKET_DATA_SCHEDULE_ENABLED` | `true`                   | `false` desliga as atualizações agendadas                       |
+| `MARKET_DATA_QUOTES_CRON`      | `30 21 * * 1-5`          | Cotações da B3: segunda a sexta, às 21h30                       |
+| `MARKET_DATA_CDI_CRON`         | `45 21 * * *`            | CDI do Banco Central: todo dia, às 21h45                        |
+| `MARKET_DATA_CVM_CRON`         | `0 6 * * 6`              | Cadastro, FCA, ITR e DFP da CVM: sábado, às 06h                 |
+| `MARKET_DATA_CVM_WINDOW_CRON`  | `0 6 * * *`              | Reforço da CVM às 06h; só roda nos 15 dias depois de cada prazo |
+
+Os crons usam o fuso `America/Sao_Paulo`. Um disparo durante outra atualização é ignorado e registrado no log.
 
 ## Uso pessoal
 

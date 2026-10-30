@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MulterModule } from '@nestjs/platform-express';
+import { ScheduleModule, SchedulerRegistry } from '@nestjs/schedule';
 
 import type { Clock, UnitOfWork } from '@mf/shared-kernel';
 
@@ -33,6 +34,7 @@ import { PreviewUploadUseCase } from './application/use-cases/preview-upload/pre
 import { ProcessImportRunUseCase } from './application/use-cases/process-import-run/process-import-run.use-case.js';
 import { PurgeExpiredPreviewsUseCase } from './application/use-cases/purge-expired-previews/purge-expired-previews.use-case.js';
 import { RecoverInterruptedRunsUseCase } from './application/use-cases/recover-interrupted-runs/recover-interrupted-runs.use-case.js';
+import { RunScheduledUpdateUseCase } from './application/use-cases/run-scheduled-update/run-scheduled-update.use-case.js';
 import { StartImportRunUseCase } from './application/use-cases/start-import-run/start-import-run.use-case.js';
 import type { DataImportRepository } from './domain/repositories/data-import.repository.js';
 import type { DownloadValidatorRepository } from './domain/repositories/download-validator.repository.js';
@@ -88,6 +90,7 @@ import { DataImportUploadsController } from './presentation/http/data-import-upl
 import { DataImportsController } from './presentation/http/data-imports.controller.js';
 import { UPLOAD_MAX_BYTES } from './presentation/http/upload-too-large.filter.js';
 import { MarketDataBootJob } from './presentation/jobs/market-data-boot.job.js';
+import { MarketDataUpdateJob } from './presentation/jobs/market-data-update.job.js';
 import { PreviewPurgeJob } from './presentation/jobs/preview-purge.job.js';
 
 const repositoryProviders = [
@@ -104,6 +107,7 @@ const repositoryProviders = [
 /** Composição do contexto: a application não conhece o Nest (architecture.md). */
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     // UPL-08: disco, nunca memória: o upload pode ter centenas de MB.
     MulterModule.registerAsync({
       inject: [ConfigService],
@@ -288,6 +292,28 @@ const repositoryProviders = [
       provide: PreviewPurgeJob,
       useFactory: (purge: PurgeExpiredPreviewsUseCase) => new PreviewPurgeJob(purge),
       inject: [PurgeExpiredPreviewsUseCase],
+    },
+    {
+      provide: RunScheduledUpdateUseCase,
+      useFactory: (launch: LaunchImportRunUseCase, clock: Clock, logger: ImportLogger) =>
+        new RunScheduledUpdateUseCase({ launch, clock, logger }),
+      inject: [LaunchImportRunUseCase, CLOCK, IMPORT_LOGGER],
+    },
+    {
+      provide: MarketDataUpdateJob,
+      useFactory: (
+        registry: SchedulerRegistry,
+        runScheduledUpdate: RunScheduledUpdateUseCase,
+        config: ConfigService<Env, true>,
+      ) =>
+        new MarketDataUpdateJob(registry, runScheduledUpdate, {
+          MARKET_DATA_SCHEDULE_ENABLED: config.get('MARKET_DATA_SCHEDULE_ENABLED', { infer: true }),
+          MARKET_DATA_QUOTES_CRON: config.get('MARKET_DATA_QUOTES_CRON', { infer: true }),
+          MARKET_DATA_CDI_CRON: config.get('MARKET_DATA_CDI_CRON', { infer: true }),
+          MARKET_DATA_CVM_CRON: config.get('MARKET_DATA_CVM_CRON', { infer: true }),
+          MARKET_DATA_CVM_WINDOW_CRON: config.get('MARKET_DATA_CVM_WINDOW_CRON', { infer: true }),
+        }),
+      inject: [SchedulerRegistry, RunScheduledUpdateUseCase, ConfigService],
     },
     {
       provide: MarketDataBootJob,

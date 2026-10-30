@@ -2,6 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { SchedulerRegistry } from '@nestjs/schedule';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { ImportRunStartedResponse, ProblemDetails } from '@mf/contracts';
@@ -164,6 +165,30 @@ describe('data import update routes', () => {
       await waitForRunEnd(testApp.baseUrl, secondRun.runId);
 
       expect(second.status).toBe(202);
+    });
+  });
+
+  describe('RF-ING-10 schedule wiring in the real module', () => {
+    it('SCH-01 registers the 4 market-data jobs at boot when enabled', async () => {
+      testApp = await createTestApp({
+        overrides: overrides(),
+        env: { MARKET_DATA_SCHEDULE_ENABLED: 'true' },
+      });
+
+      const names = [...testApp.app.get(SchedulerRegistry).getCronJobs().keys()].sort();
+
+      expect(names).toEqual([
+        'market-data.cdi',
+        'market-data.cvm',
+        'market-data.cvm-window',
+        'market-data.quotes',
+      ]);
+    });
+
+    it('SCH-03 registers no job when disabled', async () => {
+      testApp = await createTestApp({ overrides: overrides() });
+
+      expect(testApp.app.get(SchedulerRegistry).getCronJobs().size).toBe(0);
     });
   });
 

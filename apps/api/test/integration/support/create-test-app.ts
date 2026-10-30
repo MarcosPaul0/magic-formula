@@ -85,6 +85,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     DATABASE_URL: database.databaseUrl,
     // Nenhum teste escreve na pasta `data/` do usuário.
     RAW_DATA_DIR: join(database.directory, 'raw'),
+    // Nenhum teste dispara cron contra as fontes reais (END-01).
+    MARKET_DATA_SCHEDULE_ENABLED: 'false',
     ...options.env,
   });
   let builder = Test.createTestingModule({

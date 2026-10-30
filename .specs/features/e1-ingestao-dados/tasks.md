@@ -835,13 +835,13 @@ T43 → T44
 
 **Done when**:
 
-- [ ] SCH-01 coberto por teste nomeado com o ID
-- [ ] SCH-02 coberto por teste nomeado com o ID
-- [ ] SCH-03 coberto por teste nomeado com o ID
-- [ ] SCH-04 coberto por teste nomeado com o ID
-- [ ] SCH-05 coberto por teste nomeado com o ID
-- [ ] SCH-06 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] SCH-01 coberto por teste nomeado com o ID
+- [x] SCH-02 coberto por teste nomeado com o ID
+- [x] SCH-03 coberto por teste nomeado com o ID
+- [x] SCH-04 coberto por teste nomeado com o ID
+- [x] SCH-05 coberto por teste nomeado com o ID
+- [x] SCH-06 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick

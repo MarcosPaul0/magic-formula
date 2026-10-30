@@ -5,6 +5,7 @@ import type {
   ImportLogEntry,
   ImportLogger,
   ImportRunCrashEntry,
+  ScheduledUpdateSkipEntry,
 } from '../../application/ports/import-logger.port.js';
 
 /** Objeto em vez de texto: o `nestjs-pino` grava os campos como JSON (REL-08). */
@@ -23,5 +24,9 @@ export class NestImportLogger implements ImportLogger {
 
   importRunCrashed(entry: ImportRunCrashEntry): void {
     this.logger.error({ msg: 'execução de importação abortada', ...entry });
+  }
+
+  scheduledUpdateSkipped(entry: ScheduledUpdateSkipEntry): void {
+    this.logger.warn({ msg: 'atualização agendada ignorada', ...entry });
   }
 }

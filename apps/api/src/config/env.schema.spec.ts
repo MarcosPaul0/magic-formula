@@ -58,6 +58,11 @@ describe('API-12 parseEnv', () => {
       RAW_DATA_DIR: '../../data/raw',
       LOG_LEVEL: 'info',
       WEB_DIST_DIR: '../web/dist',
+      MARKET_DATA_SCHEDULE_ENABLED: true,
+      MARKET_DATA_QUOTES_CRON: '30 21 * * 1-5',
+      MARKET_DATA_CDI_CRON: '45 21 * * *',
+      MARKET_DATA_CVM_CRON: '0 6 * * 6',
+      MARKET_DATA_CVM_WINDOW_CRON: '0 6 * * *',
     });
   });
 });
