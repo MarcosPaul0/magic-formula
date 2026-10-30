@@ -34,7 +34,24 @@ describe('FCA-05 Cnpj', () => {
     expect(Cnpj.create('08.773.135/0001-00').ok).toBe(true);
   });
 
+  it('accepts the official alphanumeric example of the Receita Federal', () => {
+    const result = Cnpj.create('12.ABC.345/01DE-35');
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.value).toBe('12ABC34501DE35');
+    expect(result.value.toFormatted()).toBe('12.ABC.345/01DE-35');
+  });
+
+  it('accepts the alphanumeric CNPJ without the mask', () => {
+    expect(Cnpj.create('12ABC34501DE35').ok).toBe(true);
+  });
+
   it.each([
+    ['wrong first check digit of an alphanumeric CNPJ', '12.ABC.345/01DE-45'],
+    ['wrong second check digit of an alphanumeric CNPJ', '12.ABC.345/01DE-36'],
+    ['lowercase letters', '12.abc.345/01de-35'],
+    ['letters in the check digits', '12.ABC.345/01DE-3A'],
     ['wrong first check digit', '84.429.695/0001-21'],
     ['wrong second check digit', '84.429.695/0001-12'],
     ['too few digits', '84.429.695/0001-1'],

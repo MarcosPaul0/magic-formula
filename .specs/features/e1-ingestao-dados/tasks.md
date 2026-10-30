@@ -1336,5 +1336,5 @@ Proof: walk - ITR 2026 real em até 3 min e até 1,5 GB, medidos com `/usr/bin/t
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** user: "aprovado", em resposta às tarefas, ao design e à recomendação de 4 workers sequenciais (fases 1–2, 3–4, 5 e 6–8)
-**Dispatched:** batch 1 (fases 1–2, T1–T9)
+**Dispatched:** batch 1 (T1–T9) returned; batch 2 (fases 3–4, T10–T22)
 **Walked:** none
