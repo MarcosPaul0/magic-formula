@@ -1,22 +1,40 @@
+import { readFileSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import type {
   SourceFile,
   SourceRequest,
 } from '../../src/modules/market-data/application/ports/source-file-provider.port.js';
+import { ProcessImportRunUseCase } from '../../src/modules/market-data/application/use-cases/process-import-run/process-import-run.use-case.js';
+import type { UpdateSourceGroup } from '../../src/modules/market-data/application/use-cases/start-import-run/import-run-task.js';
+import { StartImportRunUseCase } from '../../src/modules/market-data/application/use-cases/start-import-run/start-import-run.use-case.js';
 import { CdiRequestPlanner } from '../../src/modules/market-data/domain/services/cdi-request.planner.js';
+import { UuidIdGenerator } from '../../src/modules/market-data/infrastructure/adapters/uuid-id-generator.adapter.js';
 import {
   OFFICIAL_SOURCE_BASE_URLS,
   OfficialSourceFileProvider,
 } from '../../src/modules/market-data/infrastructure/gateways/source-file.provider.js';
+import { PrismaDownloadValidatorRepository } from '../../src/modules/market-data/infrastructure/persistence/prisma-download-validator.repository.js';
+import { PrismaImportRunRepository } from '../../src/modules/market-data/infrastructure/persistence/prisma-import-run.repository.js';
+import { PrismaMarketRecordsRepository } from '../../src/modules/market-data/infrastructure/persistence/prisma-market-records.repository.js';
+import { PrismaUploadPreviewRepository } from '../../src/modules/market-data/infrastructure/persistence/prisma-upload-preview.repository.js';
+import { FileStorage } from '../../src/shared/infrastructure/files/file-storage.js';
 import { HttpDownloader } from '../../src/shared/infrastructure/http/http-downloader.js';
+import { PrismaService } from '../../src/shared/infrastructure/prisma/prisma.service.js';
+import { PrismaUnitOfWork } from '../../src/shared/infrastructure/prisma/transaction.js';
 import { localDate } from '../builders/dates.js';
+import { fixturePath } from '../builders/fixtures.js';
+import { FakeUploadFileStore } from '../fakes/fake-upload-file.store.js';
+import { FixedClock } from '../fakes/fixed-clock.js';
 import { InMemoryDownloadValidatorRepository } from '../fakes/in-memory-download-validator.repository.js';
+import { createTestDatabase, type TestDatabase } from './support/create-test-app.js';
 import { FakeSourceServer, fileWithEtag } from './support/fake-source-server.js';
+import { clearMarketDataTables, dumpBusinessTables } from './support/market-data-tables.js';
+import { createRealImportFile } from './support/real-import-file.js';
 
 const ITR_PATH = '/dados/CIA_ABERTA/DOC/ITR/DADOS/itr_cia_aberta_2026.zip';
 const ITR_REQUEST: SourceRequest = { kind: 'statements', statementType: 'QUARTERLY', year: 2026 };
@@ -249,5 +267,140 @@ describe('OfficialSourceFileProvider', () => {
 
       expect(result).toEqual({ ok: true, value: { kind: 'no-new-data' } });
     });
+  });
+});
+
+describe('Update run against a fake source server', () => {
+  const clock = new FixedClock(localDate('2026-10-28'));
+  let database: TestDatabase;
+  let prisma: PrismaService;
+  let directory: string;
+  let server: FakeSourceServer;
+
+  const runUpdate = async (group: UpdateSourceGroup) => {
+    const runs = new PrismaImportRunRepository(prisma);
+    const previews = new PrismaUploadPreviewRepository(prisma);
+    const started = await new StartImportRunUseCase({
+      runs,
+      previews,
+      ids: new UuidIdGenerator(),
+      unitOfWork: new PrismaUnitOfWork(prisma),
+      clock,
+    }).execute({ kind: 'update', groups: [group] });
+    if (!started.ok) throw started.error;
+    await new ProcessImportRunUseCase({
+      runs,
+      importFile: createRealImportFile(prisma, { clock }),
+      provider: new OfficialSourceFileProvider({
+        downloader: new HttpDownloader({
+          version: '1.0.0',
+          directory: join(directory, 'downloads'),
+          sleep: () => Promise.resolve(),
+        }),
+        validators: new PrismaDownloadValidatorRepository(prisma),
+        baseUrls: { cvm: server.baseUrl, b3: server.baseUrl, bcb: server.baseUrl },
+      }),
+      rawFiles: new FileStorage(directory),
+      records: new PrismaMarketRecordsRepository(prisma),
+      previews,
+      uploadFiles: new FakeUploadFileStore(),
+      clock,
+    }).execute(started.value);
+    const finished = await runs.findById(started.value.runId);
+    if (!finished) throw new Error('execução não gravada');
+    return finished;
+  };
+
+  beforeAll(async () => {
+    database = await createTestDatabase();
+    prisma = new PrismaService(database.databaseUrl);
+    await prisma.onModuleInit();
+  });
+
+  beforeEach(async () => {
+    await clearMarketDataTables(prisma);
+    directory = await mkdtemp(join(tmpdir(), 'mf-run-'));
+    server = new FakeSourceServer();
+    await server.start();
+  });
+
+  afterEach(async () => {
+    await server.stop();
+    await rm(directory, { recursive: true, force: true });
+  });
+
+  afterAll(async () => {
+    await prisma.onModuleDestroy();
+    await database.cleanup();
+  });
+
+  it('DL-04 imports on the first run and records NOT_MODIFIED on the second', async () => {
+    server.routes.set(
+      '/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv',
+      fileWithEtag(readFileSync(fixturePath('cvm/cad_cia_aberta.csv')), '"cad-1"'),
+    );
+
+    const first = await runUpdate('cvm');
+    const afterFirst = await dumpBusinessTables(prisma);
+    const importsAfterFirst = await prisma.dataImport.count();
+    const second = await runUpdate('cvm');
+
+    expect(first.sources[0]).toMatchObject({ source: 'cad_cia_aberta.csv', result: 'SUCCEEDED' });
+    expect(second.sources[0]).toMatchObject({
+      source: 'cad_cia_aberta.csv',
+      result: 'NOT_MODIFIED',
+    });
+    expect(await prisma.company.count()).toBeGreaterThan(0);
+    expect(await dumpBusinessTables(prisma)).toEqual(afterFirst);
+    expect(await prisma.dataImport.count()).toBe(importsAfterFirst);
+    expect(await readdir(directory)).toContain('cad_cia_aberta.csv');
+  });
+
+  it('DL-04 downloads again on the next run when the previous import failed', async () => {
+    const cadPath = '/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv';
+    server.routes.set(cadPath, fileWithEtag('coluna errada\r\n', '"cad-ruim"'));
+    const first = await runUpdate('cvm');
+
+    server.routes.set(
+      cadPath,
+      fileWithEtag(readFileSync(fixturePath('cvm/cad_cia_aberta.csv')), '"cad-ruim"'),
+    );
+    const second = await runUpdate('cvm');
+
+    expect(first.sources[0]).toMatchObject({ result: 'FAILED' });
+    expect(second.sources[0]).toMatchObject({ result: 'SUCCEEDED' });
+  });
+
+  it('COT-09 imports the day that exists and does not fail the day that returns 404', async () => {
+    await prisma.dailyQuote.create({
+      data: {
+        ticker: 'WEGE3',
+        sessionDate: '2026-10-23',
+        close: '45',
+        volume: '1',
+        tradeCount: 1,
+        quantity: '1',
+        specification: 'ON NM',
+        isin: 'BRWEGEACNOR0',
+      },
+    });
+    server.routes.set(
+      `${COTAHIST_PATH}/COTAHIST_D27102026.ZIP`,
+      fileWithEtag(readFileSync(fixturePath('b3/COTAHIST_D27102026.ZIP')), '"d27"'),
+    );
+
+    const finished = await runUpdate('quotes');
+
+    expect(server.requests.map((request) => request.path)).toEqual([
+      `${COTAHIST_PATH}/COTAHIST_D26102026.ZIP`,
+      `${COTAHIST_PATH}/COTAHIST_D27102026.ZIP`,
+      `${COTAHIST_PATH}/COTAHIST_D28102026.ZIP`,
+    ]);
+    expect(finished.sources).toMatchObject([{ source: 'COTAHIST', result: 'SUCCEEDED' }]);
+    expect(finished.status).toBe('SUCCEEDED');
+    const stored = await prisma.dailyQuote.findUnique({
+      where: { ticker_sessionDate: { ticker: 'WEGE3', sessionDate: '2026-10-27' } },
+    });
+    expect(stored?.close).toBe('46.16');
   });
 });
