@@ -149,10 +149,10 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] TKR-02 coberto por teste nomeado com o ID
-- [ ] TKR-03 coberto por teste nomeado com o ID
-- [ ] TKR-04 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] TKR-02 coberto por teste nomeado com o ID
+- [x] TKR-03 coberto por teste nomeado com o ID
+- [x] TKR-04 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
