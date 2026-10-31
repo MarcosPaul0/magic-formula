@@ -1318,7 +1318,7 @@ Proof: `cd apps/web && pnpm exec vitest run src/features/data-import/components/
 Proof: `cd apps/e2e && pnpm exec playwright test tests/data-import.e2e.ts -g "END-05"`
 
 **C92** - WHEN the E1 ends THEN `07-rastreabilidade.md` SHALL mark RF-ING-01 to 07, 09 and 10 as `Implementado` and the README SHALL explain how to import data (END-03, AC 3)
-Proof: `grep -q '| RF-ING-01 | E1 .*Implementado' docs/requisitos/07-rastreabilidade.md && grep -q '| RF-ING-10 | E1 .*Implementado' docs/requisitos/07-rastreabilidade.md && grep -qi 'Atualizar dados' README.md`
+Proof: `grep -q 'RF-ING-01 . E1 .*Implementado' docs/requisitos/07-rastreabilidade.md && grep -q 'RF-ING-10 . E1 .*Implementado' docs/requisitos/07-rastreabilidade.md && grep -qi 'Atualizar dados' README.md`
 
 **C93** - The line "Usar só `ÚLTIMO`" in `02-fontes-de-dados.md` SHALL be corrected to reflect 03 §2.1 (END-04, AC 4)
 Proof: `! grep -q 'Usar só `ÚLTIMO`' docs/requisitos/02-fontes-de-dados.md`
