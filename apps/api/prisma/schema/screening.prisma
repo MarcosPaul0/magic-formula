@@ -1,0 +1,18 @@
+// Contexto screening. Uma linha só (id = "current"): os parâmetros de triagem.
+model ScreeningParametersRow {
+  id                          String  @id
+  minDailyLiquidity           String  @map("min_daily_liquidity")
+  liquidityWindowSessions     Int     @map("liquidity_window_sessions")
+  minMarketCap                String  @map("min_market_cap")
+  maxStatementAgeDays         Int     @map("max_statement_age_days")
+  recentResultsDays           Int     @map("recent_results_days")
+  blockRecentResults          Boolean @map("block_recent_results")
+  floorNegativeWorkingCapital Boolean @map("floor_negative_working_capital")
+  includeLeasesInDebt         Boolean @map("include_leases_in_debt")
+  includeMinorityInterestInEv Boolean @map("include_minority_interest_in_ev")
+  maxSessionsWithoutTrade     Int     @map("max_sessions_without_trade")
+  excludeJudicialRecovery     Boolean @map("exclude_judicial_recovery")
+  excludedSectors             String  @map("excluded_sectors") // JSON: ["FINANCIAL","UTILITIES"]
+
+  @@map("screening_parameters")
+}

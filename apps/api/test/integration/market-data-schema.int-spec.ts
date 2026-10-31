@@ -36,6 +36,9 @@ const PRIMARY_KEYS: Readonly<Record<string, readonly string[]>> = {
   market_data_upload_preview: ['id'],
 };
 
+/** Tabelas de outros contextos, que continuam dentro da lista exata do banco. */
+const OTHER_CONTEXT_TABLES = ['screening_parameters'];
+
 const BUSINESS_TABLES = [
   'market_data_company',
   'market_data_ticker_listing',
@@ -92,7 +95,9 @@ describe('END-06 market-data migration', () => {
     const migrations = await prisma.$queryRaw<{ migration_name: string }[]>`
       SELECT migration_name FROM _prisma_migrations`;
 
-    expect(tables.map((table) => table.name).sort()).toEqual(Object.keys(PRIMARY_KEYS).sort());
+    expect(tables.map((table) => table.name).sort()).toEqual(
+      [...Object.keys(PRIMARY_KEYS), ...OTHER_CONTEXT_TABLES].sort(),
+    );
     const createdByMigration = readdirSync(join(PRISMA_ROOT, 'migrations')).find((name) =>
       name.endsWith('_market_data_schema'),
     );

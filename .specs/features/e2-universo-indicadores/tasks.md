@@ -558,8 +558,8 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] Entregável pronto e exercitado pelo gate
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] Entregável pronto e exercitado pelo gate
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

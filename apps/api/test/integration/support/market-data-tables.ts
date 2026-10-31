@@ -18,6 +18,8 @@ const OPERATIONAL_TABLES = [
   'market_data_upload_preview',
 ] as const;
 
+const SCREENING_TABLES = ['screening_parameters'] as const;
+
 export type TableDump = Readonly<Record<string, readonly unknown[]>>;
 
 /** REL-03 e UPL-11: conteúdo completo das tabelas de negócio; a linha serializada dá a ordem. */
@@ -32,7 +34,7 @@ export async function dumpBusinessTables(prisma: PrismaService): Promise<TableDu
 
 /** O banco é migrado uma vez por arquivo de teste; cada teste começa com as tabelas vazias. */
 export async function clearMarketDataTables(prisma: PrismaService): Promise<void> {
-  for (const table of [...BUSINESS_TABLES, ...OPERATIONAL_TABLES]) {
+  for (const table of [...BUSINESS_TABLES, ...OPERATIONAL_TABLES, ...SCREENING_TABLES]) {
     await prisma.$executeRawUnsafe(`DELETE FROM ${table}`);
   }
 }
