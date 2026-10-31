@@ -878,8 +878,8 @@ T38 → T39 → T40 → T41 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] WEB-14 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] WEB-14 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick

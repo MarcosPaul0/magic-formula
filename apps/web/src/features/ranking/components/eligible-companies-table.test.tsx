@@ -92,6 +92,12 @@ describe('RF-UNI-04 EligibleCompaniesTable', () => {
     expect(screen.getByText('Setor indefinido')).toBeVisible();
   });
 
+  it('WEB-14 shows the pt-BR text of the suspect share count marker', () => {
+    renderTable([anEligibleCompany({ markers: ['quantidade_acoes_suspeita'] })]);
+
+    expect(screen.getByText('Quantidade de ações suspeita')).toBeVisible();
+  });
+
   it('WEB-02 shows numbers right-aligned in tabular digits, and a negative ROC with no color', () => {
     renderTable([anEligibleCompany({ returnOnCapital: '-0.12' })]);
 
