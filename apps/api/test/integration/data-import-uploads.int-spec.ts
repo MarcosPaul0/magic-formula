@@ -18,8 +18,10 @@ import { SOURCE_BASE_URLS } from '../../src/modules/market-data/market-data.toke
 import { HttpDownloader } from '../../src/shared/infrastructure/http/http-downloader.js';
 import { PrismaService } from '../../src/shared/infrastructure/prisma/prisma.service.js';
 import { CLOCK, HTTP_DOWNLOADER } from '../../src/shared/shared.tokens.js';
+import { aQuoteRecord, COTAHIST_HEADER } from '../builders/cotahist.builder.js';
 import { localDate } from '../builders/dates.js';
 import { fixturePath } from '../builders/fixtures.js';
+import { buildZip } from '../builders/zip-file.builder.js';
 import { FixedClock } from '../fakes/fixed-clock.js';
 import { createTestApp, type TestApp } from './support/create-test-app.js';
 import { officialSourceRoutes, useRoutes, waitForRunEnd } from './support/data-import-api.js';
@@ -186,6 +188,29 @@ describe('data import upload routes', () => {
       expect(problem.detail).toMatch(/itr_cia_aberta_2026\.zip/);
       expect(await dumpBusinessTables(prisma)).toEqual(before);
       expect(await tempFiles()).toEqual([]);
+      expect(await prisma.uploadPreview.count()).toBe(0);
+    });
+  });
+
+  describe('UPL-07 ZIP with damaged content', () => {
+    it('responds 422 ZIP_CORRUPTED for one flipped byte and changes no table', async () => {
+      const name = 'COTAHIST_D27102026.TXT';
+      const data = Buffer.from(`${COTAHIST_HEADER}\r\n${aQuoteRecord()}\r\n`, 'latin1');
+      const zip = buildZip([{ name, data, isStored: true }]);
+      const offset = 30 + name.length + COTAHIST_HEADER.length + 2 + 120;
+      zip.writeUInt8(zip.readUInt8(offset) ^ 0x01, offset);
+      const before = await dumpBusinessTables(prisma);
+
+      const response = await postFile(
+        testApp.baseUrl,
+        new Uint8Array(zip),
+        'COTAHIST_D27102026.ZIP',
+      );
+      const problem = (await response.json()) as ProblemDetails;
+
+      expect(response.status).toBe(422);
+      expect(problem.code).toBe('ZIP_CORRUPTED');
+      expect(await dumpBusinessTables(prisma)).toEqual(before);
       expect(await prisma.uploadPreview.count()).toBe(0);
     });
   });

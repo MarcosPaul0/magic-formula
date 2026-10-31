@@ -41,6 +41,20 @@ describe('COT-01 CotahistParser', () => {
   });
 });
 
+describe('UPL-07 CotahistParser', () => {
+  it('rejects a stored entry with one byte flipped in the close, instead of reading a wrong price', async () => {
+    const data = Buffer.from([COTAHIST_HEADER, aQuoteRecord(), ''].join('\r\n'), 'latin1');
+    const zip = buildZip([{ name: ENTRY, data, isStored: true }]);
+    const closeOffset = 30 + ENTRY.length + COTAHIST_HEADER.length + 2 + 120;
+    zip.writeUInt8(zip.readUInt8(closeOffset) ^ 0x01, closeOffset);
+    const path = await writeTempFile('COTAHIST.ZIP', zip);
+
+    const result = await new CotahistParser().parse(path);
+
+    expect(result).toMatchObject({ ok: false, error: { code: 'ZIP_CORRUPTED' } });
+  });
+});
+
 describe('COT-02 CotahistParser', () => {
   it('keeps only TIPREG 01, TPMERC 010 and CODBDI 02 from the real file', async () => {
     const quotes = await parseFixture();

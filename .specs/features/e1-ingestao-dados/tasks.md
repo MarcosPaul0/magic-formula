@@ -1332,6 +1332,9 @@ Proof: walk - ITR 2026 real em até 3 min e até 1,5 GB, medidos com `/usr/bin/t
 **C96** - WHEN a later file brings a new version of a stored document THEN the system SHALL mark the new version as current and SHALL keep the previous one, proved through the real import path (STM-05, AC 5)
 Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "STM-05"`
 
+**C97** - IF a ZIP is corrupted, the layout is unknown or the encoding is invalid THEN the system SHALL reject it with a specific pt-BR message and leave the business tables unchanged, also when only the CRC-32 or the declared size of an entry disagrees with its real bytes (UPL-07, AC 7)
+Proof: `cd apps/api && pnpm exec vitest run --project unit src/shared/infrastructure/files/zip-reader.spec.ts -t "UPL-07"`
+
 ---
 
 ## Handoff

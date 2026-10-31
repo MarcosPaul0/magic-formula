@@ -7,6 +7,8 @@ export interface ZipEntrySpec {
   readonly isStored?: boolean;
   /** Tamanho mentiroso no cabeçalho, para simular um zip-bomb que esconde o tamanho real. */
   readonly declaredUncompressedSize?: number;
+  /** CRC-32 errado no cabeçalho, para simular um arquivo corrompido (UPL-07). */
+  readonly declaredCrc32?: number;
 }
 
 const DEFLATE = 8;
@@ -20,7 +22,7 @@ function localHeader(entry: ZipEntrySpec, payload: Buffer, name: Buffer): Buffer
   header.writeUInt16LE(20, 4);
   header.writeUInt16LE(UTF8_FLAG, 6);
   header.writeUInt16LE(entry.isStored === true ? STORED : DEFLATE, 8);
-  header.writeUInt32LE(crc32(entry.data), 14);
+  header.writeUInt32LE(entry.declaredCrc32 ?? crc32(entry.data), 14);
   header.writeUInt32LE(payload.length, 18);
   header.writeUInt32LE(entry.declaredUncompressedSize ?? entry.data.length, 22);
   header.writeUInt16LE(name.length, 26);
@@ -34,7 +36,7 @@ function centralHeader(entry: ZipEntrySpec, payload: Buffer, name: Buffer, offse
   header.writeUInt16LE(20, 6);
   header.writeUInt16LE(UTF8_FLAG, 8);
   header.writeUInt16LE(entry.isStored === true ? STORED : DEFLATE, 10);
-  header.writeUInt32LE(crc32(entry.data), 16);
+  header.writeUInt32LE(entry.declaredCrc32 ?? crc32(entry.data), 16);
   header.writeUInt32LE(payload.length, 20);
   header.writeUInt32LE(entry.declaredUncompressedSize ?? entry.data.length, 24);
   header.writeUInt16LE(name.length, 28);

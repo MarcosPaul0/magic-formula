@@ -1,5 +1,6 @@
 import { basename } from 'node:path';
 import { pipeline, type Readable, Transform, type TransformCallback } from 'node:stream';
+import { crc32 } from 'node:zlib';
 
 import yauzl, { type Entry, type ZipFile } from 'yauzl';
 
@@ -48,7 +49,8 @@ function toZipError(error: Error, fileName: string): ZipReadError {
 
 function openFile(path: string): Promise<ZipFile> {
   return new Promise((resolve, reject) => {
-    // validateEntrySizes desligado: os bytes reais são contados aqui, com erro próprio.
+    // validateEntrySizes desligado: `ZipArchive` confere os bytes reais, e o limite de UPL-10 precisa
+    // falhar como `ZIP_BOMB` antes do erro genérico que o yauzl daria ao passar do tamanho declarado.
     const options = { lazyEntries: true, autoClose: false, validateEntrySizes: false };
     yauzl.open(path, options, (error, zipFile) => {
       if (error) reject(error);
@@ -72,7 +74,7 @@ function readAllEntries(zipFile: ZipFile): Promise<readonly Entry[]> {
   });
 }
 
-/** UPL-09 e UPL-10: lê em streaming e confere os bytes reais, sem confiar nos cabeçalhos do ZIP. */
+/** UPL-07, UPL-09 e UPL-10: lê em streaming e confere os bytes reais com os cabeçalhos do ZIP. */
 export class ZipReader {
   constructor(private readonly limits: ZipLimits = DEFAULT_ZIP_LIMITS) {}
 
@@ -126,7 +128,10 @@ export class ZipArchive {
       }));
   }
 
-  /** A stream falha com `ZipReadError` (`ZIP_BOMB` ou `ZIP_CORRUPTED`) ao passar de um limite. */
+  /**
+   * A stream falha com `ZipReadError`: `ZIP_BOMB` ao passar de um limite, ou `ZIP_CORRUPTED` no fim
+   * da entrada se o CRC-32 ou o tamanho reais não baterem. Quem para antes do fim não confere nada.
+   */
   async openEntry(name: string): Promise<Result<Readable, ZipReadError>> {
     const entry = this.zipEntries.find((candidate) => candidate.fileName === name);
     if (!entry) return err(ZipReadError.entryNotFound(this.fileName, name));
@@ -154,22 +159,29 @@ export class ZipArchive {
   }
 
   private countingStream(entry: Entry): Transform {
-    const maxEntryBytes = entry.compressedSize * this.limits.maxEntryCompressionRatio;
     let entryBytes = 0;
+    let checksum = 0;
     return new Transform({
       transform: (chunk: Buffer, _encoding, callback: TransformCallback) => {
         entryBytes += chunk.length;
         this.totalBytesRead += chunk.length;
-        if (entryBytes > maxEntryBytes) {
-          callback(ZipReadError.bomb(this.fileName, ratioLimitReason(this.limits, entry.fileName)));
-          return;
-        }
-        if (this.totalBytesRead > this.limits.maxTotalUncompressedBytes) {
-          callback(ZipReadError.bomb(this.fileName, totalLimitReason(this.limits)));
-          return;
-        }
-        callback(null, chunk);
+        checksum = crc32(chunk, checksum);
+        callback(this.limitBreach(entry, entryBytes), chunk);
+      },
+      flush: (callback: TransformCallback) => {
+        const isIntact = checksum === entry.crc32 && entryBytes === entry.uncompressedSize;
+        callback(isIntact ? null : ZipReadError.damagedEntry(this.fileName, entry.fileName));
       },
     });
+  }
+
+  private limitBreach(entry: Entry, entryBytes: number): ZipReadError | null {
+    if (entryBytes > entry.compressedSize * this.limits.maxEntryCompressionRatio) {
+      return ZipReadError.bomb(this.fileName, ratioLimitReason(this.limits, entry.fileName));
+    }
+    if (this.totalBytesRead > this.limits.maxTotalUncompressedBytes) {
+      return ZipReadError.bomb(this.fileName, totalLimitReason(this.limits));
+    }
+    return null;
   }
 }

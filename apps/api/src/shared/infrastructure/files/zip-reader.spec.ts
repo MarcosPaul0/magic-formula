@@ -50,6 +50,13 @@ describe('ZipReader', () => {
     return result.value;
   };
 
+  const openDamaged = async (zip: Buffer): Promise<ZipArchive> => {
+    const opened = await new ZipReader(LOOSE_LIMITS).open(await write(zip));
+    if (!opened.ok) throw opened.error;
+    archives.push(opened.value);
+    return opened.value;
+  };
+
   const readEntry = async (archive: ZipArchive, name: string): Promise<DrainOutcome> => {
     const stream = await archive.openEntry(name);
     if (!stream.ok) throw stream.error;
@@ -164,6 +171,66 @@ describe('ZipReader', () => {
       const outcome = await readEntry(opened.value, 'a.csv');
 
       expect(outcome.error).toBeInstanceOf(ZipReadError);
+      expect(outcome.error).toMatchObject({ code: 'ZIP_CORRUPTED' });
+    });
+
+    const flipByteOfStoredEntry = (zip: Buffer, entryName: string, position: number): Buffer => {
+      const damaged = Buffer.from(zip);
+      const offset = 30 + Buffer.byteLength(entryName) + position;
+      damaged.writeUInt8((damaged.readUInt8(offset) ^ 0x01) & 0xff, offset);
+      return damaged;
+    };
+
+    it('fails the stream with ZIP_CORRUPTED when one byte of a stored entry is flipped', async () => {
+      const zip = buildZip([{ name: 'a.csv', data: Buffer.from('46.16;WEGE3'), isStored: true }]);
+      const archive = await openDamaged(flipByteOfStoredEntry(zip, 'a.csv', 1));
+
+      const outcome = await readEntry(archive, 'a.csv');
+
+      expect(outcome.error).toBeInstanceOf(ZipReadError);
+      expect(outcome.error).toMatchObject({ code: 'ZIP_CORRUPTED' });
+      expect(String(outcome.error)).toContain('"a.csv"');
+    });
+
+    it('fails with ZIP_CORRUPTED when a real fixture entry has one byte flipped', async () => {
+      const fixture = await new ZipReader().open(
+        new URL('b3/COTAHIST_D27102026.ZIP', FIXTURES).pathname,
+      );
+      if (!fixture.ok) throw fixture.error;
+      archives.push(fixture.value);
+      const name = fixture.value.entries()[0]?.name ?? '';
+      const { content } = await readEntry(fixture.value, name);
+      const zip = buildZip([{ name, data: content, isStored: true }]);
+      const archive = await openDamaged(flipByteOfStoredEntry(zip, name, content.length - 300));
+
+      const outcome = await readEntry(archive, name);
+
+      expect(outcome.error).toMatchObject({ code: 'ZIP_CORRUPTED' });
+    });
+
+    it.each([
+      ['more', 5],
+      ['fewer', 2],
+    ])(
+      'fails with ZIP_CORRUPTED when the header declares %s bytes than it holds',
+      async (_c, size) => {
+        const archive = await openDamaged(
+          buildZip([{ name: 'a.csv', data: Buffer.from('abc'), declaredUncompressedSize: size }]),
+        );
+
+        const outcome = await readEntry(archive, 'a.csv');
+
+        expect(outcome.error).toMatchObject({ code: 'ZIP_CORRUPTED' });
+      },
+    );
+
+    it('fails with ZIP_CORRUPTED when the stored CRC-32 is wrong', async () => {
+      const archive = await openDamaged(
+        buildZip([{ name: 'a.csv', data: Buffer.from('abc'), declaredCrc32: 0x12345678 }]),
+      );
+
+      const outcome = await readEntry(archive, 'a.csv');
+
       expect(outcome.error).toMatchObject({ code: 'ZIP_CORRUPTED' });
     });
 
@@ -287,7 +354,7 @@ describe('ZipReader', () => {
       const huge = Buffer.alloc(5_000_000);
       const archive = await openValid(
         [
-          { name: 'a.csv', data: Buffer.alloc(600_000), declaredUncompressedSize: 1 },
+          { name: 'a.csv', data: Buffer.alloc(600_000) },
           { name: 'b.csv', data: huge, declaredUncompressedSize: 1 },
         ],
         reader,

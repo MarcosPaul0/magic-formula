@@ -9,6 +9,14 @@ export class ZipReadError extends DomainError {
     );
   }
 
+  /** UPL-07: o ZIP abriu, mas os bytes da entrada não conferem com o CRC-32 ou o tamanho declarados. */
+  static damagedEntry(fileName: string, entryName: string): ZipReadError {
+    return new ZipReadError(
+      'ZIP_CORRUPTED',
+      `A entrada "${entryName}" do arquivo ${fileName} está corrompida: o conteúdo não confere com o CRC-32 e o tamanho declarados no ZIP. Baixe o arquivo de novo.`,
+    );
+  }
+
   static unsafePath(fileName: string, entryName: string): ZipReadError {
     return new ZipReadError(
       'ZIP_UNSAFE_PATH',
