@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/e1-ingestao-dados/design.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-10-30 - user: "aprovado"
 **Mutations**: 5
 **Build**: `pnpm build; pnpm typecheck; pnpm lint; pnpm depcruise`
@@ -1366,5 +1366,5 @@ Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/data-
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** user: "aprovado", em resposta às tarefas, ao design e à recomendação de 4 workers sequenciais (fases 1–2, 3–4, 5 e 6–8)
-**Dispatched:** batches 1–4 (T1–T44) returned; Verifier returned (FAIL, 11 findings); worker de correções em c5f5691
+**Dispatched:** batches 1–4 (T1–T44) returned; Verifier returned; worker de correções returned; round 2 pelo script
 **Walked:** fontes reais em 2026-10-30 (`real-proof.md`): 10 fontes SUCCEEDED em 103 s; repetição toda NOT_MODIFIED em 7 s, com contagens iguais; WEGE3 46.16 e volume 1003920441; WEG 3.05 = 3805395000; ITR 2026 em 11,5 s e pico de 382 MiB. Tela no navegador (Chromium, banco temporário, `DATABASE_URL`/`RAW_DATA_DIR` próprios, `pnpm dev`, `/dados` pelo item "Dados"): estado vazio com link para envio manual; soltos `COTAHIST_D27102026.ZIP`, `cad_cia_aberta.csv` e um `.txt`: prévias com tipo, período e contagem, e o `.txt` rejeitado com mensagem; "Remover" tirou a linha; "Confirmar importação" importou 2 e o histórico mostrou os dois; "Atualizar dados" contra as fontes reais mostrou andamento por fonte até "Importação concluída"; a 360 px, página sem rolagem lateral (360/360), só a tabela rola.

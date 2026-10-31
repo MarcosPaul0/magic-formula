@@ -339,107 +339,107 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| STM-01 | P1: Demonstrações (RF-ING-01) | Execute | Implementing |
-| STM-02 | P1: Demonstrações (RF-ING-01 CA3) | Execute | Implementing |
-| STM-03 | P1: Demonstrações (DoD) | Execute | Implementing |
-| STM-04 | P1: Demonstrações (RF-ING-01 CA3) | Execute | Implementing |
-| STM-05 | P1: Demonstrações (RF-ING-01 CA3) | Execute | Implementing |
-| STM-06 | P1: Demonstrações (RNF-DES-02) | Execute | Implementing |
-| STM-07 | P1: Demonstrações (03 §2.1) | Execute | Implementing |
-| STM-08 | P1: Demonstrações (02 §1) | Execute | Implementing |
-| STM-09 | P1: Demonstrações (RF-ING-01) | Execute | Implementing |
-| STM-10 | P1: Demonstrações (RF-ING-01) | Execute | Implementing |
-| STM-11 | P1: Demonstrações (RNF-CON-03) | Execute | Implementing |
-| CAD-01 | P1: Cadastro (RF-ING-02 CA1) | Execute | Implementing |
-| CAD-02 | P1: Cadastro (RF-ING-02) | Execute | Implementing |
-| FCA-01 | P1: Cadastro (RF-ING-03 CA1) | Execute | Implementing |
-| FCA-02 | P1: Cadastro (RF-ING-03 CA2) | Execute | Implementing |
-| FCA-03 | P1: Cadastro (RF-ING-03) | Execute | Implementing |
-| FCA-04 | P1: Cadastro (RF-ING-03) | Execute | Implementing |
-| FCA-05 | P1: Cadastro (ADR-0001 §4) | Execute | Implementing |
-| FCA-06 | P1: Cadastro (Verifier E1) | Execute | Implementing |
-| COT-01 | P1: Cotações (RF-ING-04 CA1) | Execute | Implementing |
-| COT-02 | P1: Cotações (RF-ING-04) | Execute | Implementing |
-| COT-03 | P1: Cotações (RF-ING-04) | Execute | Implementing |
-| COT-04 | P1: Cotações (RF-ING-04) | Execute | Implementing |
-| COT-05 | P1: Cotações (RF-ING-04) | Execute | Implementing |
-| COT-06 | P1: Cotações (RF-ING-04 CA3) | Execute | Implementing |
-| COT-07 | P1: Cotações (RF-ING-04 CA2) | Execute | Implementing |
-| COT-08 | P1: Cotações (RF-ING-04 CA2) | Execute | Implementing |
-| COT-09 | P1: Cotações (RF-ING-04 CA2) | Execute | Implementing |
-| BEN-01 | P1: Benchmarks (RF-ING-05) | Execute | Implementing |
-| BEN-02 | P1: Benchmarks (RF-ING-05) | Execute | Implementing |
-| BEN-03 | P1: Benchmarks (RF-ING-05 CA1) | Execute | Implementing |
-| BEN-04 | P1: Benchmarks (RF-ING-06 CA1) | Execute | Implementing |
-| BEN-05 | P1: Benchmarks (RF-ING-06) | Execute | Implementing |
-| BEN-06 | P1: Benchmarks (RNF-CON-03) | Execute | Implementing |
-| BEN-07 | P1: Benchmarks (RNF-CON-02) | Execute | Implementing |
-| SET-01 | P1: Setorial (RF-ING-07) | Execute | Implementing |
-| SET-02 | P1: Setorial (RF-ING-07) | Execute | Implementing |
-| SET-03 | P1: Setorial (RF-ING-07) | Execute | Implementing |
-| SET-04 | P1: Setorial (RF-ING-07) | Execute | Implementing |
-| SET-05 | P1: Setorial (Verifier E1) | Execute | Implementing |
-| REL-01 | P1: Confiável (RNF-CON-01) | Execute | Implementing |
-| REL-02 | P1: Confiável (RNF-CON-02) | Execute | Implementing |
-| REL-03 | P1: Confiável (RNF-CON-02) | Execute | Implementing |
-| REL-04 | P1: Confiável (RNF-CON-03) | Execute | Implementing |
-| REL-05 | P1: Confiável (RNF-CON-03) | Execute | Implementing |
-| REL-06 | P1: Confiável (RNF-POR-02) | Execute | Implementing |
-| REL-07 | P1: Confiável (RNF-DES-02) | Execute | Implementing |
-| REL-08 | P1: Confiável (RNF-MAN-04) | Execute | Implementing |
-| DL-01 | P1: Download (RF-ING-01 CA1) | Execute | Implementing |
-| DL-02 | P1: Download | Execute | Implementing |
-| DL-03 | P1: Download (RF-ING-01 CA2) | Execute | Implementing |
-| DL-04 | P1: Download (RF-ING-01 CA2) | Execute | Implementing |
-| DL-05 | P1: Download (RNF-LEG-03) | Execute | Implementing |
-| DL-06 | P1: Download (RNF-LEG-03) | Execute | Implementing |
-| DL-07 | P1: Download (RNF-CON-04) | Execute | Implementing |
-| DL-08 | P1: Download (RNF-CON-04) | Execute | Implementing |
-| DL-09 | P1: Download (RF-ING-01 CA4) | Execute | Implementing |
-| DL-10 | P1: Download (RNF-CUS-01) | Execute | Implementing |
-| DL-11 | P1: Download | Execute | Implementing |
-| DL-12 | P1: Download (Verifier E1) | Execute | Implementing |
-| DL-13 | P1: Download (Verifier E1) | Execute | Implementing |
-| DL-14 | P1: Download (Verifier E1) | Execute | Implementing |
-| UPL-01 | P1: Upload (RF-ING-07 CA1) | Execute | Implementing |
-| UPL-02 | P1: Upload (RF-ING-07) | Execute | Implementing |
-| UPL-03 | P1: Upload (RF-ING-07 CA2) | Execute | Implementing |
-| UPL-04 | P1: Upload (RF-ING-07) | Execute | Implementing |
-| UPL-05 | P1: Upload (RF-ING-07) | Execute | Implementing |
-| UPL-06 | P1: Upload (RF-ING-07) | Execute | Implementing |
-| UPL-07 | P1: Upload (RF-ING-07 CA3) | Execute | Implementing |
-| UPL-08 | P1: Upload (RNF-SEG-03) | Execute | Implementing |
-| UPL-09 | P1: Upload (RNF-SEG-03) | Execute | Implementing |
-| UPL-10 | P1: Upload (RNF-SEG-03) | Execute | Implementing |
-| UPL-11 | P1: Upload (RF-ING-07 CA4) | Execute | Implementing |
-| UPL-12 | P1: Upload | Execute | Implementing |
-| UPL-13 | P1: Upload | Execute | Implementing |
-| UPL-14 | P1: Upload (Verifier E1) | Execute | Implementing |
-| REG-01 | P1: Tela Dados (RF-ING-09) | Execute | Implementing |
-| REG-02 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Implementing |
-| REG-03 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Implementing |
-| REG-04 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Implementing |
-| REG-05 | P1: Tela Dados | Execute | Implementing |
-| REG-06 | P1: Tela Dados | Execute | Implementing |
-| REG-07 | P1: Tela Dados | Execute | Implementing |
-| REG-08 | P1: Tela Dados (RF-ING-01 CA1) | Execute | Implementing |
-| REG-09 | P1: Tela Dados (RF-ING-01 CA4) | Execute | Implementing |
-| REG-10 | P1: Tela Dados (RF-ING-09) | Execute | Implementing |
-| REG-11 | P1: Tela Dados | Execute | Implementing |
-| REG-12 | P1: Tela Dados | Execute | Implementing |
-| SCH-01 | P2: Agendamento (RF-ING-10) | Execute | Implementing |
-| SCH-02 | P2: Agendamento (RF-ING-10) | Execute | Implementing |
-| SCH-03 | P2: Agendamento (RF-ING-10 CA1) | Execute | Implementing |
-| SCH-04 | P2: Agendamento (RF-ING-10 CA1) | Execute | Implementing |
-| SCH-05 | P2: Agendamento (RF-ING-10 CA1) | Execute | Implementing |
-| SCH-06 | P2: Agendamento | Execute | Implementing |
-| PERF-01 | P2: Desempenho (RNF-DES-02) | Execute | Implementing |
-| END-01 | P1: Fechamento (RNF-QUA-03) | Execute | Implementing |
-| END-02 | P1: Fechamento (DoD) | Execute | Implementing |
-| END-03 | P1: Fechamento (RNF-MAN-05) | Execute | Implementing |
-| END-04 | P1: Fechamento | Execute | Implementing |
-| END-05 | P1: Fechamento (testing.md) | Execute | Implementing |
-| END-06 | P1: Fechamento (RNF-MAN-03) | Execute | Implementing |
+| STM-01 | P1: Demonstrações (RF-ING-01) | Execute | Verified |
+| STM-02 | P1: Demonstrações (RF-ING-01 CA3) | Execute | Verified |
+| STM-03 | P1: Demonstrações (DoD) | Execute | Verified |
+| STM-04 | P1: Demonstrações (RF-ING-01 CA3) | Execute | Verified |
+| STM-05 | P1: Demonstrações (RF-ING-01 CA3) | Execute | Verified |
+| STM-06 | P1: Demonstrações (RNF-DES-02) | Execute | Verified |
+| STM-07 | P1: Demonstrações (03 §2.1) | Execute | Verified |
+| STM-08 | P1: Demonstrações (02 §1) | Execute | Verified |
+| STM-09 | P1: Demonstrações (RF-ING-01) | Execute | Verified |
+| STM-10 | P1: Demonstrações (RF-ING-01) | Execute | Verified |
+| STM-11 | P1: Demonstrações (RNF-CON-03) | Execute | Verified |
+| CAD-01 | P1: Cadastro (RF-ING-02 CA1) | Execute | Verified |
+| CAD-02 | P1: Cadastro (RF-ING-02) | Execute | Verified |
+| FCA-01 | P1: Cadastro (RF-ING-03 CA1) | Execute | Verified |
+| FCA-02 | P1: Cadastro (RF-ING-03 CA2) | Execute | Verified |
+| FCA-03 | P1: Cadastro (RF-ING-03) | Execute | Verified |
+| FCA-04 | P1: Cadastro (RF-ING-03) | Execute | Verified |
+| FCA-05 | P1: Cadastro (ADR-0001 §4) | Execute | Verified |
+| FCA-06 | P1: Cadastro (Verifier E1) | Execute | Verified |
+| COT-01 | P1: Cotações (RF-ING-04 CA1) | Execute | Verified |
+| COT-02 | P1: Cotações (RF-ING-04) | Execute | Verified |
+| COT-03 | P1: Cotações (RF-ING-04) | Execute | Verified |
+| COT-04 | P1: Cotações (RF-ING-04) | Execute | Verified |
+| COT-05 | P1: Cotações (RF-ING-04) | Execute | Verified |
+| COT-06 | P1: Cotações (RF-ING-04 CA3) | Execute | Verified |
+| COT-07 | P1: Cotações (RF-ING-04 CA2) | Execute | Verified |
+| COT-08 | P1: Cotações (RF-ING-04 CA2) | Execute | Verified |
+| COT-09 | P1: Cotações (RF-ING-04 CA2) | Execute | Verified |
+| BEN-01 | P1: Benchmarks (RF-ING-05) | Execute | Verified |
+| BEN-02 | P1: Benchmarks (RF-ING-05) | Execute | Verified |
+| BEN-03 | P1: Benchmarks (RF-ING-05 CA1) | Execute | Verified |
+| BEN-04 | P1: Benchmarks (RF-ING-06 CA1) | Execute | Verified |
+| BEN-05 | P1: Benchmarks (RF-ING-06) | Execute | Verified |
+| BEN-06 | P1: Benchmarks (RNF-CON-03) | Execute | Verified |
+| BEN-07 | P1: Benchmarks (RNF-CON-02) | Execute | Verified |
+| SET-01 | P1: Setorial (RF-ING-07) | Execute | Verified |
+| SET-02 | P1: Setorial (RF-ING-07) | Execute | Verified |
+| SET-03 | P1: Setorial (RF-ING-07) | Execute | Verified |
+| SET-04 | P1: Setorial (RF-ING-07) | Execute | Verified |
+| SET-05 | P1: Setorial (Verifier E1) | Execute | Verified |
+| REL-01 | P1: Confiável (RNF-CON-01) | Execute | Verified |
+| REL-02 | P1: Confiável (RNF-CON-02) | Execute | Verified |
+| REL-03 | P1: Confiável (RNF-CON-02) | Execute | Verified |
+| REL-04 | P1: Confiável (RNF-CON-03) | Execute | Verified |
+| REL-05 | P1: Confiável (RNF-CON-03) | Execute | Verified |
+| REL-06 | P1: Confiável (RNF-POR-02) | Execute | Verified |
+| REL-07 | P1: Confiável (RNF-DES-02) | Execute | Verified |
+| REL-08 | P1: Confiável (RNF-MAN-04) | Execute | Verified |
+| DL-01 | P1: Download (RF-ING-01 CA1) | Execute | Verified |
+| DL-02 | P1: Download | Execute | Verified |
+| DL-03 | P1: Download (RF-ING-01 CA2) | Execute | Verified |
+| DL-04 | P1: Download (RF-ING-01 CA2) | Execute | Verified |
+| DL-05 | P1: Download (RNF-LEG-03) | Execute | Verified |
+| DL-06 | P1: Download (RNF-LEG-03) | Execute | Verified |
+| DL-07 | P1: Download (RNF-CON-04) | Execute | Verified |
+| DL-08 | P1: Download (RNF-CON-04) | Execute | Verified |
+| DL-09 | P1: Download (RF-ING-01 CA4) | Execute | Verified |
+| DL-10 | P1: Download (RNF-CUS-01) | Execute | Verified |
+| DL-11 | P1: Download | Execute | Verified |
+| DL-12 | P1: Download (Verifier E1) | Execute | Verified |
+| DL-13 | P1: Download (Verifier E1) | Execute | Verified |
+| DL-14 | P1: Download (Verifier E1) | Execute | Verified |
+| UPL-01 | P1: Upload (RF-ING-07 CA1) | Execute | Verified |
+| UPL-02 | P1: Upload (RF-ING-07) | Execute | Verified |
+| UPL-03 | P1: Upload (RF-ING-07 CA2) | Execute | Verified |
+| UPL-04 | P1: Upload (RF-ING-07) | Execute | Verified |
+| UPL-05 | P1: Upload (RF-ING-07) | Execute | Verified |
+| UPL-06 | P1: Upload (RF-ING-07) | Execute | Verified |
+| UPL-07 | P1: Upload (RF-ING-07 CA3) | Execute | Verified |
+| UPL-08 | P1: Upload (RNF-SEG-03) | Execute | Verified |
+| UPL-09 | P1: Upload (RNF-SEG-03) | Execute | Verified |
+| UPL-10 | P1: Upload (RNF-SEG-03) | Execute | Verified |
+| UPL-11 | P1: Upload (RF-ING-07 CA4) | Execute | Verified |
+| UPL-12 | P1: Upload | Execute | Verified |
+| UPL-13 | P1: Upload | Execute | Verified |
+| UPL-14 | P1: Upload (Verifier E1) | Execute | Verified |
+| REG-01 | P1: Tela Dados (RF-ING-09) | Execute | Verified |
+| REG-02 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Verified |
+| REG-03 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Verified |
+| REG-04 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Verified |
+| REG-05 | P1: Tela Dados | Execute | Verified |
+| REG-06 | P1: Tela Dados | Execute | Verified |
+| REG-07 | P1: Tela Dados | Execute | Verified |
+| REG-08 | P1: Tela Dados (RF-ING-01 CA1) | Execute | Verified |
+| REG-09 | P1: Tela Dados (RF-ING-01 CA4) | Execute | Verified |
+| REG-10 | P1: Tela Dados (RF-ING-09) | Execute | Verified |
+| REG-11 | P1: Tela Dados | Execute | Verified |
+| REG-12 | P1: Tela Dados | Execute | Verified |
+| SCH-01 | P2: Agendamento (RF-ING-10) | Execute | Verified |
+| SCH-02 | P2: Agendamento (RF-ING-10) | Execute | Verified |
+| SCH-03 | P2: Agendamento (RF-ING-10 CA1) | Execute | Verified |
+| SCH-04 | P2: Agendamento (RF-ING-10 CA1) | Execute | Verified |
+| SCH-05 | P2: Agendamento (RF-ING-10 CA1) | Execute | Verified |
+| SCH-06 | P2: Agendamento | Execute | Verified |
+| PERF-01 | P2: Desempenho (RNF-DES-02) | Execute | Verified |
+| END-01 | P1: Fechamento (RNF-QUA-03) | Execute | Verified |
+| END-02 | P1: Fechamento (DoD) | Execute | Verified |
+| END-03 | P1: Fechamento (RNF-MAN-05) | Execute | Verified |
+| END-04 | P1: Fechamento | Execute | Verified |
+| END-05 | P1: Fechamento (testing.md) | Execute | Verified |
+| END-06 | P1: Fechamento (RNF-MAN-03) | Execute | Verified |
 
 **ID format:** `[CATEGORY]-[NUMBER]`
 

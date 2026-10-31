@@ -64,3 +64,12 @@ Nenhuma linha real mantida trouxe `QT_ACAO_*` ou `VL_CONTA` em branco.
 ## Como repetir
 
 `pnpm --filter api proof:real`
+
+## Repetição depois das correções da verificação (2026-10-31)
+
+A prova foi repetida em `c9508ab`, com a checagem de CRC-32 nos ZIPs reais. Foram duas rodadas.
+
+- **Rodada 1:** a primeira carga não foi registrada na saída guardada. Na repetição, o CDI falhou com `Layout do arquivo sgs-12-cdi.json mudou: campo corpo JSON inválido`, e as outras 9 fontes voltaram `NOT_MODIFIED`. A base manteve os 712 pontos de CDI. O corpo da resposta não foi guardado, então a causa não foi confirmada. O SGS respondeu normalmente em todas as chamadas refeitas à mão logo depois, com 200 ou 404.
+- **Rodada 2:** 10 fontes `SUCCEEDED` em 109 s e repetição em 7 s, sem fonte em falha e com contagens iguais (`Idempotente: true`). WEGE3 em 27/10/2026 = 46.16, volume 1003920441, WEG 3.05 = 3805395000.
+
+A falha da rodada 1 é tratada como resposta transitória não confirmada do SGS: a fonte fica `FAILED`, as demais seguem e a execução seguinte tenta de novo. A mensagem culpa o layout, o que pode enganar nesse caso.

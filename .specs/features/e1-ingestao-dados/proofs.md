@@ -1,8 +1,8 @@
 # e1-ingestao-dados proofs
 
-**HEAD**: d20e760
+**HEAD**: c9508ab
 **Tree**: clean
-**Result**: 99 pass, 0 fail; mutations 0 killed, 0 not
+**Result**: 109 pass, 0 fail; mutations 5 killed, 0 not
 
 | Check | Proof | Ran | Passed | Result |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@
 | C61 | `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/application/use-cases/process-impor` | 6 | 6 | pass |
 | C62 | `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/application/use-cases/preview-uploa` | 4 | 4 | pass |
 | C63 | `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-updates.int-spec.ts -t "DL-01"` | 3 | 3 | pass |
-| C64 | `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-updates.int-spec.ts -t "DL-02"` | 2 | 2 | pass |
+| C64 | `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-updates.int-spec.ts -t "DL-02"` | 3 | 3 | pass |
 | C65 | `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-updates.int-spec.ts -t "DL-11"` | 1 | 1 | pass |
 | C66 | `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-uploads.int-spec.ts -t "UPL-03"` | 6 | 6 | pass |
 | C67 | `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-uploads.int-spec.ts -t "UPL-08"` | 1 | 1 | pass |
@@ -101,7 +101,27 @@
 | C93 | `! grep -q 'Usar só ÚLTIMO' docs/requisitos/02-fontes-de-dados.md` | count unknown | - | pass |
 | C94 | `walk - real-import-proof.ts sem fonte em falha; WEGE3 = 46,16 e conta 3.05 = 3805395000, registrados em verifi` | - | - | pass (Walked) |
 | C95 | `walk - ITR 2026 real em até 3 min e até 1,5 GB, medidos com /usr/bin/time -v e registrados em verification.md` | - | - | pass (Walked) |
+| C96 | `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "STM-05"` | 2 | 2 | pass |
+| C97 | `cd apps/api && pnpm exec vitest run --project unit src/shared/infrastructure/files/zip-reader.spec.ts -t "UPL-` | 9 | 9 | pass |
+| C98 | `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/application/use-cases/launch-import` | 2 | 2 | pass |
+| C99 | `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "FCA-06"` | 3 | 3 | pass |
+| C100 | `cd apps/api && pnpm exec vitest run --project unit src/shared/infrastructure/http/http-downloader.spec.ts -t "` | 2 | 2 | pass |
+| C101 | `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "SET-05"` | 1 | 1 | pass |
+| C102 | `cd apps/api && pnpm exec vitest run --project int test/integration/source-file-provider.int-spec.ts -t "DL-14"` | 1 | 1 | pass |
+| C103 | `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-uploads.int-spec.ts -t "UPL-14"` | 3 | 3 | pass |
+| C104 | `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "BEN-03"` | 1 | 1 | pass |
+| C105 | `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-updates.int-spec.ts -t "DL-02"` | 3 | 3 | pass |
 | Build | `pnpm build` | - | - | pass |
 | Build | `pnpm typecheck` | - | - | pass |
 | Build | `pnpm lint` | - | - | pass |
 | Build | `pnpm depcruise` | - | - | pass |
+
+## Mutations
+
+| Mutation | Location | Killed |
+| --- | --- | --- |
+| C5: real bytes no longer count toward the 2 GB total | `apps/api/src/shared/infrastructure/files/zip-reader.ts:167` | yes |
+| C13: import pipeline ignores stored versions, old version stays is_current | `apps/api/src/modules/market-data/application/use-cases/import-file/import-pipeline.ts:136` | yes |
+| C53: business write runs outside the transaction | `apps/api/src/modules/market-data/application/use-cases/import-file/import-file.use-case.ts:92` | yes |
+| C12: received_at persisted as reference date (point-in-time) | `apps/api/src/modules/market-data/infrastructure/persistence/financial-statement.mapper.ts:35` | yes |
+| C58: validators stored even when the import failed, later 304 hides the file | `apps/api/src/modules/market-data/application/use-cases/process-import-run/process-import-run.use-case.ts:163` | yes |
