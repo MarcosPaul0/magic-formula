@@ -1341,6 +1341,9 @@ Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/market-da
 **C99** - WHEN a newer FCA is imported THEN the system SHALL replace the stored tickers of each company present in the file, and SHALL keep the tickers of companies absent from it (FCA-06, AC 8)
 Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "FCA-06"`
 
+**C100** - IF a redirect changes the protocol or host THEN the downloader SHALL fail without contacting the target (DL-13, AC 13)
+Proof: `cd apps/api && pnpm exec vitest run --project unit src/shared/infrastructure/http/http-downloader.spec.ts -t "DL-13"`
+
 ---
 
 ## Handoff

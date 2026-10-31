@@ -214,6 +214,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 10. The system SHALL contact only the hosts listed in `02-fontes-de-dados.md`: `dados.cvm.gov.br`, `bvmf.bmfbovespa.com.br` and `api.bcb.gov.br` <!-- DL-10 -->
 11. IF the process restarts during a run THEN the system SHALL mark that run as failed at boot, allowing a new one <!-- DL-11 -->
 12. IF an unexpected failure interrupts a run THEN the system SHALL mark the run as failed so a new update is accepted <!-- DL-12 -->
+13. IF a redirect changes the protocol or host THEN the downloader SHALL fail without contacting the target <!-- DL-13 -->
 
 **Independent Test**: com um servidor HTTP fake, rodar a atualização duas vezes e ver `NOT_MODIFIED` na segunda.
 
@@ -394,6 +395,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 | DL-10 | P1: Download (RNF-CUS-01) | Execute | Implementing |
 | DL-11 | P1: Download | Execute | Implementing |
 | DL-12 | P1: Download (Verifier E1) | Execute | Implementing |
+| DL-13 | P1: Download (Verifier E1) | Execute | Implementing |
 | UPL-01 | P1: Upload (RF-ING-07 CA1) | Execute | Implementing |
 | UPL-02 | P1: Upload (RF-ING-07) | Execute | Implementing |
 | UPL-03 | P1: Upload (RF-ING-07 CA2) | Execute | Implementing |
@@ -437,7 +439,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 97 total, 97 mapped to tasks, 0 unmapped
+**Coverage:** 98 total, 98 mapped to tasks, 0 unmapped
 
 ---
 

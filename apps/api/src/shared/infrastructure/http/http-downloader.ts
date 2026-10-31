@@ -86,18 +86,21 @@ export class HttpDownloader {
 
   private async attempt(url: string, validators: DownloadValidators): Promise<AttemptResult> {
     try {
-      return await this.followRedirectsWithinHost(url, validators);
+      return await this.followRedirectsWithinOrigin(url, validators);
     } catch (error) {
       return { kind: 'retry', reason: error instanceof Error ? error.message : String(error) };
     }
   }
 
-  /** DL-10: o `fetch` seguiria o redirect sozinho e contataria um host fora da lista fechada. */
-  private async followRedirectsWithinHost(
+  /**
+   * DL-10 e DL-13: o `fetch` seguiria o redirect sozinho, contatando um host fora da lista fechada
+   * ou lendo sem criptografia um dado pedido em https.
+   */
+  private async followRedirectsWithinOrigin(
     url: string,
     validators: DownloadValidators,
   ): Promise<AttemptResult> {
-    const { host } = new URL(url);
+    const { host, origin } = new URL(url);
     let current = url;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
       if (hop > 0) await this.waitForHostSlot(host);
@@ -109,8 +112,8 @@ export class HttpDownloader {
       if (!REDIRECT_STATUSES.includes(response.status)) return this.handleResponse(url, response);
       await response.body?.cancel();
       const target = new URL(response.headers.get('location') ?? '', current);
-      if (target.host !== host) {
-        const reason = `a fonte redirecionou para outro servidor (${target.host})`;
+      if (target.origin !== origin) {
+        const reason = `a fonte redirecionou para outro servidor (${target.origin})`;
         return { kind: 'done', result: err(new DownloadFailedError(url, reason)) };
       }
       current = target.href;

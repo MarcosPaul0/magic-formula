@@ -320,6 +320,28 @@ describe('HttpDownloader', () => {
     });
   });
 
+  describe('DL-13 redirect that changes the protocol or host', () => {
+    const redirectTo =
+      (location: string): Respond =>
+      (response) => {
+        response.writeHead(302, { location }).end();
+      };
+
+    it.each([
+      ['protocol', () => url('/arquivo.zip').replace('http://', 'https://')],
+      ['host', () => url('/fora.zip', 'localhost')],
+    ])('fails at once without contacting the target when the %s changes', async (_case, target) => {
+      responses = [redirectTo(target()), fileBody('nunca')];
+
+      const result = await downloader.download(url(), {});
+
+      expect(requests).toHaveLength(1);
+      expect(result).toMatchObject({ ok: false, error: { code: 'DOWNLOAD_FAILED' } });
+      if (result.ok) return;
+      expect(result.error.message).toContain('outro servidor');
+    });
+  });
+
   describe('DL-10 redirects', () => {
     const redirectTo =
       (location: string): Respond =>
