@@ -449,13 +449,13 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] UNI-10 coberto por teste nomeado com o ID
-- [ ] UNI-12 coberto por teste nomeado com o ID
-- [ ] UNI-13 coberto por teste nomeado com o ID
-- [ ] UNI-14 coberto por teste nomeado com o ID
-- [ ] UNI-15 coberto por teste nomeado com o ID
-- [ ] UNI-16 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] UNI-10 coberto por teste nomeado com o ID
+- [x] UNI-12 coberto por teste nomeado com o ID
+- [x] UNI-13 coberto por teste nomeado com o ID
+- [x] UNI-14 coberto por teste nomeado com o ID
+- [x] UNI-15 coberto por teste nomeado com o ID
+- [x] UNI-16 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
