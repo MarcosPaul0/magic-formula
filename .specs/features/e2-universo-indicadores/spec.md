@@ -55,7 +55,7 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 | `asOf` omitido | Último pregão importado | 03 §0 | y - doc 03 |
 | Branch da E2 | Branch `feat/screening-universo` criada a partir de `feat/market-data-ingestao` | A E1 ainda não está em `main`, e o repositório não tem remote | y - user: "aprovado" |
 
-**Decisões durante a execução (2026-10-31):** a prova real levou a AD-009 e AD-010, que acrescentam UNI-22 a UNI-24, IND-18, WEB-14 e TKR-06. UNI-03 passa a valer com a regra de UNI-23, e UNI-02 com a de UNI-24. Cada escolha está registrada com as palavras do usuário no `.specs/STATE.md`.
+**Decisões durante a execução (2026-10-31):** a prova real levou a AD-009 e AD-010, que acrescentam UNI-22 a UNI-25, IND-18, WEB-14 e TKR-06. UNI-03 passa a valer com a regra de UNI-23, e UNI-02 com a de UNI-24. Cada escolha está registrada com as palavras do usuário no `.specs/STATE.md`.
 
 **Open questions:** none - all resolved or logged above (required before the spec is confirmed).
 
@@ -165,6 +165,7 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 22. UNI-22: WHEN o cadastro da CVM é importado THEN o sistema SHALL guardar as linhas `TP_MERC = BOLSA`, de qualquer situação, e as linhas `SIT = ATIVO` de outros mercados, uma por CNPJ e com a linha `BOLSA` preferida, guardando o mercado.
 23. UNI-23: IF a empresa `ATIVO` não tem `TP_MERC = BOLSA` mas tem ticker ativo com mercado `Bolsa` THEN o sistema SHALL considerá-la listada em U1 (AD-009).
 24. UNI-24: IF a empresa não tem `TP_MERC = BOLSA` nem ticker ativo com mercado `Bolsa` THEN o sistema SHALL deixá-la fora das duas listas (AD-009).
+25. UNI-25: WHEN um arquivo com o mesmo hash é reenviado depois de mudar a versão do parser THEN o sistema SHALL importá-lo de novo em vez de ignorá-lo.
 
 **Independent Test**: Uma fixture com uma empresa para cada motivo gera exatamente os 12 motivos, cada um uma vez.
 
@@ -403,11 +404,12 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 | UNI-22 | P1: Filtros do universo (AD-009) | Design | Pending |
 | UNI-23 | P1: Filtros do universo (AD-009) | Design | Pending |
 | UNI-24 | P1: Filtros do universo (AD-009) | Design | Pending |
+| UNI-25 | P1: Filtros do universo (AD-009) | Design | Pending |
 | IND-18 | P1: Indicadores (AD-010) | Design | Pending |
 | TKR-06 | P1: Correção de tickers (AD-009) | Design | Pending |
 | WEB-14 | P1: Tela do universo (AD-010) | Design | Pending |
 
-**Coverage:** 98 total, 0 mapped to tasks, 98 unmapped (Tasks ainda não existe).
+**Coverage:** 99 total, 0 mapped to tasks, 99 unmapped (Tasks ainda não existe).
 
 ---
 

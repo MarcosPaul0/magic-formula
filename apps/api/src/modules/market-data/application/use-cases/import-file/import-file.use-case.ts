@@ -59,7 +59,10 @@ export class ImportFileUseCase {
       recordCount: 0,
       durationMs: 0,
     });
-    if (await this.deps.imports.hasSucceededWithHash(props.sha256)) return this.skip(props);
+    // UNI-25: parser novo relê o mesmo arquivo; senão a base nunca recebe o que ele passou a gravar.
+    if (await this.deps.imports.hasSucceededWithHash(props.sha256, props.parserVersion)) {
+      return this.skip(props);
+    }
     const prepared = await this.prepare(command);
     if (!prepared.ok) return this.recordFailure(props, prepared.error);
     return this.write(props, prepared.value);

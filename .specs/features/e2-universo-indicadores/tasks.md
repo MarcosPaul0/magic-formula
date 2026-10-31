@@ -1269,6 +1269,9 @@ Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/screening
 **C98** - A marcação SHALL aparecer como "Quantidade de ações suspeita" (WEB-14, AC 1)
 Proof: `cd apps/web && pnpm exec vitest run src/features/ranking/components/eligible-companies-table.test.tsx -t "WEB-14"`
 
+**C99** - Reenviar o mesmo arquivo depois de mudar a versão do parser SHALL importá-lo de novo (UNI-25, AC 1)
+Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "UNI-25"`
+
 ---
 
 ## Handoff
@@ -1276,7 +1279,7 @@ Proof: `cd apps/web && pnpm exec vitest run src/features/ranking/components/elig
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes - user: "aprovado com subagents"; AD-009 - user: "Aceitar FCA como prova (Recomendado)"; AD-010 - user: "Marcar e manter (Recomendado)"
-**Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (T16-T26) returned, HEAD ed3a2fb; Lote 4 (T27-T33) returned, HEAD 10e521b; Lote 5 (fase 7, T34-T37)
+**Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (T16-T26) returned, HEAD ed3a2fb; Lote 4 (T27-T33) returned, HEAD 10e521b; Lote 5 (T38-T41, T34-T37) returned, HEAD 625626a
 **Walked:** none
 
 ---

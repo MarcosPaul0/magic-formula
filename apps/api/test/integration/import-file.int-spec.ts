@@ -416,6 +416,20 @@ describe('ImportFileUseCase', () => {
     });
   });
 
+  describe('UNI-25 same file after a parser change', () => {
+    it('UNI-25 imports the file again instead of skipping it', async () => {
+      await seedQuote();
+      await prisma.dailyQuote.updateMany({ data: { close: '1' } });
+      await prisma.dataImport.updateMany({ data: { parserVersion: 'cotahist@0' } });
+
+      const result = await seedQuote();
+
+      expect(result).toMatchObject({ ok: true, value: { result: 'SUCCEEDED' } });
+      const quotes = await prisma.dailyQuote.findMany({ select: { close: true } });
+      expect(quotes.some((quote) => quote.close !== '1')).toBe(true);
+    });
+  });
+
   describe('REL-03 repeated file without the hash record', () => {
     it('keeps the full content of all business tables identical', async () => {
       await importAllFixtures();

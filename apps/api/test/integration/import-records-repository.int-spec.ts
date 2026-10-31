@@ -66,13 +66,14 @@ describe('Import records repositories', () => {
       const repository = new PrismaDataImportRepository(prisma);
       const dataImport = aDataImport();
       await repository.save(dataImport);
-      expect(await repository.hasSucceededWithHash('abc123')).toBe(false);
+      expect(await repository.hasSucceededWithHash('abc123', 'cvm-statement@1')).toBe(false);
 
       unwrapOk(dataImport.succeed(7));
       await repository.save(dataImport);
 
-      expect(await repository.hasSucceededWithHash('abc123')).toBe(true);
-      expect(await repository.hasSucceededWithHash('other')).toBe(false);
+      expect(await repository.hasSucceededWithHash('abc123', 'cvm-statement@1')).toBe(true);
+      expect(await repository.hasSucceededWithHash('other', 'cvm-statement@1')).toBe(false);
+      expect(await repository.hasSucceededWithHash('abc123', 'cvm-statement@2')).toBe(false);
       expect(await prisma.dataImport.count()).toBe(1);
     });
   });
