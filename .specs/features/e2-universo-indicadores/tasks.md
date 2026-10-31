@@ -578,8 +578,8 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] API-09 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] API-09 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
