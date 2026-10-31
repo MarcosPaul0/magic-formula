@@ -1,2 +1,7 @@
-/** API pública do contexto. A facade de fundamentos só nasce na E2, com o seu consumidor. */
+/** API pública do contexto: outros contextos só importam daqui (architecture.md). */
+export {
+  type CompanyFundamentals,
+  type FundamentalsAsOfQuery,
+  MarketDataFacade,
+} from './market-data.facade.js';
 export { MarketDataModule } from './market-data.module.js';

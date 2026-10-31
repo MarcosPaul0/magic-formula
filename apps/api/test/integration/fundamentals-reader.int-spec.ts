@@ -9,6 +9,7 @@ import {
 } from '../../src/modules/market-data/domain/model/ticker-listing.entity.js';
 import { Quote } from '../../src/modules/market-data/domain/value-objects/quote.vo.js';
 import { StatementLine } from '../../src/modules/market-data/domain/value-objects/statement-line.vo.js';
+import { MarketDataFacade, MarketDataModule } from '../../src/modules/market-data/index.js';
 import { FCA_TICKER_CORRECTIONS } from '../../src/modules/market-data/infrastructure/gateways/cvm/fca-ticker-corrections.js';
 import { PrismaFinancialStatementRepository } from '../../src/modules/market-data/infrastructure/persistence/prisma-financial-statement.repository.js';
 import { PrismaFundamentalsReader } from '../../src/modules/market-data/infrastructure/persistence/prisma-fundamentals.reader.js';
@@ -18,7 +19,7 @@ import { aCompany } from '../builders/company.builder.js';
 import { localDate } from '../builders/dates.js';
 import { aFinancialStatement } from '../builders/financial-statement.builder.js';
 import { decimal } from '../builders/statement-facts.builder.js';
-import { createTestDatabase, type TestDatabase } from './support/create-test-app.js';
+import { createTestApp, createTestDatabase, type TestDatabase } from './support/create-test-app.js';
 import { clearMarketDataTables, dumpBusinessTables } from './support/market-data-tables.js';
 
 const WEG = '84429695000111';
@@ -444,6 +445,65 @@ describe('Fundamentals reader', () => {
       await records.saveQuotes([aQuoteOf('WEGE3', '2026-10-30')]);
 
       expect(await fundamentalsAsOf('2026-10-30')).toEqual(await fundamentalsAsOf('2026-10-30'));
+    });
+  });
+
+  describe('MarketDataFacade', () => {
+    const withFacade = async (test: (facade: MarketDataFacade) => Promise<void>) => {
+      const testApp = await createTestApp({ database });
+      try {
+        await test(testApp.app.select(MarketDataModule).get(MarketDataFacade));
+      } finally {
+        await testApp.close();
+      }
+    };
+
+    it('API-09 serves the fundamentals with string decimals and dates from the exported module', async () => {
+      await statements.saveAll([
+        aFinancialStatement()
+          .withType('ANNUAL')
+          .withReferenceDate('2025-12-31')
+          .withReceivedAt('2026-02-25')
+          .withLines(WEG_DFP_2025_LINES)
+          .build(),
+      ]);
+      await records.saveQuotes([
+        aQuoteOf('WEGE3', '2026-10-29', { close: '49.28' }),
+        aQuoteOf('WEGE3', '2026-10-30', { close: '48.36' }),
+      ]);
+
+      await withFacade(async (facade) => {
+        const companies = await facade.fundamentalsAsOf({
+          asOf: '2026-10-29',
+          liquidityWindowSessions: 42,
+          lookbackSessions: 42,
+          maxSessionsWithoutTrade: 5,
+        });
+
+        expect(companies).toHaveLength(1);
+        expect(companies[0]).toMatchObject({
+          cnpj: WEG,
+          name: 'WEG SA',
+          status: 'ATIVO',
+          tickers: [{ ticker: 'WEGE3', lastClose: '49.28', averageVolume: '100' }],
+          statement: { referenceDate: '2025-12-31', ebitTtm: '7998741000' },
+        });
+      });
+    });
+
+    it('API-09 answers the last session up to a date, or nothing', async () => {
+      await records.saveQuotes([aQuoteOf('WEGE3', '2026-10-28'), aQuoteOf('WEGE3', '2026-10-30')]);
+
+      await withFacade(async (facade) => {
+        expect(await facade.lastSessionAsOf('2026-10-29')).toBe('2026-10-28');
+        expect(await facade.lastSessionAsOf('2026-10-27')).toBeUndefined();
+      });
+    });
+
+    it('rejects a malformed date as a programming error', async () => {
+      await withFacade(async (facade) => {
+        await expect(facade.lastSessionAsOf('30/10/2026')).rejects.toThrow();
+      });
     });
   });
 });

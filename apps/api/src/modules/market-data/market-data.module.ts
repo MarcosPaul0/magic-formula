@@ -71,6 +71,7 @@ import { PrismaFundamentalsReader } from './infrastructure/persistence/prisma-fu
 import { PrismaImportRunRepository } from './infrastructure/persistence/prisma-import-run.repository.js';
 import { PrismaMarketRecordsRepository } from './infrastructure/persistence/prisma-market-records.repository.js';
 import { PrismaUploadPreviewRepository } from './infrastructure/persistence/prisma-upload-preview.repository.js';
+import { MarketDataFacade } from './market-data.facade.js';
 import {
   DATA_IMPORT_HISTORY_READER,
   DATA_IMPORT_REPOSITORY,
@@ -275,6 +276,12 @@ const repositoryProviders = [
       inject: [FUNDAMENTALS_READER],
     },
     {
+      provide: MarketDataFacade,
+      useFactory: (fundamentals: GetFundamentalsAsOfHandler, reader: FundamentalsReader) =>
+        new MarketDataFacade(fundamentals, reader),
+      inject: [GetFundamentalsAsOfHandler, FUNDAMENTALS_READER],
+    },
+    {
       provide: RecoverInterruptedRunsUseCase,
       useFactory: (runs: ImportRunRepository, clock: Clock) =>
         new RecoverInterruptedRunsUseCase(runs, clock),
@@ -344,5 +351,6 @@ const repositoryProviders = [
       inject: [RecoverInterruptedRunsUseCase],
     },
   ],
+  exports: [MarketDataFacade],
 })
 export class MarketDataModule {}
