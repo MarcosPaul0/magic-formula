@@ -39,6 +39,8 @@ type SourceTransitionResult = Result<
 
 const INTERRUPTED_MESSAGE =
   'A execução foi interrompida porque o aplicativo reiniciou. Inicie uma nova atualização.';
+const UNEXPECTED_FAILURE_MESSAGE =
+  'A execução parou por um erro inesperado. Inicie uma nova atualização.';
 
 function isFinished(source: ImportRunSourceState): boolean {
   return source.result !== 'PENDING' && source.result !== 'RUNNING';
@@ -93,13 +95,23 @@ export class ImportRun extends AggregateRoot<string> {
 
   /** DL-11: uma execução presa em `RUNNING` no boot não pode bloquear a próxima. */
   failInterrupted(finishedAt: Date): Result<void, InvalidImportTransitionError> {
+    return this.failOpenSources(finishedAt, INTERRUPTED_MESSAGE);
+  }
+
+  /** DL-12: o processamento em segundo plano parou por uma exceção que nada mais recebe. */
+  failUnexpectedly(finishedAt: Date): Result<void, InvalidImportTransitionError> {
+    return this.failOpenSources(finishedAt, UNEXPECTED_FAILURE_MESSAGE);
+  }
+
+  private failOpenSources(
+    finishedAt: Date,
+    message: string,
+  ): Result<void, InvalidImportTransitionError> {
     if (this.state.status !== 'RUNNING') {
       return err(new InvalidImportTransitionError('A execução', this.state.status, 'FAILED'));
     }
     const sources = this.state.sources.map((source) =>
-      isFinished(source)
-        ? source
-        : { ...source, result: 'FAILED' as const, message: INTERRUPTED_MESSAGE },
+      isFinished(source) ? source : { ...source, result: 'FAILED' as const, message },
     );
     this.state = { ...this.state, status: 'FAILED', finishedAt, sources };
     return ok(undefined);

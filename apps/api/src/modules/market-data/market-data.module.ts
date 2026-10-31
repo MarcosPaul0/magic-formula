@@ -232,8 +232,16 @@ const repositoryProviders = [
         start: StartImportRunUseCase,
         process: ProcessImportRunUseCase,
         logger: ImportLogger,
-      ) => new LaunchImportRunUseCase({ start, process, logger }),
-      inject: [StartImportRunUseCase, ProcessImportRunUseCase, IMPORT_LOGGER],
+        runs: ImportRunRepository,
+        clock: Clock,
+      ) => new LaunchImportRunUseCase({ start, process, logger, runs, clock }),
+      inject: [
+        StartImportRunUseCase,
+        ProcessImportRunUseCase,
+        IMPORT_LOGGER,
+        IMPORT_RUN_REPOSITORY,
+        CLOCK,
+      ],
     },
     {
       provide: GetImportRunHandler,

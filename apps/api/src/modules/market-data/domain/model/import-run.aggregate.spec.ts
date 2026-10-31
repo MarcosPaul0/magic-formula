@@ -147,3 +147,28 @@ describe('ImportRun', () => {
     expect(restored.sources).toHaveLength(1);
   });
 });
+
+describe('DL-12 ImportRun', () => {
+  const NOW = new Date('2026-10-30T10:00:00.000Z');
+  const aRun = () =>
+    ImportRun.start({ id: 'r', startedAt: NOW, sources: [{ id: 's', source: 'CDI' }] });
+
+  it('fails the run and its open sources with a message about the unexpected error', () => {
+    const run = aRun();
+
+    const result = run.failUnexpectedly(NOW);
+
+    expect(result.ok).toBe(true);
+    expect(run.status).toBe('FAILED');
+    expect(run.finishedAt).toEqual(NOW);
+    expect(run.sources[0]).toMatchObject({ result: 'FAILED' });
+    expect(run.sources[0]?.message).toContain('erro inesperado');
+  });
+
+  it('refuses a run that already ended', () => {
+    const run = aRun();
+    run.failUnexpectedly(NOW);
+
+    expect(run.failUnexpectedly(NOW).ok).toBe(false);
+  });
+});

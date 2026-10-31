@@ -85,15 +85,18 @@ export class ProcessImportRunUseCase {
 
   private async processSource(run: ImportRun, source: PlannedImportSource): Promise<void> {
     ensureApplied(run.beginSource(source.sourceId));
-    await this.deps.runs.save(run);
-    const { outcome, message } = await this.resultOf(source);
+    const { outcome, message } = await this.resultOf(run, source);
     ensureApplied(run.completeSource(source.sourceId, outcome, message));
     await this.deps.runs.save(run);
   }
 
   /** Exceção inesperada também fica presa à fonte: a execução sempre termina. */
-  private async resultOf({ task, label }: PlannedImportSource): Promise<SourceResult> {
+  private async resultOf(
+    run: ImportRun,
+    { task, label }: PlannedImportSource,
+  ): Promise<SourceResult> {
     try {
+      await this.deps.runs.save(run);
       const result = await this.runTask(task);
       if (result.outcome !== 'FAILED') return result;
       return { outcome: 'FAILED', message: failureMessage(task, label, result.message ?? '') };

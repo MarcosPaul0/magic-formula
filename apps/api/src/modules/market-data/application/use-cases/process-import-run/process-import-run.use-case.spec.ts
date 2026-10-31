@@ -198,6 +198,27 @@ describe('ProcessImportRunUseCase', () => {
     });
   });
 
+  describe('DL-12 failed save of the run', () => {
+    it('holds a failed save at the start of a source there, and the other sources run', async () => {
+      const original = runs.save.bind(runs);
+      let saves = 0;
+      runs.save = (saved) => {
+        saves += 1;
+        return saves === 2 ? Promise.reject(new Error('banco ocupado')) : original(saved);
+      };
+
+      const finished = await run(new FakeSourceFileProvider(), {
+        kind: 'update',
+        groups: ['quotes', 'cdi'],
+      });
+
+      expect(sourceNamed(finished, 'COTAHIST').result).toBe('FAILED');
+      expect(sourceNamed(finished, 'COTAHIST').message).toContain('banco ocupado');
+      expect(sourceNamed(finished, 'CDI').result).toBe('NOT_MODIFIED');
+      expect(finished.status).toBe('FAILED');
+    });
+  });
+
   describe('source results', () => {
     it('finishes the run as SUCCEEDED when no source failed', async () => {
       const provider = new FakeSourceFileProvider(() => ok({ kind: 'not-modified' }));

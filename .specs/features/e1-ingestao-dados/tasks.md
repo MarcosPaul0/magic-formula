@@ -1335,6 +1335,9 @@ Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/impor
 **C97** - IF a ZIP is corrupted, the layout is unknown or the encoding is invalid THEN the system SHALL reject it with a specific pt-BR message and leave the business tables unchanged, also when only the CRC-32 or the declared size of an entry disagrees with its real bytes (UPL-07, AC 7)
 Proof: `cd apps/api && pnpm exec vitest run --project unit src/shared/infrastructure/files/zip-reader.spec.ts -t "UPL-07"`
 
+**C98** - IF an unexpected failure interrupts a run THEN the system SHALL mark the run as failed so a new update is accepted (DL-12, AC 12)
+Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/application/use-cases/launch-import-run/launch-import-run.use-case.spec.ts -t "DL-12"`
+
 ---
 
 ## Handoff

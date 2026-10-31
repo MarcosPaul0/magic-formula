@@ -54,6 +54,8 @@ describe('MarketDataUpdateJob', () => {
         },
       },
       logger,
+      runs,
+      clock,
     });
     const job = new MarketDataUpdateJob(
       registry,
