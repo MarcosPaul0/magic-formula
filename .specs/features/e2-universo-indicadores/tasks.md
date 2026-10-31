@@ -517,9 +517,9 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] PIT-07 coberto por teste nomeado com o ID
-- [ ] API-10 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] PIT-07 coberto por teste nomeado com o ID
+- [x] API-10 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
