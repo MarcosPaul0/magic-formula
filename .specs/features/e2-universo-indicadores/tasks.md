@@ -1243,13 +1243,13 @@ Proof: walk - relatório `conferencia-10-empresas.md` gerado pelo script e preen
 Proof: walk - relatório `conferencia-10-empresas.md` gerado pelo script e preenchido pelo usuário
 
 **C90** - WHEN a E2 termina THEN o doc 03 SHALL descrever as regras de AD-005 (§2.3), AD-006 (§0) e AD-007 (§1.1), marcadas como [Adaptação B3]. (DOC-01, AC 1)
-Proof: `grep -q 'quantidade_acoes_inferida' docs/requisitos/03-especificacao-dos-calculos.md && grep -q 'versao_vigente_sem_linhas' docs/requisitos/03-especificacao-dos-calculos.md && grep -qi 'correções' docs/requisitos/03-especificacao-dos-calculos.md`
+Proof: `grep -q 'quantidade_acoes_inferida' docs/requisitos/03-especificacao-dos-calculos.md && grep -q 'versao_vigente_sem_linhas' docs/requisitos/03-especificacao-dos-calculos.md && grep -q 'AD-007' docs/requisitos/03-especificacao-dos-calculos.md`
 
 **C91** - WHEN a E2 termina THEN `07-rastreabilidade.md` SHALL mostrar o status de RF-UNI-01 a 05, RF-IND-01 a 04, RF-CFG-01, RNF-PRE-01, 03, 04 e RNF-QUA-01, 02. (DOC-02, AC 1)
 Proof: `grep -q 'RF-UNI-01 . E2 .*Implementado' docs/requisitos/07-rastreabilidade.md && grep -q 'RF-CFG-01 . E2 .*Implementado' docs/requisitos/07-rastreabilidade.md`
 
 **C92** - The system SHALL ter cobertura ≥ 90% de linhas e branches em `domain/` de `screening` e nos novos arquivos de domínio de `market-data`. (DOC-03, AC 1)
-Proof: `cd apps/api && pnpm exec vitest run --project unit --coverage`
+Proof: `sh -c "cd apps/api && pnpm exec vitest run --project unit --coverage"`
 
 **C93** - WHEN o cadastro é importado THEN o sistema SHALL guardar BOLSA de qualquer situação e ATIVO de outros mercados, um por CNPJ, com BOLSA preferida (UNI-22, AC 1)
 Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/infrastructure/gateways/cvm/cvm-company.parser.spec.ts -t "UNI-22"`
@@ -1279,7 +1279,7 @@ Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/impor
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes - user: "aprovado com subagents"; AD-009 - user: "Aceitar FCA como prova (Recomendado)"; AD-010 - user: "Marcar e manter (Recomendado)"
-**Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (T16-T26) returned, HEAD ed3a2fb; Lote 4 (T27-T33) returned, HEAD 10e521b; Lote 5 (T38-T41, T34-T37) returned, HEAD 625626a
+**Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (T16-T26) returned, HEAD ed3a2fb; Lote 4 (T27-T33) returned, HEAD 10e521b; Lote 5 (T38-T41, T34-T37) returned, HEAD 625626a; Verifier
 **Walked:** Sobre cópia temporária de `data/app.db` (API em produção na porta 3100, servindo a web): em `/dados` reenviei `cad_cia_aberta.csv` e confirmei; `/universo` mostrou data-base 30/10/2026, 109 elegíveis e 414 excluídas, com ABEV3, VALE3, CSNA3, GGPS3 e LAVV3 na tela; em `/configuracoes`, desligar Financeiro mostrou "Diverge da metodologia do livro (p. 105)"; a 360 px, sem rolagem horizontal da página. Para reproduzir: subir a API com `DATABASE_URL` na cópia. A lista por fixtures e os demais estados estão em `apps/e2e/tests/universe.e2e.ts`. Prova real: `pnpm --filter api proof:universe`, conferência em `conferencia-10-empresas.md`.
 
 ---
