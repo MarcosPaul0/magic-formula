@@ -1280,7 +1280,7 @@ The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes - user: "aprovado com subagents"; AD-009 - user: "Aceitar FCA como prova (Recomendado)"; AD-010 - user: "Marcar e manter (Recomendado)"
 **Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (T16-T26) returned, HEAD ed3a2fb; Lote 4 (T27-T33) returned, HEAD 10e521b; Lote 5 (T38-T41, T34-T37) returned, HEAD 625626a
-**Walked:** none
+**Walked:** Sobre cópia temporária de `data/app.db` (API em produção na porta 3100, servindo a web): em `/dados` reenviei `cad_cia_aberta.csv` e confirmei; `/universo` mostrou data-base 30/10/2026, 109 elegíveis e 414 excluídas, com ABEV3, VALE3, CSNA3, GGPS3 e LAVV3 na tela; em `/configuracoes`, desligar Financeiro mostrou "Diverge da metodologia do livro (p. 105)"; a 360 px, sem rolagem horizontal da página. Para reproduzir: subir a API com `DATABASE_URL` na cópia. A lista por fixtures e os demais estados estão em `apps/e2e/tests/universe.e2e.ts`. Prova real: `pnpm --filter api proof:universe`, conferência em `conferencia-10-empresas.md`.
 
 ---
 
