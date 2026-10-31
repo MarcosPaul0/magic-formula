@@ -66,6 +66,22 @@
 - **Date**: 2026-10-31
 - **Status**: active
 
+### AD-009
+- **Decision**: O importador guarda também as empresas `ATIVO` com `TP_MERC` diferente de `BOLSA`, com o mercado numa coluna nova. U1 aceita `TP_MERC = BOLSA` ou ação ativa em Bolsa no FCA. Empresa sem nenhum dos dois fica fora da lista de excluídas. [Adaptação B3] nos docs 02 e 03. User: pergunta "O que fazer?", opção escolhida "Aceitar FCA como prova (Recomendado)".
+- **Reason**: 31 empresas com ação ativa em Bolsa no FCA têm `TP_MERC` vazio ou de balcão no cadastro, 11 delas líquidas, como GGPS3 (R$ 103 mi/dia).
+- **Trade-off**: Altera o parser da E1 e exige reimportar o cadastro.
+- **Scope**: `market-data` (cadastro), `screening` (U1).
+- **Date**: 2026-10-31
+- **Status**: active
+
+### AD-010
+- **Decision**: Se o total de ações informado mudar 3 vezes ou mais em relação à demonstração anterior, a empresa recebe `quantidade_acoes_suspeita`, visível em `/universo`, e continua elegível com os números informados. [Adaptação B3]. User: pergunta "O que fazer na E2?", opção escolhida "Marcar e manter (Recomendado)".
+- **Reason**: Lavvi e Jalles informam ×10 sem queda de preço correspondente, e Bradsaúde ×5,4; pode ser erro de digitação ou evento societário real.
+- **Trade-off**: A empresa marcada ainda pode entrar no ranking da E3 com valor errado.
+- **Scope**: `screening`, web.
+- **Date**: 2026-10-31
+- **Status**: active
+
 ## Handoff
 
 _vazio_

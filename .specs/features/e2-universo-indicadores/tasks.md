@@ -85,7 +85,7 @@ T27 → T28 → T29 → T30 → T31 → T32 → T33
 ### Phase 7: Prova e documentos
 
 ```
-T34 → T35 → T36 → T37
+T38 → T39 → T40 → T41 → T34 → T35 → T36 → T37
 ```
 
 ---
@@ -806,11 +806,93 @@ T34 → T35 → T36 → T37
 
 ---
 
+### T38: Cadastro com outros mercados
+
+**What**: Parser e tabela guardam as empresas ATIVO de outros mercados, com a coluna `market` e migration.
+**Where**: `apps/api/src/modules/market-data/infrastructure/gateways/cvm/cvm-company.parser.ts`
+**Depends on**: None
+**Reuses**: design.md, Code Reuse Analysis
+**Requirement**: UNI-22
+
+**Done when**:
+
+- [ ] UNI-22 coberto por teste nomeado com o ID
+- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(market-data): guarda empresas ativas de outros mercados (AD-009)`
+
+---
+
+### T39: U1 com prova do FCA
+
+**What**: Facade expõe o mercado, U1 aceita o FCA, a lista omite quem não é listado, e correções de `OBTC` e `MLAS`.
+**Where**: `apps/api/src/modules/screening/domain/services/universe-filter/registry-eligibility.specification.ts`
+**Depends on**: T38
+**Reuses**: design.md, Code Reuse Analysis
+**Requirement**: UNI-23, UNI-24, TKR-06
+
+**Done when**:
+
+- [ ] UNI-23 coberto por teste nomeado com o ID
+- [ ] UNI-24 coberto por teste nomeado com o ID
+- [ ] TKR-06 coberto por teste nomeado com o ID
+- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(screening): aceita o FCA como prova de listagem em U1 (AD-009)`
+
+---
+
+### T40: Salto na quantidade de ações
+
+**What**: Facade traz o total da demonstração anterior, e o domínio marca `quantidade_acoes_suspeita`.
+**Where**: `apps/api/src/modules/screening/domain/policies/share-count-jump.policy.ts`
+**Depends on**: T39
+**Reuses**: design.md, Code Reuse Analysis
+**Requirement**: IND-18
+
+**Done when**:
+
+- [ ] IND-18 coberto por teste nomeado com o ID
+- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+
+**Tests**: integration
+**Gate**: full
+
+**Commit**: `feat(screening): marca salto na quantidade de ações (AD-010)`
+
+---
+
+### T41: Marcação na tela
+
+**What**: Badge "Quantidade de ações suspeita" na lista de elegíveis.
+**Where**: `apps/web/src/features/ranking/components/eligible-companies-table.tsx`
+**Depends on**: T40
+**Reuses**: design.md, Code Reuse Analysis
+**Requirement**: WEB-14
+
+**Done when**:
+
+- [ ] WEB-14 coberto por teste nomeado com o ID
+- [ ] Gate passa: `pnpm test`
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(web): mostra a marcação de quantidade de ações suspeita`
+
+---
+
 ### T34: Prova com dados reais
 
 **What**: Script `real-universe-proof.ts` sobre cópia da base e `real-proof.md`.
 **Where**: `apps/api/scripts/real-universe-proof.ts`
-**Depends on**: None
+**Depends on**: T41
 **Reuses**: design.md, Code Reuse Analysis
 **Requirement**: CHK-01, CHK-02, CHK-03
 
@@ -1169,13 +1251,31 @@ Proof: `grep -q 'RF-UNI-01 . E2 .*Implementado' docs/requisitos/07-rastreabilida
 **C92** - The system SHALL ter cobertura ≥ 90% de linhas e branches em `domain/` de `screening` e nos novos arquivos de domínio de `market-data`. (DOC-03, AC 1)
 Proof: `cd apps/api && pnpm exec vitest run --project unit --coverage`
 
+**C93** - WHEN o cadastro é importado THEN o sistema SHALL guardar BOLSA de qualquer situação e ATIVO de outros mercados, um por CNPJ, com BOLSA preferida (UNI-22, AC 1)
+Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/infrastructure/gateways/cvm/cvm-company.parser.spec.ts -t "UNI-22"`
+
+**C94** - IF `ATIVO` sem BOLSA tem ticker ativo em Bolsa THEN U1 SHALL aceitá-la (UNI-23, AC 1)
+Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/universe-filter/registry-eligibility.specification.spec.ts -t "UNI-23"`
+
+**C95** - IF sem BOLSA e sem ticker ativo em Bolsa THEN a empresa SHALL ficar fora das duas listas (UNI-24, AC 1)
+Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/universe-http.int-spec.ts -t "UNI-24"`
+
+**C96** - Tabela de correções SHALL cobrir `OBTC` e `MLAS` (TKR-06, AC 1)
+Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/infrastructure/gateways/cvm/fca-ticker-corrections.spec.ts -t "TKR-06"`
+
+**C97** - Total ≥ 3× ou ≤ 1/3 do anterior SHALL marcar `quantidade_acoes_suspeita` e manter o valor (IND-18, AC 1)
+Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/policies/share-count-jump.policy.spec.ts -t "IND-18"`
+
+**C98** - A marcação SHALL aparecer como "Quantidade de ações suspeita" (WEB-14, AC 1)
+Proof: `cd apps/web && pnpm exec vitest run src/features/ranking/components/eligible-companies-table.test.tsx -t "WEB-14"`
+
 ---
 
 ## Handoff
 
 The feature's live state, written as it happens - a compaction gives no warning.
 
-**Settled mid-build:** Execução por lotes de subagentes - user: "aprovado com subagents"
+**Settled mid-build:** Execução por lotes de subagentes - user: "aprovado com subagents"; AD-009 - user: "Aceitar FCA como prova (Recomendado)"; AD-010 - user: "Marcar e manter (Recomendado)"
 **Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (T16-T26) returned, HEAD ed3a2fb; Lote 4 (T27-T33) returned, HEAD 10e521b; Lote 5 (fase 7, T34-T37)
 **Walked:** none
 

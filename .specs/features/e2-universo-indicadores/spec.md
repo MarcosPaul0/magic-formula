@@ -55,6 +55,8 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 | `asOf` omitido | Último pregão importado | 03 §0 | y - doc 03 |
 | Branch da E2 | Branch `feat/screening-universo` criada a partir de `feat/market-data-ingestao` | A E1 ainda não está em `main`, e o repositório não tem remote | y - user: "aprovado" |
 
+**Decisões durante a execução (2026-10-31):** a prova real levou a AD-009 e AD-010, que acrescentam UNI-22 a UNI-24, IND-18, WEB-14 e TKR-06. UNI-03 passa a valer com a regra de UNI-23, e UNI-02 com a de UNI-24. Cada escolha está registrada com as palavras do usuário no `.specs/STATE.md`.
+
 **Open questions:** none - all resolved or logged above (required before the spec is confirmed).
 
 ---
@@ -94,6 +96,7 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 3. TKR-03: The system SHALL derivar a classe do ticker acrescentado pelo `ESPECI`: `ON`→ON, `PN`→PN, `UNT`→UNIT.
 4. TKR-04: IF um ticker com o prefixo tem final fora da lista de TKR-02 (por exemplo `AZUL53`) THEN o sistema SHALL ignorá-lo.
 5. TKR-05: The system SHALL aplicar as correções na leitura, sem alterar as tabelas do `market-data`.
+6. TKR-06: WHERE o FCA de uma empresa tem código `OBTC` ou mercado vazio em ticker líquido the system SHALL tratá-la pela tabela de correções, com os emissores `OBTC` e `MLAS`, se o CNPJ for inequívoco no FCA.
 
 **Independent Test**: Com fixtures do FCA de Klabin só com `KLBN11` e cotações de `KLBN3` e `KLBN4`, o valor de mercado usa os dois preços.
 
@@ -124,6 +127,7 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 15. IND-15: WHERE `includeMinorityInterestInEv` está ligado the system SHALL somar a conta `2.03.09` à dívida líquida.
 16. IND-16: WHEN EV = 60 e EBIT = 10 (Companhias A e B, livro p. 126) THEN o sistema SHALL calcular EY de 16,67%, nas duas.
 17. IND-17: WHEN uma empresa tem ON e PN (PETR3/PETR4) THEN o sistema SHALL usar o preço de cada classe no valor de mercado.
+18. IND-18: WHEN o total de ações informado é ≥ 3 vezes ou ≤ 1/3 do total da demonstração anterior entregue até `asOf` THEN o sistema SHALL marcar `quantidade_acoes_suspeita` e manter o cálculo com o valor informado (AD-010).
 
 **Independent Test**: Fixtures reduzidas de WEG e Petrobras geram os valores fixos calculados à mão.
 
@@ -158,6 +162,9 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 19. UNI-19: WHILE `blockRecentResults` está ligado the system SHALL devolver `isPurchaseBlocked` verdadeiro para a empresa com `resultado_recente`.
 20. UNI-20: WHEN `SETOR_ATIV` é `Emp. Adm. Part. - Sem Setor Principal` e não há classificação B3 THEN o sistema SHALL manter a empresa no universo com a marcação `setor_indefinido`.
 21. UNI-21: The system SHALL devolver, em cada excluída, o código do motivo, o texto em pt-BR e os valores que causaram a exclusão.
+22. UNI-22: WHEN o cadastro da CVM é importado THEN o sistema SHALL guardar as linhas `TP_MERC = BOLSA`, de qualquer situação, e as linhas `SIT = ATIVO` de outros mercados, uma por CNPJ e com a linha `BOLSA` preferida, guardando o mercado.
+23. UNI-23: IF a empresa `ATIVO` não tem `TP_MERC = BOLSA` mas tem ticker ativo com mercado `Bolsa` THEN o sistema SHALL considerá-la listada em U1 (AD-009).
+24. UNI-24: IF a empresa não tem `TP_MERC = BOLSA` nem ticker ativo com mercado `Bolsa` THEN o sistema SHALL deixá-la fora das duas listas (AD-009).
 
 **Independent Test**: Uma fixture com uma empresa para cada motivo gera exatamente os 12 motivos, cada um uma vez.
 
@@ -207,6 +214,7 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 11. WEB-11: WHEN o usuário abre `/configuracoes` THEN a tela SHALL carregar os parâmetros salvos, e o botão "Salvar" SHALL confirmar com uma mensagem.
 12. WEB-12: The system SHALL mostrar as duas telas sem rolagem horizontal da página a 360 px e a 1280 px, com as listas rolando dentro do próprio contêiner.
 13. WEB-13: The system SHALL incluir "Universo" e "Configurações" no menu do app shell.
+14. WEB-14: WHEN a empresa tem `quantidade_acoes_suspeita` THEN a tela SHALL mostrar a marcação "Quantidade de ações suspeita".
 
 **Independent Test**: Com MSW, cada estado aparece, e um teste E2E abre `/universo`, filtra por `baixa_liquidez`, muda um parâmetro e vê a lista mudar.
 
@@ -392,8 +400,14 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 | DOC-01 | P1: Documentos (RNF-QUA-01, RNF-QUA-02) | Design | Pending |
 | DOC-02 | P1: Documentos (RNF-QUA-01, RNF-QUA-02) | Design | Pending |
 | DOC-03 | P1: Documentos (RNF-QUA-01, RNF-QUA-02) | Design | Pending |
+| UNI-22 | P1: Filtros do universo (AD-009) | Design | Pending |
+| UNI-23 | P1: Filtros do universo (AD-009) | Design | Pending |
+| UNI-24 | P1: Filtros do universo (AD-009) | Design | Pending |
+| IND-18 | P1: Indicadores (AD-010) | Design | Pending |
+| TKR-06 | P1: Correção de tickers (AD-009) | Design | Pending |
+| WEB-14 | P1: Tela do universo (AD-010) | Design | Pending |
 
-**Coverage:** 92 total, 0 mapped to tasks, 92 unmapped (Tasks ainda não existe).
+**Coverage:** 98 total, 0 mapped to tasks, 98 unmapped (Tasks ainda não existe).
 
 ---
 
@@ -403,7 +417,7 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 - `docs/requisitos/04-requisitos-funcionais.md` - RF-UNI-*, RF-IND-01 a 04, RF-CFG-01
 - `docs/requisitos/05-requisitos-nao-funcionais.md` - RNF-PRE-01, 03, 04; RNF-QUA-01, 02
 - `docs/requisitos/06-etapas-de-implementacao.md` §E2 - entregáveis e DoD
-- `.specs/STATE.md` AD-004 a AD-008 - decisões sobre os dados reais
+- `.specs/STATE.md` AD-004 a AD-010 - decisões sobre os dados reais
 - `data/app.db` e `data/raw` em 2026-10-31 - medições citadas nesta spec
 
 ---
