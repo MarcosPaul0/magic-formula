@@ -1,0 +1,39 @@
+import type { Decimal, LocalDate } from '@mf/shared-kernel';
+
+import type { TickerFacts } from './ticker-facts.vo.js';
+
+export interface StatementFiguresFacts {
+  readonly currentAssets: Decimal | undefined;
+  readonly cash: Decimal | undefined;
+  readonly financialInvestments: Decimal | undefined;
+  readonly currentLiabilities: Decimal | undefined;
+  readonly currentLoans: Decimal | undefined;
+  readonly nonCurrentLoans: Decimal | undefined;
+  readonly fixedAssets: Decimal | undefined;
+  readonly equity: Decimal | undefined;
+  readonly minorityInterest: Decimal | undefined;
+  readonly leaseLiabilities: Decimal;
+}
+
+export interface CompanyStatementFacts {
+  readonly referenceDate: LocalDate;
+  readonly receivedAt: LocalDate;
+  readonly hasEmptyCurrentVersion: boolean;
+  readonly ebitTtm: Decimal | undefined;
+  readonly missingFigures: readonly string[];
+  readonly figures: StatementFiguresFacts;
+  readonly shares:
+    { readonly commonOutstanding: Decimal; readonly preferredOutstanding: Decimal } | undefined;
+}
+
+/** Fatos point-in-time de uma empresa, já na linguagem de `screening`. */
+export interface CompanyFacts {
+  readonly cnpj: string;
+  readonly name: string;
+  readonly status: string;
+  readonly issuerStatus: string | undefined;
+  readonly cvmSector: string | undefined;
+  readonly b3EconomicSector: string | undefined;
+  readonly tickers: readonly TickerFacts[];
+  readonly statement: CompanyStatementFacts | undefined;
+}

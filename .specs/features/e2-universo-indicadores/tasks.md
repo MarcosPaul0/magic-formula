@@ -474,9 +474,9 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] UNI-18 coberto por teste nomeado com o ID
-- [ ] UNI-19 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] UNI-18 coberto por teste nomeado com o ID
+- [x] UNI-19 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
