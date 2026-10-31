@@ -750,13 +750,13 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] CFG-05 coberto por teste nomeado com o ID
-- [ ] CFG-06 coberto por teste nomeado com o ID
-- [ ] CFG-07 coberto por teste nomeado com o ID
-- [ ] CFG-08 coberto por teste nomeado com o ID
-- [ ] CFG-09 coberto por teste nomeado com o ID
-- [ ] WEB-11 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] CFG-05 coberto por teste nomeado com o ID
+- [x] CFG-06 coberto por teste nomeado com o ID
+- [x] CFG-07 coberto por teste nomeado com o ID
+- [x] CFG-08 coberto por teste nomeado com o ID
+- [x] CFG-09 coberto por teste nomeado com o ID
+- [x] WEB-11 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
