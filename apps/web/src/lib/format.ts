@@ -4,6 +4,21 @@ const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
 });
 const integerFormatter = new Intl.NumberFormat('pt-BR');
+const moneyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const percentFormatter = new Intl.NumberFormat('pt-BR', {
+  style: 'percent',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+function isDecimalLiteral(value: string): value is `${number}` {
+  return /^-?\d+(\.\d+)?$/.test(value);
+}
+
+/** O `Intl` recebe a string do decimal e formata sem passar por `number`. */
+function formatDecimal(formatter: Intl.NumberFormat, value: string): string {
+  return isDecimalLiteral(value) ? formatter.format(value) : value;
+}
 
 /** Data de negócio `YYYY-MM-DD` em `DD/MM/AAAA`, sem passar por `Date` (e por fuso). */
 export function formatDate(isoDate: string): string {
@@ -18,4 +33,14 @@ export function formatDateTime(isoInstant: string): string {
 
 export function formatInteger(value: number): string {
   return integerFormatter.format(value);
+}
+
+/** Decimal da API (`"1234.5"`) em `R$ 1.234,50`. */
+export function formatMoney(value: string): string {
+  return formatDecimal(moneyFormatter, value);
+}
+
+/** Fração da API (`"0.1667"`) em `16,67%`. */
+export function formatPercent(value: string): string {
+  return formatDecimal(percentFormatter, value);
 }

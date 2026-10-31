@@ -17,6 +17,17 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 });
 
+// O jsdom não implementa estas APIs; os primitivos do Radix (Select, Tooltip) dependem delas.
+class ResizeObserverStub {
+  observe = () => undefined;
+  unobserve = () => undefined;
+  disconnect = () => undefined;
+}
+Object.defineProperty(window, 'ResizeObserver', { value: ResizeObserverStub });
+Element.prototype.hasPointerCapture = () => false;
+Element.prototype.releasePointerCapture = () => undefined;
+Element.prototype.scrollIntoView = () => undefined;
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
 });

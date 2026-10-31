@@ -1,0 +1,183 @@
+import type {
+  EligibleCompanyDto,
+  ExcludedCompanyDto,
+  ScreeningParameterDescription,
+  ScreeningParametersResponse,
+  ScreeningParameterValues,
+  UniverseResponse,
+} from '@mf/contracts';
+
+const API = 'http://localhost:3000/api/v1';
+
+export const screeningUrls = {
+  universe: `${API}/universe`,
+  parameters: `${API}/screening-parameters`,
+  restoreDefaults: `${API}/screening-parameters/restore-defaults`,
+};
+
+export function anEligibleCompany(overrides: Partial<EligibleCompanyDto> = {}): EligibleCompanyDto {
+  return {
+    cnpj: '84429695000111',
+    name: 'WEG SA',
+    ticker: 'WEGE3',
+    sector: 'Bens Industriais',
+    netWorkingCapital: '490000000',
+    tangibleCapital: '1000000000',
+    netDebt: '-40000000',
+    enterpriseValue: '2000000000',
+    ebitTtm: '300000000',
+    marketCap: '2040000000',
+    liquidity: '2000000.5',
+    returnOnCapital: '0.3',
+    earningsYield: '0.15',
+    markers: [],
+    isPurchaseBlocked: false,
+    daysSinceResults: 79,
+    ...overrides,
+  };
+}
+
+export function anExcludedCompany(overrides: Partial<ExcludedCompanyDto> = {}): ExcludedCompanyDto {
+  return {
+    cnpj: '11111111000191',
+    name: 'Ilíquida SA',
+    ticker: 'ILIQ3',
+    reasonCode: 'baixa_liquidez',
+    reasonText: 'Liquidez abaixo do mínimo',
+    evidence: [
+      { label: 'Volume médio diário', value: '10' },
+      { label: 'Liquidez mínima', value: '1000000' },
+    ],
+    ...overrides,
+  };
+}
+
+/** Os totais acompanham as listas, como na API. */
+export function aUniverse(overrides: Partial<UniverseResponse> = {}): UniverseResponse {
+  const eligible = overrides.eligible ?? [anEligibleCompany()];
+  const excluded = overrides.excluded ?? [anExcludedCompany()];
+  return {
+    asOf: '2026-10-30',
+    totals: { eligible: eligible.length, excluded: excluded.length },
+    ...overrides,
+    eligible,
+    excluded,
+  };
+}
+
+const DEFAULT_VALUES: ScreeningParameterValues = {
+  minDailyLiquidity: '1000000',
+  liquidityWindowSessions: 42,
+  minMarketCap: '1000000000',
+  maxStatementAgeDays: 200,
+  recentResultsDays: 7,
+  blockRecentResults: true,
+  floorNegativeWorkingCapital: true,
+  includeLeasesInDebt: false,
+  includeMinorityInterestInEv: false,
+  maxSessionsWithoutTrade: 5,
+  excludeJudicialRecovery: true,
+  excludedSectors: ['FINANCIAL', 'UTILITIES'],
+};
+
+type DescriptionRow = readonly [
+  name: ScreeningParameterDescription['name'],
+  label: string,
+  defaultDescription: string,
+  rangeDescription: string,
+  reference: ScreeningParameterDescription['reference'],
+];
+
+const DESCRIPTIONS: readonly DescriptionRow[] = [
+  [
+    'minDailyLiquidity',
+    'Liquidez mínima diária',
+    'R$ 1.000.000/dia',
+    'a partir de R$ 0',
+    'Adaptação B3',
+  ],
+  [
+    'liquidityWindowSessions',
+    'Janela de liquidez',
+    '42 pregões',
+    'de 1 a 252 pregões',
+    'Adaptação B3',
+  ],
+  ['minMarketCap', 'Valor de mercado mínimo', 'R$ 1.000.000.000', 'a partir de R$ 0', 'Livro'],
+  ['maxStatementAgeDays', 'Idade máxima do balanço', '200 dias', 'de 1 a 730 dias', 'Adaptação B3'],
+  ['recentResultsDays', 'Dias de resultado recente', '7 dias', 'de 0 a 60 dias', 'Livro'],
+  [
+    'blockRecentResults',
+    'Bloquear compra com resultado recente',
+    'Ligado',
+    'ligado ou desligado',
+    'Livro',
+  ],
+  [
+    'floorNegativeWorkingCapital',
+    'Zerar capital de giro negativo',
+    'Ligado',
+    'ligado ou desligado',
+    'Livro',
+  ],
+  [
+    'includeLeasesInDebt',
+    'Incluir arrendamento na dívida',
+    'Desligado',
+    'ligado ou desligado',
+    'Adaptação B3',
+  ],
+  [
+    'includeMinorityInterestInEv',
+    'Incluir minoritários no EV',
+    'Desligado',
+    'ligado ou desligado',
+    'Adaptação B3',
+  ],
+  [
+    'maxSessionsWithoutTrade',
+    'Pregões sem negócio',
+    '5 pregões',
+    'de 0 a 42 pregões',
+    'Adaptação B3',
+  ],
+  [
+    'excludeJudicialRecovery',
+    'Excluir recuperação judicial',
+    'Ligado',
+    'ligado ou desligado',
+    'Adaptação B3',
+  ],
+  [
+    'excludedSectors',
+    'Setores excluídos',
+    'Financeiro e Utilidade Pública',
+    'qualquer combinação',
+    'Livro',
+  ],
+];
+
+export function someParameterValues(
+  overrides: Partial<ScreeningParameterValues> = {},
+): ScreeningParameterValues {
+  return { ...DEFAULT_VALUES, ...overrides };
+}
+
+/** `defaultValue` vem do padrão, para o teste trocar só `values`. */
+export function someParameters(
+  overrides: Partial<ScreeningParameterValues> = {},
+): ScreeningParametersResponse {
+  return {
+    values: someParameterValues(overrides),
+    parameters: DESCRIPTIONS.map(
+      ([name, label, defaultDescription, rangeDescription, reference]) => ({
+        name,
+        label,
+        defaultValue: DEFAULT_VALUES[name],
+        defaultDescription,
+        rangeDescription,
+        reference,
+      }),
+    ),
+  };
+}
