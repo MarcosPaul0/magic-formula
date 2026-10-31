@@ -34,6 +34,17 @@ function byTicker(listings: readonly TickerListing[], ticker: string): TickerLis
 
 afterEach(removeTempFiles);
 
+describe('FCA-06 FcaTickerParser', () => {
+  it('lists a company whose securities give no valid ticker among those in the file', async () => {
+    const result = await parseRows([row(WEG, 1, 'Debêntures', '')]);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.records).toEqual([]);
+    expect(result.value.companiesInFile?.map((cnpj) => cnpj.toFormatted())).toEqual([WEG]);
+  });
+});
+
 describe('FCA-01 FcaTickerParser', () => {
   it('links WEGE3 to the WEG CNPJ, with class ON and segment Novo Mercado', async () => {
     const { records } = await parseFixture();

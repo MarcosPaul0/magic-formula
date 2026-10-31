@@ -1,4 +1,5 @@
-import { type LocalDate, ok, type Result } from '@mf/shared-kernel';
+import type { Cnpj, LocalDate, Result } from '@mf/shared-kernel';
+import { ok } from '@mf/shared-kernel';
 
 import type { Company } from '../../../domain/model/company.aggregate.js';
 import type { FinancialStatement } from '../../../domain/model/financial-statement.aggregate.js';
@@ -13,7 +14,7 @@ import type { BenchmarkPoint } from '../../../domain/value-objects/benchmark-poi
 import type { ImportSource } from '../../../domain/value-objects/import-source.vo.js';
 import type { Quote } from '../../../domain/value-objects/quote.vo.js';
 import type { SectorClassification } from '../../../domain/value-objects/sector-classification.vo.js';
-import type { FileParser } from '../../ports/file-parser.port.js';
+import type { FileParser, ParsedFile } from '../../ports/file-parser.port.js';
 
 /** UPL-03: o que a prévia mostra de um arquivo, sem gravar nada. */
 export interface ImportSummary {
@@ -54,7 +55,7 @@ export interface ImportRepositories {
 
 interface PipelineSteps<TRecord> {
   readonly summarize: (records: readonly TRecord[]) => ImportSummary;
-  readonly write: (records: readonly TRecord[]) => Promise<void>;
+  readonly write: (records: readonly TRecord[], parsed: ParsedFile<TRecord>) => Promise<void>;
 }
 
 function pipelineOf<TRecord>(
@@ -71,7 +72,7 @@ function pipelineOf<TRecord>(
         recordCount: records.length,
         warningCount,
         summary: steps.summarize(records),
-        write: () => steps.write(records),
+        write: () => steps.write(records, parsed.value),
       });
     },
   };
@@ -135,6 +136,16 @@ async function writeStatements(
   await repository.saveAll(StatementVersionPolicy.reconcile(stored, incoming));
 }
 
+/** FCA-06: cada empresa do arquivo fica só com o que ele traz; as ausentes não mudam. */
+async function replaceTickersOfCompanies(
+  repository: MarketRecordsRepository,
+  listings: readonly TickerListing[],
+  companies: readonly Cnpj[],
+): Promise<void> {
+  await repository.deleteTickerListingsOf(companies);
+  await repository.saveTickerListings(listings);
+}
+
 export function createImportPipelines(
   parsers: ImportParsers,
   { statements, records }: ImportRepositories,
@@ -158,7 +169,8 @@ export function createImportPipelines(
           companyCount: distinctCount(listings.map((listing) => listing.cnpj.value)),
           tickerCount: listings.length,
         }),
-      write: (listings) => records.saveTickerListings(listings),
+      write: (listings, { companiesInFile = [] }) =>
+        replaceTickersOfCompanies(records, listings, companiesInFile),
     }),
     CVM_QUARTERLY: pipelineOf(parsers.statements, statementSteps),
     CVM_ANNUAL: pipelineOf(parsers.statements, statementSteps),

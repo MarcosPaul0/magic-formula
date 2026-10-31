@@ -1338,6 +1338,9 @@ Proof: `cd apps/api && pnpm exec vitest run --project unit src/shared/infrastruc
 **C98** - IF an unexpected failure interrupts a run THEN the system SHALL mark the run as failed so a new update is accepted (DL-12, AC 12)
 Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/application/use-cases/launch-import-run/launch-import-run.use-case.spec.ts -t "DL-12"`
 
+**C99** - WHEN a newer FCA is imported THEN the system SHALL replace the stored tickers of each company present in the file, and SHALL keep the tickers of companies absent from it (FCA-06, AC 8)
+Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "FCA-06"`
+
 ---
 
 ## Handoff

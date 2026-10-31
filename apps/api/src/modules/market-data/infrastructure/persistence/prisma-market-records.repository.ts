@@ -1,4 +1,4 @@
-import { LocalDate } from '@mf/shared-kernel';
+import { type Cnpj, LocalDate } from '@mf/shared-kernel';
 
 import type { PrismaService } from '../../../../shared/infrastructure/prisma/prisma.service.js';
 import type { Company } from '../../domain/model/company.aggregate.js';
@@ -35,6 +35,11 @@ export class PrismaMarketRecordsRepository implements MarketRecordsRepository {
 
   saveTickerListings(listings: readonly TickerListing[]): Promise<void> {
     return upsertInBatches(this.prisma.client(), TICKER_LISTING_TARGET, listings);
+  }
+
+  async deleteTickerListingsOf(companies: readonly Cnpj[]): Promise<void> {
+    const cnpjs = companies.map((company) => company.value);
+    await this.prisma.client().tickerListing.deleteMany({ where: { cnpj: { in: cnpjs } } });
   }
 
   saveQuotes(quotes: readonly Quote[]): Promise<void> {

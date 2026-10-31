@@ -108,6 +108,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 5. WHEN a company has several versions in the FCA file THEN the system SHALL use only its highest `Versao` <!-- FCA-03 -->
 6. IF `Codigo_Negociacao`, once upper-cased, does not match `^[A-Z][A-Z0-9]{2}[A-Z][0-9]{1,2}B?$` or the security is outside the ON, PN, UNIT and BDR classes THEN the system SHALL skip the line, and only a malformed code on one of those classes SHALL add to the warning count <!-- FCA-04 -->
 7. The `Cnpj` and `Ticker` value objects SHALL live in `@mf/shared-kernel` and reject malformed values with a `Result` error <!-- FCA-05 -->
+8. WHEN a newer FCA is imported THEN the system SHALL replace the stored tickers of each company present in the file, and SHALL keep the tickers of companies absent from it <!-- FCA-06 -->
 
 **Independent Test**: importar as fixtures e consultar o WEGE3.
 
@@ -352,6 +353,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 | FCA-03 | P1: Cadastro (RF-ING-03) | Execute | Implementing |
 | FCA-04 | P1: Cadastro (RF-ING-03) | Execute | Implementing |
 | FCA-05 | P1: Cadastro (ADR-0001 §4) | Execute | Implementing |
+| FCA-06 | P1: Cadastro (Verifier E1) | Execute | Implementing |
 | COT-01 | P1: Cotações (RF-ING-04 CA1) | Execute | Implementing |
 | COT-02 | P1: Cotações (RF-ING-04) | Execute | Implementing |
 | COT-03 | P1: Cotações (RF-ING-04) | Execute | Implementing |
@@ -435,7 +437,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 96 total, 96 mapped to tasks, 0 unmapped
+**Coverage:** 97 total, 97 mapped to tasks, 0 unmapped
 
 ---
 

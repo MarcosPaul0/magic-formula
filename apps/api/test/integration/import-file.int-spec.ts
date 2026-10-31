@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import type { Clock, LocalDate } from '@mf/shared-kernel';
 
+import type { TickerListing } from '../../src/modules/market-data/domain/model/ticker-listing.entity.js';
 import type { ImportSource } from '../../src/modules/market-data/domain/value-objects/import-source.vo.js';
 import type { Quote } from '../../src/modules/market-data/domain/value-objects/quote.vo.js';
 import { PrismaMarketRecordsRepository } from '../../src/modules/market-data/infrastructure/persistence/prisma-market-records.repository.js';
@@ -16,6 +17,7 @@ import {
   buildCvmStatementZip,
 } from '../builders/cvm-statement-zip.builder.js';
 import { localDate } from '../builders/dates.js';
+import { anFcaRow, buildFcaZip } from '../builders/fca-zip.builder.js';
 import { fixturePath } from '../builders/fixtures.js';
 import { removeTempFiles, writeTempFile } from '../builders/temp-file.js';
 import { FixedClock } from '../fakes/fixed-clock.js';
@@ -56,6 +58,13 @@ class TickingClock implements Clock {
 class FailingAfterWriteRepository extends PrismaMarketRecordsRepository {
   override async saveQuotes(quotes: readonly Quote[]): Promise<void> {
     await super.saveQuotes(quotes);
+    throw new Error('disco cheio');
+  }
+}
+
+class FailingTickerWriteRepository extends PrismaMarketRecordsRepository {
+  override async saveTickerListings(listings: readonly TickerListing[]): Promise<void> {
+    await super.saveTickerListings(listings);
     throw new Error('disco cheio');
   }
 }
@@ -211,6 +220,64 @@ describe('ImportFileUseCase', () => {
         { version: 2, isCurrent: true, receivedAt: '2026-08-10' },
       ]);
       expect(await valuesOfVersion(1)).toEqual(['100000']);
+    });
+  });
+
+  describe('FCA-06 newer FCA', () => {
+    const WEG = '84.429.695/0001-11';
+    const PETROBRAS = '33.000.167/0001-01';
+    const OTHER = '11.222.333/0001-81';
+    const FILE_NAME = 'fca_cia_aberta_2026.zip';
+    const FIRST_FILE = buildFcaZip([
+      anFcaRow({ cnpj: WEG, code: 'WEGE3' }),
+      anFcaRow({ cnpj: WEG, code: 'WEGE4', security: 'Ações Preferenciais' }),
+      anFcaRow({ cnpj: PETROBRAS, code: 'PETR4', security: 'Ações Preferenciais' }),
+      anFcaRow({ cnpj: OTHER, code: 'OTHR3' }),
+    ]);
+    const NEWER_FILE = buildFcaZip([
+      anFcaRow({ cnpj: WEG, code: 'WEGE3' }),
+      anFcaRow({ cnpj: OTHER, code: '', security: 'Debêntures' }),
+    ]);
+
+    const importFca = async (zip: Buffer, records?: PrismaMarketRecordsRepository) => {
+      const filePath = await writeTempFile(FILE_NAME, zip);
+      return createRealImportFile(prisma, {
+        clock,
+        ...(records ? { repositories: { records } } : {}),
+      }).execute({ source: 'CVM_TICKERS', fileName: FILE_NAME, filePath });
+    };
+    const storedTickers = async () => {
+      const rows = await prisma.tickerListing.findMany({ orderBy: { ticker: 'asc' } });
+      return rows.map((row) => row.ticker);
+    };
+
+    it('replaces the tickers of the companies in the file and keeps those of absent ones', async () => {
+      await importFca(FIRST_FILE);
+
+      const result = await importFca(NEWER_FILE);
+
+      expect(result).toMatchObject({ ok: true, value: { result: 'SUCCEEDED' } });
+      expect(await storedTickers()).toEqual(['PETR4', 'WEGE3']);
+    });
+
+    it('ends with identical tables when the newer file is imported again', async () => {
+      await importFca(FIRST_FILE);
+      await importFca(NEWER_FILE);
+      const first = await dumpBusinessTables(prisma);
+      await prisma.dataImport.deleteMany();
+
+      await importFca(NEWER_FILE);
+
+      expect(await dumpBusinessTables(prisma)).toEqual(first);
+    });
+
+    it('restores the deleted tickers when the write fails midway', async () => {
+      await importFca(FIRST_FILE);
+
+      const result = await importFca(NEWER_FILE, new FailingTickerWriteRepository(prisma));
+
+      expect(result.ok).toBe(false);
+      expect(await storedTickers()).toEqual(['OTHR3', 'PETR4', 'WEGE3', 'WEGE4']);
     });
   });
 

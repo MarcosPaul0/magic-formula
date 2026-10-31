@@ -1,4 +1,4 @@
-import type { LocalDate } from '@mf/shared-kernel';
+import type { Cnpj, LocalDate } from '@mf/shared-kernel';
 
 import type { Company } from '../../src/modules/market-data/domain/model/company.aggregate.js';
 import type { TickerListing } from '../../src/modules/market-data/domain/model/ticker-listing.entity.js';
@@ -28,6 +28,12 @@ export class InMemoryMarketRecordsRepository implements MarketRecordsRepository 
 
   saveTickerListings(listings: readonly TickerListing[]): Promise<void> {
     this.listings = [...this.listings, ...listings];
+    return Promise.resolve();
+  }
+
+  deleteTickerListingsOf(companies: readonly Cnpj[]): Promise<void> {
+    const cnpjs = new Set(companies.map((company) => company.value));
+    this.listings = this.listings.filter((listing) => !cnpjs.has(listing.cnpj.value));
     return Promise.resolve();
   }
 

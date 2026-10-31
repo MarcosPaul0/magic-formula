@@ -32,6 +32,7 @@ const DEPOSITARY_CERTIFICATE_PREFIX = 'certificados de depósito';
 const BDR_TEXT = 'bdr';
 
 interface CompanySecurities {
+  readonly cnpj: Cnpj;
   readonly version: number;
   readonly listings: TickerListing[];
   malformedCodeCount: number;
@@ -123,7 +124,9 @@ export class FcaTickerParser implements FileParser<TickerListing> {
         const stored = companies.get(cnpj.value.value);
         if (stored && version < stored.version) return ok(undefined);
         const securities =
-          stored?.version === version ? stored : { version, listings: [], malformedCodeCount: 0 };
+          stored?.version === version
+            ? stored
+            : { cnpj: cnpj.value, version, listings: [], malformedCodeCount: 0 };
         companies.set(cnpj.value.value, securities);
         collectRow(row, cnpj.value, securities);
         return ok(undefined);
@@ -136,6 +139,7 @@ export class FcaTickerParser implements FileParser<TickerListing> {
     return ok({
       records: uniqueByTicker(kept.flatMap((item) => item.listings)),
       warningCount: invalidCnpjCount + malformedCodeCount,
+      companiesInFile: kept.map((item) => item.cnpj),
     });
   }
 }

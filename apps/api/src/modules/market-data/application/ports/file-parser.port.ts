@@ -1,9 +1,11 @@
-import type { Result } from '@mf/shared-kernel';
+import type { Cnpj, Result } from '@mf/shared-kernel';
 
 export interface ParsedFile<TRecord> {
   readonly records: readonly TRecord[];
   /** Linhas ignoradas que o usuário precisa saber que existem (UPL-03). */
   readonly warningCount: number;
+  /** FCA-06: toda empresa citada no arquivo, mesmo a que ficou sem nenhum registro válido. */
+  readonly companiesInFile?: readonly Cnpj[];
 }
 
 /**
