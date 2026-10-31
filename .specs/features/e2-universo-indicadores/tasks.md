@@ -126,11 +126,11 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] PIT-01 coberto por teste nomeado com o ID
-- [ ] PIT-02 coberto por teste nomeado com o ID
-- [ ] PIT-03 coberto por teste nomeado com o ID
-- [ ] PIT-06 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] PIT-01 coberto por teste nomeado com o ID
+- [x] PIT-02 coberto por teste nomeado com o ID
+- [x] PIT-03 coberto por teste nomeado com o ID
+- [x] PIT-06 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick

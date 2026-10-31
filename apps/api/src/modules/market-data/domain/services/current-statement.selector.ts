@@ -1,0 +1,45 @@
+import type { LocalDate } from '@mf/shared-kernel';
+
+import type { StatementFacts } from '../value-objects/statement-facts.vo.js';
+import type { StatementScope } from '../value-objects/statement-line.vo.js';
+
+export interface SelectedStatement {
+  readonly statement: StatementFacts;
+  readonly scope: StatementScope;
+  /** AD-006: a versão vigente em `asOf` não tem linhas, então vale uma demonstração anterior. */
+  readonly hasEmptyCurrentVersion: boolean;
+}
+
+function compareNewestFirst(left: StatementFacts, right: StatementFacts): number {
+  const byReferenceDate = right.referenceDate.compareTo(left.referenceDate);
+  if (byReferenceDate !== 0) return byReferenceDate;
+  if (left.type !== right.type) return left.type === 'ANNUAL' ? -1 : 1;
+  return right.version - left.version;
+}
+
+/** PIT-06, 02 §1: a conta de ativo circulante consolidada decide o escopo de todos os termos. */
+function scopeOf(statement: StatementFacts): StatementScope {
+  const hasConsolidatedCurrentAssets = statement.lines.some(
+    (line) =>
+      line.figure === 'currentAssets' &&
+      line.scope === 'CONSOLIDATED' &&
+      line.periodOrder === 'LATEST',
+  );
+  return hasConsolidatedCurrentAssets ? 'CONSOLIDATED' : 'INDIVIDUAL';
+}
+
+/** RNF-PRE-03, 03 §0. */
+export const CurrentStatementSelector = {
+  select(statements: readonly StatementFacts[], asOf: LocalDate): SelectedStatement | undefined {
+    const published = statements
+      .filter((statement) => !statement.receivedAt.isAfter(asOf))
+      .sort(compareNewestFirst);
+    const withLines = published.find((statement) => statement.lines.length > 0);
+    if (!withLines) return undefined;
+    return {
+      statement: withLines,
+      scope: scopeOf(withLines),
+      hasEmptyCurrentVersion: withLines !== published[0],
+    };
+  },
+};
