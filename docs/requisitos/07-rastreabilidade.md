@@ -20,15 +20,15 @@ Liga cada requisito à regra da metodologia ([01](01-metodologia-do-livro.md)) e
 | RF-ING-08 | E7 | Livro | M-06 | nota 44 (p. 147) — Fundamentus/Guiainvest | Pendente |
 | RF-ING-09 | E1 | Sistema | — | — | Implementado |
 | RF-ING-10 | E1 | Sistema | — | — | Implementado |
-| RF-UNI-01 | E2 | Livro | M-04 | p. 51; p. 105; notas 12 (p. 139) e 48 (p. 148) | Pendente |
-| RF-UNI-02 | E2 | Livro | M-04 | p. 105; nota 48 (p. 148) — financeiras e utilities | Pendente |
-| RF-UNI-03 | E2 | Livro + Adaptação B3 | M-04 | p. 55–56; p. 103–104 (Passo 2); nota 48 | Pendente |
-| RF-UNI-04 | E2 | Sistema | M-04 | — | Pendente |
-| RF-UNI-05 | E2 | Livro | M-04 | p. 105 — eliminar quem divulgou lucros na última semana | Pendente |
-| RF-IND-01 | E2 | Livro | M-03 | p. 123; nota 48 (p. 148) | Pendente |
-| RF-IND-02 | E2 | Livro | M-01, M-03 | p. 45–46; p. 123–124 | Pendente |
-| RF-IND-03 | E2 | Livro | M-03 | p. 124; nota 50 (p. 148) | Pendente |
-| RF-IND-04 | E2 | Livro | M-01, M-03 | p. 43–44; p. 124–126 | Pendente |
+| RF-UNI-01 | E2 | Livro | M-04 | p. 51; p. 105; notas 12 (p. 139) e 48 (p. 148) | Implementado |
+| RF-UNI-02 | E2 | Livro | M-04 | p. 105; nota 48 (p. 148) — financeiras e utilities | Implementado |
+| RF-UNI-03 | E2 | Livro + Adaptação B3 | M-04 | p. 55–56; p. 103–104 (Passo 2); nota 48 | Implementado |
+| RF-UNI-04 | E2 | Sistema | M-04 | — | Implementado |
+| RF-UNI-05 | E2 | Livro | M-04 | p. 105 — eliminar quem divulgou lucros na última semana | Implementado |
+| RF-IND-01 | E2 | Livro | M-03 | p. 123; nota 48 (p. 148) | Implementado |
+| RF-IND-02 | E2 | Livro | M-01, M-03 | p. 45–46; p. 123–124 | Implementado |
+| RF-IND-03 | E2 | Livro | M-03 | p. 124; nota 50 (p. 148) | Implementado |
+| RF-IND-04 | E2 | Livro | M-01, M-03 | p. 43–44; p. 124–126 | Implementado |
 | RF-IND-05 | E3 | Sistema | M-03 | — | Pendente |
 | RF-RNK-01 | E3 | Livro | M-02 | p. 51–52; nota 13 (p. 139) | Pendente |
 | RF-RNK-02 | E3 | Livro + Sistema | M-02, M-05 | p. 51–52; p. 102 (~30 ações) | Pendente |
@@ -62,12 +62,35 @@ Liga cada requisito à regra da metodologia ([01](01-metodologia-do-livro.md)) e
 | RF-BKT-04 | E6 | Livro | M-07, M-08 | p. 53 (Tabela 6.1); p. 56–57 (Tabela 7.1); p. 78 | Pendente |
 | RF-ALT-01 | E7 | Livro | M-06 | p. 105; nota 45 (p. 147) | Pendente |
 | RF-ALT-02 | E7 | Sistema | M-06 | — | Pendente |
-| RF-CFG-01 | E2 | Sistema | — | — | Pendente |
+| RF-CFG-01 | E2 | Sistema | — | — | Implementado |
 | RF-CFG-02 | E4 | Sistema | — | — | Pendente |
 | RF-EXP-01 | E3 | Sistema | — | — | Pendente |
 | RF-EXP-02 | E4 | Sistema | M-07 | p. 120 | Pendente |
 | RF-EXP-03 | E4 | Sistema | M-07 | p. 120 | Pendente |
 | RF-EXP-04 | E5 | Sistema | — | — | Pendente |
+
+### Situação da E2: aberta
+
+A E2 continua aberta até o usuário preencher `.specs/features/e2-universo-indicadores/conferencia-10-empresas.md` com o valor de mercado publicado pela B3 e a conferência de 2 ou 3 documentos no ENET (RNF-PRE-04, AD-008).
+
+O que falta nos requisitos marcados como `Implementado`:
+
+| Requisito | O que falta | Etapa |
+|---|---|---|
+| RF-UNI-02 CA1 | O aviso de divergência está na tela de configurações; o efeito sobre o ranking chega com o ranking | E3 |
+| RF-UNI-03 | Mudar o preset já recalcula o universo; recalcular o ranking depende do ranking | E3 |
+| RF-UNI-05 | A marcação e `isPurchaseBlocked` existem; impedir a compra é da carteira | E4 |
+| RF-IND-02 | CGL e capital tangível são calculados a cada leitura; guardar os valores chega com os snapshots | E3 |
+
+## Status dos requisitos não funcionais da E2
+
+| Requisito | Status | Observação |
+|---|---|---|
+| RNF-PRE-01 | Implementado | Decimal em todo o cálculo |
+| RNF-PRE-03 | Implementado | Fundamentos e cotações até a data-base |
+| RNF-PRE-04 | Pendente | Aguarda o preenchimento do usuário. A conferência das contas da CVM fechou com diferença 0 |
+| RNF-QUA-01 | Implementado | Domínio de `screening` e arquivos novos de `market-data`: 100% de linhas e 98,27% de branches |
+| RNF-QUA-02 | Implementado | Casos de referência da E2 |
 
 ## Requisitos não funcionais com base no livro
 
