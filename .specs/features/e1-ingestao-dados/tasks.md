@@ -1336,5 +1336,5 @@ Proof: walk - ITR 2026 real em até 3 min e até 1,5 GB, medidos com `/usr/bin/t
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** user: "aprovado", em resposta às tarefas, ao design e à recomendação de 4 workers sequenciais (fases 1–2, 3–4, 5 e 6–8)
-**Dispatched:** batches 1–3 (T1–T30) returned; batch 4 (fases 6–8, T31–T44)
-**Walked:** fontes reais em 2026-10-30 (`real-proof.md`): 10 fontes SUCCEEDED em 103 s; repetição toda NOT_MODIFIED em 7 s, com contagens iguais; WEGE3 46.16 e volume 1003920441; WEG 3.05 = 3805395000; ITR 2026 em 11,5 s e pico de 382 MiB
+**Dispatched:** batches 1–4 (T1–T44) returned; Verifier em d20e760 mais este registro
+**Walked:** fontes reais em 2026-10-30 (`real-proof.md`): 10 fontes SUCCEEDED em 103 s; repetição toda NOT_MODIFIED em 7 s, com contagens iguais; WEGE3 46.16 e volume 1003920441; WEG 3.05 = 3805395000; ITR 2026 em 11,5 s e pico de 382 MiB. Tela no navegador (Chromium, banco temporário, `DATABASE_URL`/`RAW_DATA_DIR` próprios, `pnpm dev`, `/dados` pelo item "Dados"): estado vazio com link para envio manual; soltos `COTAHIST_D27102026.ZIP`, `cad_cia_aberta.csv` e um `.txt`: prévias com tipo, período e contagem, e o `.txt` rejeitado com mensagem; "Remover" tirou a linha; "Confirmar importação" importou 2 e o histórico mostrou os dois; "Atualizar dados" contra as fontes reais mostrou andamento por fonte até "Importação concluída"; a 360 px, página sem rolagem lateral (360/360), só a tabela rola.
