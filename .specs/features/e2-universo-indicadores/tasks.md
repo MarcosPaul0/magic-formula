@@ -1176,7 +1176,7 @@ Proof: `cd apps/api && pnpm exec vitest run --project unit --coverage`
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes - user: "aprovado com subagents"
-**Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (T16-T26) returned, HEAD ed3a2fb; Lote 4 (fase 6, T27-T33)
+**Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (T16-T26) returned, HEAD ed3a2fb; Lote 4 (T27-T33) returned, HEAD 10e521b; Lote 5 (fase 7, T34-T37)
 **Walked:** none
 
 ---

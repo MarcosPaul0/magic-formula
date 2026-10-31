@@ -57,7 +57,7 @@ interface ShareCountRow {
   readonly preferredTreasury: string;
 }
 
-function outstandingShares(row: ShareCountRow | null): OutstandingShares | undefined {
+function outstandingShares(row: ShareCountRow | undefined): OutstandingShares | undefined {
   if (!row) return undefined;
   return {
     commonOutstanding: storedDecimal(row.commonPaidIn).minus(storedDecimal(row.commonTreasury)),
@@ -174,7 +174,9 @@ export class PrismaFundamentalsReader implements FundamentalsReader {
     };
     const receivedAt = { lte: asOf.toString() };
     const client = this.prisma.client();
-    const [headers, lines] = [
+    // Sem `select` aninhado: o Prisma buscaria a relação com um parâmetro por coluna da chave de
+    // cada demonstração, o que estoura o limite do SQLite na base real (milhares de demonstrações).
+    const [headers, shareCounts, lines] = [
       await client.financialStatement.findMany({
         where: { referenceDate, receivedAt },
         select: {
@@ -184,16 +186,21 @@ export class PrismaFundamentalsReader implements FundamentalsReader {
           type: true,
           receivedAt: true,
           link: true,
-          shareCount: {
-            select: {
-              commonPaidIn: true,
-              preferredPaidIn: true,
-              commonTreasury: true,
-              preferredTreasury: true,
-            },
-          },
         },
         orderBy: [{ cnpj: 'asc' }, { referenceDate: 'asc' }, { version: 'asc' }, { type: 'asc' }],
+      }),
+      await client.shareCount.findMany({
+        where: { referenceDate, statement: { receivedAt } },
+        select: {
+          cnpj: true,
+          referenceDate: true,
+          version: true,
+          type: true,
+          commonPaidIn: true,
+          preferredPaidIn: true,
+          commonTreasury: true,
+          preferredTreasury: true,
+        },
       }),
       await client.statementLine.findMany({
         where: { referenceDate, statement: { receivedAt } },
@@ -212,6 +219,7 @@ export class PrismaFundamentalsReader implements FundamentalsReader {
         },
       }),
     ];
+    const shareCountByStatement = new Map(shareCounts.map((row) => [statementKey(row), row]));
     const rowsByStatement = new Map<string, CvmStatementRow[]>();
     for (const line of lines) {
       const rows = rowsByStatement.get(statementKey(line)) ?? [];
@@ -235,7 +243,7 @@ export class PrismaFundamentalsReader implements FundamentalsReader {
         receivedAt: storedDate(header.receivedAt),
         link: header.link,
         lines: translateStatementFigures(rowsByStatement.get(statementKey(header)) ?? []),
-        shares: outstandingShares(header.shareCount),
+        shares: outstandingShares(shareCountByStatement.get(statementKey(header))),
       },
     }));
   }

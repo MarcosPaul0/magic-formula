@@ -324,6 +324,54 @@ describe('Fundamentals reader', () => {
   });
 
   describe('statements', () => {
+    it('PIT-04 reads thousands of statements without exceeding the database parameter limit', async () => {
+      const statementCount = 5000;
+      await prisma.financialStatement.createMany({
+        data: Array.from({ length: statementCount }, (_, index) => ({
+          cnpj: WEG,
+          referenceDate: '2026-09-30',
+          version: index + 1,
+          type: 'QUARTERLY',
+          cvmCode: '005410',
+          receivedAt: '2026-10-20',
+          link: 'https://rad.cvm.gov.br/doc',
+          isCurrent: index + 1 === statementCount,
+        })),
+      });
+      await prisma.statementLine.create({
+        data: {
+          cnpj: WEG,
+          referenceDate: '2026-09-30',
+          version: statementCount,
+          type: 'QUARTERLY',
+          scope: 'CONSOLIDATED',
+          accountCode: '1.01',
+          periodOrder: 'LATEST',
+          periodStart: '2026-09-30',
+          periodEnd: '2026-09-30',
+          description: 'Ativo Circulante',
+          value: '1000',
+        },
+      });
+      await prisma.shareCount.create({
+        data: {
+          cnpj: WEG,
+          referenceDate: '2026-09-30',
+          version: statementCount,
+          type: 'QUARTERLY',
+          commonPaidIn: '100',
+          preferredPaidIn: '20',
+          commonTreasury: '5',
+          preferredTreasury: '0',
+        },
+      });
+
+      const statement = await wegStatement('2026-10-30');
+
+      expect(statement?.version).toBe(statementCount);
+      expect(statement?.shares).toEqual({ commonOutstanding: '95', preferredOutstanding: '20' });
+    });
+
     const saveWegItrAndDfp = () =>
       statements.saveAll([
         aFinancialStatement()
