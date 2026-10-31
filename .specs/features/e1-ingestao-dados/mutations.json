@@ -1,0 +1,37 @@
+[
+  {
+    "file": "apps/api/src/shared/infrastructure/files/zip-reader.ts",
+    "old": "this.totalBytesRead += chunk.length;",
+    "new": "this.totalBytesRead += 0;",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/shared/infrastructure/files/zip-reader.spec.ts -t \"UPL-10\"",
+    "label": "C5: real bytes no longer count toward the 2 GB total"
+  },
+  {
+    "file": "apps/api/src/modules/market-data/application/use-cases/import-file/import-pipeline.ts",
+    "old": "StatementVersionPolicy.reconcile(stored, incoming)",
+    "new": "StatementVersionPolicy.reconcile([], incoming)",
+    "proof": "cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t \"STM-05\"",
+    "label": "C13: import pipeline ignores stored versions, old version stays is_current"
+  },
+  {
+    "file": "apps/api/src/modules/market-data/application/use-cases/import-file/import-file.use-case.ts",
+    "old": "      const written = await this.deps.unitOfWork.run(async () => {\n        await prepared.write();\n",
+    "new": "      await prepared.write();\n      const written = await this.deps.unitOfWork.run(async () => {\n",
+    "proof": "cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t \"REL-01\"",
+    "label": "C53: business write runs outside the transaction"
+  },
+  {
+    "file": "apps/api/src/modules/market-data/infrastructure/persistence/financial-statement.mapper.ts",
+    "old": "    statement.receivedAt.toString(),\n",
+    "new": "    statement.referenceDate.toString(),\n",
+    "proof": "cd apps/api && pnpm exec vitest run --project int test/integration/financial-statement-repository.int-spec.ts",
+    "label": "C12: received_at persisted as reference date (point-in-time)"
+  },
+  {
+    "file": "apps/api/src/modules/market-data/application/use-cases/process-import-run/process-import-run.use-case.ts",
+    "old": "      if (imported.outcome === 'FAILED') return imported;\n      hasImportedRecords ||= imported.outcome === 'SUCCEEDED';\n      await this.deps.provider.confirmImported(file);\n",
+    "new": "      await this.deps.provider.confirmImported(file);\n      if (imported.outcome === 'FAILED') return imported;\n      hasImportedRecords ||= imported.outcome === 'SUCCEEDED';\n",
+    "proof": "cd apps/api && pnpm exec vitest run src/modules/market-data/application/use-cases/process-import-run/process-import-run.use-case.spec.ts test/integration/data-import-updates.int-spec.ts test/integration/source-file-provider.int-spec.ts",
+    "label": "C58: validators stored even when the import failed, later 304 hides the file"
+  }
+]

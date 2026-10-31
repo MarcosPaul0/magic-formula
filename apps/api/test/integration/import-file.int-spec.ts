@@ -10,6 +10,11 @@ import type { Quote } from '../../src/modules/market-data/domain/value-objects/q
 import { PrismaMarketRecordsRepository } from '../../src/modules/market-data/infrastructure/persistence/prisma-market-records.repository.js';
 import { PrismaService } from '../../src/shared/infrastructure/prisma/prisma.service.js';
 import { aQuoteRecord, buildCotahistZip } from '../builders/cotahist.builder.js';
+import {
+  aDreRow,
+  anIndexRow,
+  buildCvmStatementZip,
+} from '../builders/cvm-statement-zip.builder.js';
 import { localDate } from '../builders/dates.js';
 import { fixturePath } from '../builders/fixtures.js';
 import { removeTempFiles, writeTempFile } from '../builders/temp-file.js';
@@ -141,6 +146,72 @@ describe('ImportFileUseCase', () => {
     }
     expect(statements.length).toBeGreaterThan(0);
     expect([...new Set(currentByDocument.values())]).toEqual([1]);
+  });
+
+  describe('STM-05 new version through the import path', () => {
+    const WEG_CNPJ = '84429695000111';
+    const importStatements = async (zip: Buffer, fileName: string) => {
+      const filePath = await writeTempFile(fileName, zip);
+      const result = await createRealImportFile(prisma, { clock }).execute({
+        source: 'CVM_QUARTERLY',
+        fileName,
+        filePath,
+      });
+      expect(result).toMatchObject({ ok: true, value: { result: 'SUCCEEDED' } });
+    };
+    const storedVersions = () =>
+      prisma.financialStatement.findMany({
+        where: { cnpj: WEG_CNPJ },
+        orderBy: { version: 'asc' },
+        select: { version: true, isCurrent: true, receivedAt: true },
+      });
+    const valuesOfVersion = async (version: number) => {
+      const lines = await prisma.statementLine.findMany({ where: { cnpj: WEG_CNPJ, version } });
+      return lines.map((line) => line.value);
+    };
+
+    beforeEach(async () => {
+      await importStatements(
+        buildCvmStatementZip({
+          index: [anIndexRow(1, undefined, '2026-07-22')],
+          dreCon: [aDreRow({ version: 1, value: '100.0000000000' })],
+        }),
+        'itr_cia_aberta_2026.zip',
+      );
+    });
+
+    it('marks only v2 as current and keeps v1 when the later file brings only v2', async () => {
+      await importStatements(
+        buildCvmStatementZip({
+          index: [anIndexRow(2, undefined, '2026-08-10')],
+          dreCon: [aDreRow({ version: 2, value: '200.0000000000' })],
+        }),
+        'itr_cia_aberta_2026.zip',
+      );
+
+      expect(await storedVersions()).toEqual([
+        { version: 1, isCurrent: false, receivedAt: '2026-07-22' },
+        { version: 2, isCurrent: true, receivedAt: '2026-08-10' },
+      ]);
+      expect(await valuesOfVersion(1)).toEqual(['100000']);
+      expect(await valuesOfVersion(2)).toEqual(['200000']);
+    });
+
+    it('keeps the lines of v1 when the later file lists v1 again with no lines, as the CVM does', async () => {
+      await importStatements(
+        buildCvmStatementZip({
+          index: [anIndexRow(1, undefined, '2026-07-22'), anIndexRow(2, undefined, '2026-08-10')],
+          dreCon: [aDreRow({ version: 2, value: '200.0000000000' })],
+        }),
+        'itr_cia_aberta_2026.zip',
+      );
+
+      expect(await storedVersions()).toEqual([
+        { version: 1, isCurrent: false, receivedAt: '2026-07-22' },
+        { version: 2, isCurrent: true, receivedAt: '2026-08-10' },
+      ]);
+      expect(await valuesOfVersion(1)).toEqual(['100000']);
+    });
   });
 
   describe('REL-01 failed import', () => {

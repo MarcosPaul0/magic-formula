@@ -63,8 +63,8 @@ export function aBalanceRow(options: DreRowOptions = {}): string {
   ].join(';');
 }
 
-export function anIndexRow(version = 1, cnpj = WEG): string {
-  return `${cnpj};${REFERENCE_DATE};${String(version)};WEG S.A.;005410;ITR;1;2026-07-22;http://rad/doc`;
+export function anIndexRow(version = 1, cnpj = WEG, receivedAt = '2026-07-22'): string {
+  return `${cnpj};${REFERENCE_DATE};${String(version)};WEG S.A.;005410;ITR;1;${receivedAt};http://rad/doc`;
 }
 
 export function aSharesRow(version = 1, common = '4197317998'): string {
