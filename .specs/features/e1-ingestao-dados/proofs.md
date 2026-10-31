@@ -1,6 +1,6 @@
 # e1-ingestao-dados proofs
 
-**HEAD**: e9c2ac2
+**HEAD**: 2ced9d4
 **Tree**: clean
 **Result**: 109 pass, 0 fail; mutations 5 killed, 0 not
 
@@ -97,7 +97,7 @@
 | C89 | `cd apps/web && pnpm exec vitest run src/features/data-import/components/upload-zone.test.tsx -t "UPL-05"` | 3 | 3 | pass |
 | C90 | `cd apps/web && pnpm exec vitest run src/features/data-import/components/import-history-table.test.tsx -t "REG-` | 4 | 4 | pass |
 | C91 | `cd apps/e2e && pnpm exec playwright test tests/data-import.e2e.ts -g "END-05"` | 1 | - | pass |
-| C92 | `grep -q '| RF-ING-01 | E1 .*Implementado' docs/requisitos/07-rastreabilidade.md && grep -q '| RF-ING-10 | E1 .` | count unknown | - | pass |
+| C92 | `grep -q 'RF-ING-01 . E1 .*Implementado' docs/requisitos/07-rastreabilidade.md && grep -q 'RF-ING-10 . E1 .*Imp` | count unknown | - | pass |
 | C93 | `! grep -q 'Usar só ÚLTIMO' docs/requisitos/02-fontes-de-dados.md` | count unknown | - | pass |
 | C94 | `walk - real-import-proof.ts sem fonte em falha; WEGE3 = 46,16 e conta 3.05 = 3805395000, registrados em verifi` | - | - | pass (Walked) |
 | C95 | `walk - ITR 2026 real em até 3 min e até 1,5 GB, medidos com /usr/bin/time -v e registrados em verification.md` | - | - | pass (Walked) |
