@@ -1093,7 +1093,7 @@ Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/screening
 Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/universe-filter/financial-eligibility.specification.spec.ts -t "UNI-10"`
 
 **C40** - The system SHALL calcular a liquidez como a média de `volume` nos últimos `liquidityWindowSessions` pregões, contando zero nos pregões sem negócio, e usar o maior valor entre os tickers. (UNI-11, AC 1)
-Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/liquidity.calculator.spec.ts -t "UNI-11"`
+Proof: `cd apps/api && pnpm exec vitest run src/modules/screening/domain/services/liquidity.calculator.spec.ts test/integration/fundamentals-reader.int-spec.ts -t "UNI-11"`
 
 **C41** - IF a liquidez é menor que `minDailyLiquidity` THEN o sistema SHALL excluir com `baixa_liquidez`. (UNI-12, AC 1)
 Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/universe-filter/financial-eligibility.specification.spec.ts -t "UNI-12"`

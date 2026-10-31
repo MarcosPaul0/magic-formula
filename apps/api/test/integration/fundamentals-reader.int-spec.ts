@@ -208,7 +208,7 @@ describe('Fundamentals reader', () => {
       expect((await wegTicker('2026-10-30'))?.sessionsSinceLastTrade).toBe(1);
     });
 
-    it('counts zero in the sessions without a trade and takes the specification of the last one', async () => {
+    it('UNI-11 counts zero in the sessions without a trade and takes the specification of the last one', async () => {
       await records.saveQuotes([
         aQuoteOf('WEGE3', '2026-10-27', {
           volume: '300',
@@ -230,7 +230,7 @@ describe('Fundamentals reader', () => {
       });
     });
 
-    it('divides by the sessions in the window when there are more than the window', async () => {
+    it('UNI-11 divides by the sessions in the window when there are more than the window', async () => {
       await records.saveQuotes([
         aQuoteOf('WEGE3', '2026-10-27', { volume: '9000' }),
         aQuoteOf('WEGE3', '2026-10-28', { volume: '100' }),
