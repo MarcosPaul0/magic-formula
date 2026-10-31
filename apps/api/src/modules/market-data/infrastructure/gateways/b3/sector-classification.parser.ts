@@ -142,6 +142,10 @@ function classify(
     if (!classification.ok) return classification;
     byIssuer.set(classification.value.issuerCode, classification.value);
   }
+  // SET-05: gravar uma planilha sem emissores apagaria a classificação inteira (SET-04).
+  if (byIssuer.size === 0) {
+    return err(FileLayoutChangedError.invalidField(fileName, ISSUER_CODE_HEADER));
+  }
   return ok([...byIssuer.values()]);
 }
 

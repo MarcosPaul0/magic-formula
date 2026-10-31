@@ -1344,6 +1344,9 @@ Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/impor
 **C100** - IF a redirect changes the protocol or host THEN the downloader SHALL fail without contacting the target (DL-13, AC 13)
 Proof: `cd apps/api && pnpm exec vitest run --project unit src/shared/infrastructure/http/http-downloader.spec.ts -t "DL-13"`
 
+**C101** - IF the sector sheet has no issuer rows THEN the system SHALL reject it with a layout message and keep the stored classification (SET-05, AC 5)
+Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "SET-05"`
+
 ---
 
 ## Handoff

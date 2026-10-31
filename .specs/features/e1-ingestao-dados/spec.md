@@ -168,6 +168,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 2. WHEN a row leaves sector, subsector or segment blank THEN the system SHALL inherit the value from the previous row <!-- SET-02 -->
 3. WHEN a repeated header row appears inside the sheet THEN the system SHALL skip it <!-- SET-03 -->
 4. WHEN the file is imported THEN the classification SHALL replace the previous one entirely <!-- SET-04 -->
+5. IF the sector sheet has no issuer rows THEN the system SHALL reject it with a layout message and keep the stored classification <!-- SET-05 -->
 
 **Independent Test**: importar a fixture e consultar o setor de `PETR`.
 
@@ -375,6 +376,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 | SET-02 | P1: Setorial (RF-ING-07) | Execute | Implementing |
 | SET-03 | P1: Setorial (RF-ING-07) | Execute | Implementing |
 | SET-04 | P1: Setorial (RF-ING-07) | Execute | Implementing |
+| SET-05 | P1: Setorial (Verifier E1) | Execute | Implementing |
 | REL-01 | P1: Confiável (RNF-CON-01) | Execute | Implementing |
 | REL-02 | P1: Confiável (RNF-CON-02) | Execute | Implementing |
 | REL-03 | P1: Confiável (RNF-CON-02) | Execute | Implementing |
@@ -439,7 +441,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 98 total, 98 mapped to tasks, 0 unmapped
+**Coverage:** 99 total, 99 mapped to tasks, 0 unmapped
 
 ---
 

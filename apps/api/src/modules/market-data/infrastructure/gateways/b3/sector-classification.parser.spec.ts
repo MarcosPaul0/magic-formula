@@ -34,6 +34,16 @@ function issuer(
 
 afterEach(removeTempFiles);
 
+describe('SET-05 SectorClassificationParser', () => {
+  it('rejects a sheet with only headers, naming the missing issuer code', async () => {
+    const result = await parseRows([SECTOR_HEADER_ROW]);
+
+    expect(result).toMatchObject({ ok: false, error: { code: 'MARKET_DATA_LAYOUT_CHANGED' } });
+    if (result.ok) return;
+    expect(result.error.message).toContain('CÓDIGO');
+  });
+});
+
 describe('SET-01 SectorClassificationParser', () => {
   it('reads every field of an issuer from the official ZIP', async () => {
     const classifications = await parseFixture();

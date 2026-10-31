@@ -19,6 +19,7 @@ import {
 import { localDate } from '../builders/dates.js';
 import { anFcaRow, buildFcaZip } from '../builders/fca-zip.builder.js';
 import { fixturePath } from '../builders/fixtures.js';
+import { buildSectorWorkbook, SECTOR_HEADER_ROW } from '../builders/sector-workbook.builder.js';
 import { removeTempFiles, writeTempFile } from '../builders/temp-file.js';
 import { FixedClock } from '../fakes/fixed-clock.js';
 import { InMemoryImportLogger } from '../fakes/in-memory-import-logger.js';
@@ -278,6 +279,30 @@ describe('ImportFileUseCase', () => {
 
       expect(result.ok).toBe(false);
       expect(await storedTickers()).toEqual(['OTHR3', 'PETR4', 'WEGE3', 'WEGE4']);
+    });
+  });
+
+  describe('SET-05 sector sheet with no issuer rows', () => {
+    it('rejects it with a layout message and keeps the stored classification', async () => {
+      await importAllFixtures();
+      const before = await dumpBusinessTables(prisma);
+      const fileName = 'ClassifSetorial.xlsx';
+      const filePath = await writeTempFile(
+        fileName,
+        await buildSectorWorkbook([SECTOR_HEADER_ROW]),
+      );
+
+      const result = await createRealImportFile(prisma, { clock }).execute({
+        source: 'B3_SECTORS',
+        fileName,
+        filePath,
+      });
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.error.message).toContain('Layout do arquivo');
+      expect(await dumpBusinessTables(prisma)).toEqual(before);
+      expect(before['market_data_sector_classification']?.length).toBeGreaterThan(0);
     });
   });
 
