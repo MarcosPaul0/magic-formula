@@ -26,8 +26,10 @@ import { FileStorage } from '../../src/shared/infrastructure/files/file-storage.
 import { HttpDownloader } from '../../src/shared/infrastructure/http/http-downloader.js';
 import { PrismaService } from '../../src/shared/infrastructure/prisma/prisma.service.js';
 import { PrismaUnitOfWork } from '../../src/shared/infrastructure/prisma/transaction.js';
+import { aQuoteRecord, buildCotahistZip } from '../builders/cotahist.builder.js';
 import { localDate } from '../builders/dates.js';
 import { fixturePath } from '../builders/fixtures.js';
+import { removeTempFiles, writeTempFile } from '../builders/temp-file.js';
 import { FakeUploadFileStore } from '../fakes/fake-upload-file.store.js';
 import { FixedClock } from '../fakes/fixed-clock.js';
 import { InMemoryDownloadValidatorRepository } from '../fakes/in-memory-download-validator.repository.js';
@@ -402,5 +404,32 @@ describe('Update run against a fake source server', () => {
       where: { ticker_sessionDate: { ticker: 'WEGE3', sessionDate: '2026-10-27' } },
     });
     expect(stored?.close).toBe('46.16');
+  });
+
+  describe('DL-14 failed daily COTAHIST import', () => {
+    it('leaves no downloaded file behind for the later days', async () => {
+      const seed = await writeTempFile(
+        'COTAHIST_D23102026.ZIP',
+        buildCotahistZip([aQuoteRecord({ date: '20261023' })]),
+      );
+      await createRealImportFile(prisma, { clock }).execute({
+        source: 'B3_QUOTES',
+        fileName: 'COTAHIST_D23102026.ZIP',
+        filePath: seed,
+      });
+      const route = (day: string, body: Buffer | string) => {
+        server.routes.set(`${COTAHIST_PATH}/COTAHIST_D${day}.ZIP`, fileWithEtag(body, `"${day}"`));
+      };
+      route('26102026', buildCotahistZip([aQuoteRecord({ date: '20261026' })]));
+      route('27102026', 'não é um zip');
+      route('28102026', buildCotahistZip([aQuoteRecord({ date: '20261028' })]));
+
+      const finished = await runUpdate('quotes');
+
+      expect(finished.status).toBe('FAILED');
+      expect(await readdir(join(directory, 'downloads'))).toEqual([]);
+      expect(await prisma.dailyQuote.count({ where: { sessionDate: '2026-10-28' } })).toBe(0);
+      await removeTempFiles();
+    });
   });
 });

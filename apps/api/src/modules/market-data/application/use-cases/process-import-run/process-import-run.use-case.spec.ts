@@ -198,6 +198,49 @@ describe('ProcessImportRunUseCase', () => {
     });
   });
 
+  describe('DL-14 failed daily COTAHIST import', () => {
+    const threeDays = () =>
+      new FakeSourceFileProvider(() =>
+        filesOf(
+          aSourceFile('COTAHIST_D26102026.ZIP', 'B3_QUOTES'),
+          aSourceFile('COTAHIST_D27102026.ZIP', 'B3_QUOTES'),
+          aSourceFile('COTAHIST_D28102026.ZIP', 'B3_QUOTES'),
+        ),
+      );
+
+    it('discards the files of the failed day and of the later days, and no earlier one', async () => {
+      records.quotes = [aQuote('2026-10-23')];
+      const provider = threeDays();
+      pipelines.failing.add('/raw/COTAHIST_D27102026.ZIP');
+
+      await run(provider, { kind: 'update', groups: ['quotes'] });
+
+      expect(provider.discarded.map((file) => file.fileName)).toEqual([
+        'COTAHIST_D27102026.ZIP',
+        'COTAHIST_D28102026.ZIP',
+      ]);
+    });
+
+    it('discards them also when the import throws', async () => {
+      records.quotes = [aQuote('2026-10-23')];
+      const provider = threeDays();
+      pipelines.throwing.add('/raw/COTAHIST_D26102026.ZIP');
+
+      await run(provider, { kind: 'update', groups: ['quotes'] });
+
+      expect(provider.discarded).toHaveLength(3);
+    });
+
+    it('discards nothing when every day imports', async () => {
+      records.quotes = [aQuote('2026-10-23')];
+      const provider = threeDays();
+
+      await run(provider, { kind: 'update', groups: ['quotes'] });
+
+      expect(provider.discarded).toEqual([]);
+    });
+  });
+
   describe('DL-12 failed save of the run', () => {
     it('holds a failed save at the start of a source there, and the other sources run', async () => {
       const original = runs.save.bind(runs);

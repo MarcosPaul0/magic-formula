@@ -196,7 +196,7 @@ export class OfficialSourceFileProvider implements SourceFileProvider {
     };
   }
 
-  private async discard(files: readonly SourceFile[]): Promise<void> {
+  async discard(files: readonly SourceFile[]): Promise<void> {
     await Promise.all(files.map((file) => rm(file.filePath, { force: true })));
   }
 }

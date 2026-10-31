@@ -156,13 +156,20 @@ export class ProcessImportRunUseCase {
   /** Para no primeiro erro: importar os dias seguintes deixaria um buraco que o plano não refaz. */
   private async importDownloads(files: readonly SourceFile[]): Promise<SourceResult> {
     let hasImportedRecords = false;
-    for (const file of files) {
-      const imported = await this.importStored(file.importSource, file.filePath, file.fileName);
-      if (imported.outcome === 'FAILED') return imported;
-      hasImportedRecords ||= imported.outcome === 'SUCCEEDED';
-      await this.deps.provider.confirmImported(file);
+    let completedCount = 0;
+    try {
+      for (const file of files) {
+        const imported = await this.importStored(file.importSource, file.filePath, file.fileName);
+        if (imported.outcome === 'FAILED') return imported;
+        hasImportedRecords ||= imported.outcome === 'SUCCEEDED';
+        await this.deps.provider.confirmImported(file);
+        completedCount += 1;
+      }
+      return { outcome: hasImportedRecords ? 'SUCCEEDED' : 'SKIPPED' };
+    } finally {
+      // DL-14: sem validadores confirmados, a próxima execução baixa estes dias de novo.
+      await this.deps.provider.discard(files.slice(completedCount));
     }
-    return { outcome: hasImportedRecords ? 'SUCCEEDED' : 'SKIPPED' };
   }
 
   /** Uma tentativa por prévia: o arquivo vai para `data/raw/`, e uma falha pede novo envio. */

@@ -1347,6 +1347,9 @@ Proof: `cd apps/api && pnpm exec vitest run --project unit src/shared/infrastruc
 **C101** - IF the sector sheet has no issuer rows THEN the system SHALL reject it with a layout message and keep the stored classification (SET-05, AC 5)
 Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "SET-05"`
 
+**C102** - WHEN a daily COTAHIST import fails THEN the system SHALL delete the files downloaded for later days (DL-14, AC 14)
+Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/source-file-provider.int-spec.ts -t "DL-14"`
+
 ---
 
 ## Handoff

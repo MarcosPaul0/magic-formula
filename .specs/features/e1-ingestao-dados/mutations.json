@@ -29,8 +29,8 @@
   },
   {
     "file": "apps/api/src/modules/market-data/application/use-cases/process-import-run/process-import-run.use-case.ts",
-    "old": "      if (imported.outcome === 'FAILED') return imported;\n      hasImportedRecords ||= imported.outcome === 'SUCCEEDED';\n      await this.deps.provider.confirmImported(file);\n",
-    "new": "      await this.deps.provider.confirmImported(file);\n      if (imported.outcome === 'FAILED') return imported;\n      hasImportedRecords ||= imported.outcome === 'SUCCEEDED';\n",
+    "old": "        if (imported.outcome === 'FAILED') return imported;\n        hasImportedRecords ||= imported.outcome === 'SUCCEEDED';\n        await this.deps.provider.confirmImported(file);\n",
+    "new": "        await this.deps.provider.confirmImported(file);\n        if (imported.outcome === 'FAILED') return imported;\n        hasImportedRecords ||= imported.outcome === 'SUCCEEDED';\n",
     "proof": "cd apps/api && pnpm exec vitest run src/modules/market-data/application/use-cases/process-import-run/process-import-run.use-case.spec.ts test/integration/data-import-updates.int-spec.ts test/integration/source-file-provider.int-spec.ts",
     "label": "C58: validators stored even when the import failed, later 304 hides the file"
   }

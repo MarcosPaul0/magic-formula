@@ -216,6 +216,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 11. IF the process restarts during a run THEN the system SHALL mark that run as failed at boot, allowing a new one <!-- DL-11 -->
 12. IF an unexpected failure interrupts a run THEN the system SHALL mark the run as failed so a new update is accepted <!-- DL-12 -->
 13. IF a redirect changes the protocol or host THEN the downloader SHALL fail without contacting the target <!-- DL-13 -->
+14. WHEN a daily COTAHIST import fails THEN the system SHALL delete the files downloaded for later days <!-- DL-14 -->
 
 **Independent Test**: com um servidor HTTP fake, rodar a atualização duas vezes e ver `NOT_MODIFIED` na segunda.
 
@@ -398,6 +399,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 | DL-11 | P1: Download | Execute | Implementing |
 | DL-12 | P1: Download (Verifier E1) | Execute | Implementing |
 | DL-13 | P1: Download (Verifier E1) | Execute | Implementing |
+| DL-14 | P1: Download (Verifier E1) | Execute | Implementing |
 | UPL-01 | P1: Upload (RF-ING-07 CA1) | Execute | Implementing |
 | UPL-02 | P1: Upload (RF-ING-07) | Execute | Implementing |
 | UPL-03 | P1: Upload (RF-ING-07 CA2) | Execute | Implementing |
@@ -441,7 +443,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 99 total, 99 mapped to tasks, 0 unmapped
+**Coverage:** 100 total, 100 mapped to tasks, 0 unmapped
 
 ---
 

@@ -40,4 +40,6 @@ export interface SourceFileProvider {
   fetch(request: SourceRequest): Promise<Result<SourceFetch>>;
   /** Uma importação com falha não confirma, e a próxima execução baixa o arquivo de novo. */
   confirmImported(file: SourceFile): Promise<void>;
+  /** DL-14: apaga os baixados que não serão importados. */
+  discard(files: readonly SourceFile[]): Promise<void>;
 }
