@@ -920,8 +920,8 @@ T38 → T39 → T40 → T41 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] DOC-03 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm verify`
+- [x] DOC-03 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm verify`
 
 **Tests**: none
 **Gate**: build
