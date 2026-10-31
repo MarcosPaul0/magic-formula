@@ -102,12 +102,12 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] IND-01 coberto por teste nomeado com o ID
-- [ ] IND-02 coberto por teste nomeado com o ID
-- [ ] IND-03 coberto por teste nomeado com o ID
-- [ ] IND-04 coberto por teste nomeado com o ID
-- [ ] IND-05 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] IND-01 coberto por teste nomeado com o ID
+- [x] IND-02 coberto por teste nomeado com o ID
+- [x] IND-03 coberto por teste nomeado com o ID
+- [x] IND-04 coberto por teste nomeado com o ID
+- [x] IND-05 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
