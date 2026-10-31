@@ -82,6 +82,14 @@
 - **Date**: 2026-10-31
 - **Status**: active
 
+### AD-011
+- **Decision**: Na E2, cadastro, FCA e classificação setorial valem como estão hoje em qualquer data-base; só demonstrações e cotações são point-in-time. Limitação registrada no doc 03, a resolver na E6 antes do backtest. Decisão do agente, que o usuário pode rever.
+- **Reason**: O Verifier mostrou que U1, U2, U4 e U9 usam o estado atual em data-base passada. Esses dados não têm `DT_RECEB`, e a E2 só usa a data atual como data-base de trabalho.
+- **Trade-off**: Consulta a data passada pode divergir do universo real da época.
+- **Scope**: `screening`, `market-data`, E6.
+- **Date**: 2026-10-31
+- **Status**: active
+
 ## Handoff
 
 _vazio_

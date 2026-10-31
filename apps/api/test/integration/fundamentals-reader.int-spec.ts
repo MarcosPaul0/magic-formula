@@ -372,6 +372,32 @@ describe('Fundamentals reader', () => {
       expect(statement?.shares).toEqual({ commonOutstanding: '95', preferredOutstanding: '20' });
     });
 
+    it('IND-09 subtracts the common and the preferred treasury shares on the real path', async () => {
+      await statements.saveAll([
+        aFinancialStatement()
+          .withReferenceDate('2026-09-30')
+          .withReceivedAt('2026-10-21')
+          .withLines(WEG_ITR_3T26_LINES)
+          .build(),
+      ]);
+      await prisma.shareCount.create({
+        data: {
+          cnpj: WEG,
+          referenceDate: '2026-09-30',
+          version: 1,
+          type: 'QUARTERLY',
+          commonPaidIn: '100',
+          preferredPaidIn: '20',
+          commonTreasury: '5',
+          preferredTreasury: '3',
+        },
+      });
+
+      const statement = await wegStatement('2026-10-30');
+
+      expect(statement?.shares).toEqual({ commonOutstanding: '95', preferredOutstanding: '17' });
+    });
+
     const saveWegItrAndDfp = () =>
       statements.saveAll([
         aFinancialStatement()

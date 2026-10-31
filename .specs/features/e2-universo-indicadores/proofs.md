@@ -1,8 +1,8 @@
 # e2-universo-indicadores proofs
 
-**HEAD**: b932688
+**HEAD**: 3a59db4
 **Tree**: clean
-**Result**: 103 pass, 0 fail; mutations 0 killed, 0 not
+**Result**: 103 pass, 0 fail; mutations 4 killed, 1 not
 
 | Check | Proof | Ran | Passed | Result |
 | --- | --- | --- | --- | --- |
@@ -109,3 +109,13 @@
 | Build | `pnpm typecheck` | - | - | pass |
 | Build | `pnpm lint` | - | - | pass |
 | Build | `pnpm depcruise` | - | - | pass |
+
+## Mutations
+
+| Mutation | Location | Killed |
+| --- | --- | --- |
+| PIT-02/IND-04: DFP and prior ITR of ebitTtm stop filtering receivedAt <= asOf | `apps/api/src/modules/market-data/domain/services/trailing-twelve-months.calculator.ts:38` | yes |
+| IND-18: previous share count read from statements delivered after asOf | `apps/api/src/modules/market-data/domain/services/current-statement.selector.ts:45` | yes |
+| UNI-11: sessions without a trade stop counting as zero in the liquidity average | `apps/api/src/modules/market-data/infrastructure/persistence/prisma-fundamentals.reader.ts:104` | yes |
+| IND-09: preferred treasury shares stop being subtracted from market cap | `apps/api/src/modules/market-data/infrastructure/persistence/prisma-fundamentals.reader.ts:64` | no |
+| PIT-05 edge: lookback loses the session at exactly maxSessionsWithoutTrade | `apps/api/src/modules/screening/application/queries/get-universe/get-universe.handler.ts:104` | yes |
