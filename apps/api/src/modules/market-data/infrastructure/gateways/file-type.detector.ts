@@ -56,7 +56,8 @@ function typeFromName(fileName: string): ImportSource | undefined {
 async function readHead(stream: Readable): Promise<Buffer> {
   const chunks: Buffer[] = [];
   let length = 0;
-  for await (const chunk of stream as AsyncIterable<Buffer>) {
+  const source: AsyncIterable<Buffer> = stream;
+  for await (const chunk of source) {
     chunks.push(chunk);
     length += chunk.length;
     if (length >= HEAD_BYTES) break;

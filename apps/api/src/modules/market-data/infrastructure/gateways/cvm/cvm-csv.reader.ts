@@ -59,8 +59,9 @@ export async function forEachCsvRow(
   });
 
   let columns: ReadonlyMap<string, number> | undefined;
+  const rows: AsyncIterable<readonly string[]> = parser;
   try {
-    for await (const cells of parser as AsyncIterable<readonly string[]>) {
+    for await (const cells of rows) {
       if (!columns) {
         const missing = missingColumnOf(cells, source.requiredColumns);
         if (missing !== undefined) {
