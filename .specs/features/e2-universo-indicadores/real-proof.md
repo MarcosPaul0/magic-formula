@@ -29,7 +29,7 @@ Elegíveis: **109**. Excluídas: **414**.
 
 ## CHK-03: PASSOU
 
-Tempo de 3 leituras seguidas pelo endpoint, em ms: 1176, 982, 984. Limite da RNF-DES-01: 5000 ms.
+Tempo de 3 leituras seguidas pelo endpoint, em ms: 1411, 1024, 1256. Limite da RNF-DES-01: 5000 ms.
 
 ## Elegíveis com `quantidade_acoes_inferida`: 26
 
