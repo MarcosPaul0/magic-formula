@@ -22,6 +22,20 @@ export const appRoutes: RouteObject[] = [
           return { Component: DataPage };
         },
       },
+      {
+        path: 'universo',
+        lazy: async () => {
+          const { UniversePage } = await import('@/features/ranking');
+          return { Component: UniversePage };
+        },
+      },
+      {
+        path: 'configuracoes',
+        lazy: async () => {
+          const { SettingsPage } = await import('@/features/settings');
+          return { Component: SettingsPage };
+        },
+      },
       { path: '*', element: <NotFoundState /> },
     ],
   },
