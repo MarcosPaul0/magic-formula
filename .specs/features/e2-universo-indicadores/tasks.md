@@ -664,8 +664,8 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] Entregável pronto e exercitado pelo gate
-- [ ] Gate passa: `pnpm verify`
+- [x] Entregável pronto e exercitado pelo gate
+- [x] Gate passa: `pnpm verify`
 
 **Tests**: none
 **Gate**: build
@@ -1176,7 +1176,7 @@ Proof: `cd apps/api && pnpm exec vitest run --project unit --coverage`
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes - user: "aprovado com subagents"
-**Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (fases 4-5, T16-T26)
+**Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (T16-T26) returned, HEAD ed3a2fb; Lote 4 (fase 6, T27-T33)
 **Walked:** none
 
 ---
