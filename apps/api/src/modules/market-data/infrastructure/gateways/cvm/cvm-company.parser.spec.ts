@@ -104,7 +104,7 @@ describe('CAD-01 CvmCompanyParser', () => {
 });
 
 describe('CAD-02 CvmCompanyParser', () => {
-  it('stores no line of another market or with an empty market', async () => {
+  it('UNI-22 stores no non-active line of another market or with an empty market', async () => {
     const companies = await parseFixture();
 
     expect(companies.map((company) => company.id).sort()).toEqual([
@@ -114,11 +114,65 @@ describe('CAD-02 CvmCompanyParser', () => {
     ]);
   });
 
-  it('does not count a line of another market as a warning, even with an invalid CNPJ', async () => {
+  it('UNI-22 does not count a non-active line of another market as a warning, even with an invalid CNPJ', async () => {
     const result = await parseAltered((csv) =>
       csv.replace('08.773.135/0001-00', '08.773.135/0001-99'),
     );
 
     expect(result.ok && result.value.warningCount).toBe(0);
+  });
+});
+
+describe('UNI-22 CvmCompanyParser', () => {
+  const ECOBANK = '08773135000100';
+  const AERIS = '12528708000107';
+  const aerisLine = (csv: string, market: string) =>
+    csv.split('\n').find((line) => line.startsWith('12.528.708') && line.includes(`;${market};`));
+
+  it('stores an active company with an empty market', async () => {
+    const result = await parseAltered((csv) => csv.replace(/SUSPENSO\(A\) - DECIS.O ADM/, 'ATIVO'));
+
+    if (!result.ok) throw result.error;
+    const company = result.value.records.find(({ id }) => id === ECOBANK);
+    expect(company?.status).toBe('ATIVO');
+    expect(company?.market).toBeUndefined();
+  });
+
+  it('stores the market of a BOLSA line', async () => {
+    const companies = await parseFixture();
+
+    expect(companies.find(({ id }) => id === '84429695000111')?.market).toBe('BOLSA');
+  });
+
+  it('stores an active company of another market with that market', async () => {
+    const result = await parseAltered((csv) =>
+      csv.replace(aerisLine(csv, 'BOLSA') ?? '', '').replace(/\n\n/, '\n'),
+    );
+
+    if (!result.ok) throw result.error;
+    expect(result.value.records.find(({ id }) => id === AERIS)?.market).toBe('BALCÃO ORGANIZADO');
+  });
+
+  it('prefers the BOLSA line when it comes after the other market', async () => {
+    const companies = await parseFixture();
+
+    expect(companies.find(({ id }) => id === AERIS)?.market).toBe('BOLSA');
+  });
+
+  it('prefers the BOLSA line when it comes before the other market', async () => {
+    const result = await parseAltered((csv) => {
+      const other = aerisLine(csv, 'BALCÃO ORGANIZADO') ?? '';
+      const stock = aerisLine(csv, 'BOLSA') ?? '';
+      return csv.replace(other, '@@').replace(stock, other).replace('@@', stock);
+    });
+
+    if (!result.ok) throw result.error;
+    expect(result.value.records.find(({ id }) => id === AERIS)?.market).toBe('BOLSA');
+  });
+
+  it('stores one company per CNPJ', async () => {
+    const companies = await parseFixture();
+
+    expect(companies.filter(({ id }) => id === AERIS)).toHaveLength(1);
   });
 });

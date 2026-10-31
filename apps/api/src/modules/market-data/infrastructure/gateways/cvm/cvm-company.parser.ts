@@ -7,8 +7,9 @@ import type { FileParser, ParsedFile } from '../../../application/ports/file-par
 import { Company } from '../../../domain/model/company.aggregate.js';
 import { type CsvRow, forEachCsvRow } from './cvm-csv.reader.js';
 
-/** Grava-se só o mercado de bolsa: o cadastro repete o CNPJ por mercado (spec, CAD-02). */
+/** O cadastro repete o CNPJ por mercado; a linha de bolsa vence as demais (UNI-22, AD-009). */
 const STOCK_EXCHANGE_MARKET = 'BOLSA';
+const ACTIVE_STATUS = 'ATIVO';
 
 const REQUIRED_COLUMNS = [
   'CNPJ_CIA',
@@ -36,13 +37,14 @@ function toCompany(row: CsvRow): Company | undefined {
     sector: emptyToUndefined(row('SETOR_ATIV')),
     status: row('SIT'),
     issuerStatus: emptyToUndefined(row('SIT_EMISSOR')),
+    market: emptyToUndefined(row('TP_MERC')),
   });
   return company.ok ? company.value : undefined;
 }
 
 /** RF-ING-02: lê `cad_cia_aberta.csv`. Uma linha ruim conta como alerta e não perde o arquivo. */
 export class CvmCompanyParser implements FileParser<Company> {
-  readonly parserVersion = 'cvm-company@1';
+  readonly parserVersion = 'cvm-company@2';
 
   async parse(filePath: string): Promise<Result<ParsedFile<Company>>> {
     const companies = new Map<string, Company>();
@@ -54,10 +56,13 @@ export class CvmCompanyParser implements FileParser<Company> {
         requiredColumns: REQUIRED_COLUMNS,
       },
       (row) => {
-        if (row('TP_MERC') !== STOCK_EXCHANGE_MARKET) return ok(undefined);
+        const isStockExchangeLine = row('TP_MERC') === STOCK_EXCHANGE_MARKET;
+        if (!isStockExchangeLine && row('SIT') !== ACTIVE_STATUS) return ok(undefined);
         const company = toCompany(row);
-        if (company) companies.set(company.id, company);
-        else warningCount += 1;
+        if (!company) warningCount += 1;
+        else if (isStockExchangeLine || !companies.has(company.id)) {
+          companies.set(company.id, company);
+        }
         return ok(undefined);
       },
     );

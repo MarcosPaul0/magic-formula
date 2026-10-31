@@ -56,6 +56,7 @@ describe('PrismaMarketRecordsRepository', () => {
         sector: 'Emp. Adm. Part. - Máqs., Equip., Veíc. e Peças',
         status: 'ATIVO',
         issuerStatus: null,
+        market: 'BOLSA',
       },
     ]);
   });

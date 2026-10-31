@@ -816,8 +816,8 @@ T38 → T39 → T40 → T41 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] UNI-22 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] UNI-22 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
