@@ -19,7 +19,7 @@ const RETAINED_ACCOUNT_CODES: ReadonlySet<string> = new Set([
 const LEASE_PARENT_ACCOUNT_PREFIXES: readonly string[] = ['2.01.05.', '2.02.02.'];
 const LEASE_DESCRIPTION = 'arrendamento';
 
-function isLeaseAccount(accountCode: string, description: string): boolean {
+export function isLeaseAccount(accountCode: string, description: string): boolean {
   return (
     LEASE_PARENT_ACCOUNT_PREFIXES.some((prefix) => accountCode.startsWith(prefix)) &&
     description.toLowerCase().includes(LEASE_DESCRIPTION)

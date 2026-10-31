@@ -191,8 +191,8 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] IND-14 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] IND-14 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
