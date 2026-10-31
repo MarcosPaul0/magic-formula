@@ -898,10 +898,10 @@ T38 → T39 → T40 → T41 → T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] CHK-01 coberto por teste nomeado com o ID
-- [ ] CHK-02 coberto por teste nomeado com o ID
-- [ ] CHK-03 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm verify`
+- [x] CHK-01 coberto por teste nomeado com o ID
+- [x] CHK-02 coberto por teste nomeado com o ID
+- [x] CHK-03 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm verify`
 
 **Tests**: none
 **Gate**: build
