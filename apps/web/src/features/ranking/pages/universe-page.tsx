@@ -4,6 +4,7 @@ import type { UniverseResponse } from '@mf/contracts';
 
 import { useUniverse } from '../api/queries';
 import { EligibleCompaniesTable } from '../components/eligible-companies-table';
+import { ExcludedCompaniesTable } from '../components/excluded-companies-table';
 import { UniverseError, UniverseNoQuotes, UniverseSkeleton } from '../components/universe-states';
 import { UniverseSummary } from '../components/universe-summary';
 
@@ -24,6 +25,10 @@ function UniverseContent({ universe }: { readonly universe: UniverseResponse }) 
       <section className="flex min-w-0 flex-col gap-4">
         <h2 className="text-title-md">Empresas elegíveis</h2>
         <EligibleCompaniesTable companies={universe.eligible} />
+      </section>
+      <section className="flex min-w-0 flex-col gap-4">
+        <h2 className="text-title-md">Empresas excluídas</h2>
+        <ExcludedCompaniesTable companies={universe.excluded} />
       </section>
     </>
   );
