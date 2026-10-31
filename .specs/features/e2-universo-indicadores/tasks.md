@@ -231,9 +231,9 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] PIT-04 coberto por teste nomeado com o ID
-- [ ] TKR-05 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] PIT-04 coberto por teste nomeado com o ID
+- [x] TKR-05 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
