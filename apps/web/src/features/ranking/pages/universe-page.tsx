@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import type { UniverseResponse } from '@mf/contracts';
 
 import { useUniverse } from '../api/queries';
+import { EligibleCompaniesTable } from '../components/eligible-companies-table';
 import { UniverseError, UniverseNoQuotes, UniverseSkeleton } from '../components/universe-states';
 import { UniverseSummary } from '../components/universe-summary';
 
@@ -17,7 +18,15 @@ function hasNoQuotes(error: Error): boolean {
 }
 
 function UniverseContent({ universe }: { readonly universe: UniverseResponse }) {
-  return <UniverseSummary universe={universe} />;
+  return (
+    <>
+      <UniverseSummary universe={universe} />
+      <section className="flex min-w-0 flex-col gap-4">
+        <h2 className="text-title-md">Empresas elegíveis</h2>
+        <EligibleCompaniesTable companies={universe.eligible} />
+      </section>
+    </>
+  );
 }
 
 /** RF-UNI-04: `/universo`. O campo de data-base fica na tela em todos os estados. */

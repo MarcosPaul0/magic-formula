@@ -708,9 +708,9 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] WEB-02 coberto por teste nomeado com o ID
-- [ ] WEB-05 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] WEB-02 coberto por teste nomeado com o ID
+- [x] WEB-05 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
