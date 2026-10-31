@@ -441,6 +441,131 @@ describe('RF-UNI-04 GET /api/v1/universe', () => {
     });
   });
 
+  describe('CFG-04 parameters saved through the API', () => {
+    const PARAMETERS = '/api/v1/screening-parameters';
+    const DEFAULTS = {
+      minDailyLiquidity: '1000000',
+      liquidityWindowSessions: 42,
+      minMarketCap: '1000000000',
+      maxStatementAgeDays: 200,
+      recentResultsDays: 7,
+      blockRecentResults: true,
+      floorNegativeWorkingCapital: true,
+      includeLeasesInDebt: false,
+      includeMinorityInterestInEv: false,
+      maxSessionsWithoutTrade: 5,
+      excludeJudicialRecovery: true,
+      excludedSectors: ['FINANCIAL', 'UTILITIES'],
+    };
+    const BANK: CompanySeed = { number: 5, name: 'Banco', ticker: 'BANC3', sector: 'Bancos' };
+
+    const saveParameters = (overrides: object) =>
+      request(testApp.baseUrl)
+        .put(PARAMETERS)
+        .send({ ...DEFAULTS, ...overrides })
+        .expect(200);
+
+    const reasonOfTheOnlyExcluded = async () => {
+      const body = UniverseResponseSchema.parse((await getUniverse(`?asOf=${LAST_SESSION}`)).body);
+      return body.excluded.map(({ reasonCode }) => reasonCode);
+    };
+
+    it('CFG-04 stops excluding a reincluded sector, and restoring the defaults undoes it', async () => {
+      await seedCompany(BANK);
+      expect(await reasonOfTheOnlyExcluded()).toEqual(['setor_financeiro']);
+
+      await saveParameters({ excludedSectors: ['UTILITIES'] });
+      const reincluded = await getUniverse(`?asOf=${LAST_SESSION}`);
+      await request(testApp.baseUrl).post(`${PARAMETERS}/restore-defaults`).expect(200);
+
+      expect(reincluded.body).toMatchObject({
+        totals: { eligible: 1, excluded: 0 },
+        eligible: [{ ticker: 'BANC3' }],
+      });
+      expect(await reasonOfTheOnlyExcluded()).toEqual(['setor_financeiro']);
+    });
+
+    it.each([
+      ['minDailyLiquidity', { minDailyLiquidity: '2000001' }, 'baixa_liquidez'],
+      ['minMarketCap', { minMarketCap: '2040000001' }, 'valor_mercado_abaixo_minimo'],
+      ['maxStatementAgeDays', { maxStatementAgeDays: 100 }, 'dados_desatualizados'],
+    ])('CFG-04 applies a changed %s to the next read', async (_, overrides, reason) => {
+      await seedCompany(THE_ELIGIBLE);
+      expect(await reasonOfTheOnlyExcluded()).toEqual([]);
+
+      await saveParameters(overrides);
+
+      expect(await reasonOfTheOnlyExcluded()).toEqual([reason]);
+    });
+
+    it('CFG-04 applies excludeJudicialRecovery to the next read', async () => {
+      await seedCompany({ ...THE_ELIGIBLE, issuerStatus: 'FALIDA' });
+      expect(await reasonOfTheOnlyExcluded()).toEqual(['recuperacao_judicial']);
+
+      await saveParameters({ excludeJudicialRecovery: false });
+
+      expect(await reasonOfTheOnlyExcluded()).toEqual([]);
+    });
+
+    it('CFG-04 applies the debt and working capital options to the indicators', async () => {
+      await seedCompany({
+        ...THE_ELIGIBLE,
+        accounts: { '2.01': '1000000000', '2.03.09': '9000000' },
+      });
+
+      await saveParameters({
+        floorNegativeWorkingCapital: false,
+        includeMinorityInterestInEv: true,
+      });
+
+      const response = await getUniverse(`?asOf=${LAST_SESSION}`);
+      expect(response.body).toMatchObject({
+        eligible: [{ tangibleCapital: '400000000', netDebt: '-31000000' }],
+      });
+    });
+
+    it('CFG-04 applies blockRecentResults and recentResultsDays to the markers', async () => {
+      await seedCompany({ ...THE_ELIGIBLE, receivedAt: '2026-10-25' });
+      await saveParameters({ recentResultsDays: 5, blockRecentResults: false });
+      const atTheLimit = await getUniverse(`?asOf=${LAST_SESSION}`);
+
+      await saveParameters({ recentResultsDays: 4 });
+      const pastTheLimit = await getUniverse(`?asOf=${LAST_SESSION}`);
+
+      expect(atTheLimit.body).toMatchObject({
+        eligible: [
+          { markers: ['resultado_recente'], isPurchaseBlocked: false, daysSinceResults: 5 },
+        ],
+      });
+      expect(pastTheLimit.body).toMatchObject({
+        eligible: [{ markers: [], isPurchaseBlocked: false, daysSinceResults: 5 }],
+      });
+    });
+
+    it('CFG-04 applies liquidityWindowSessions and maxSessionsWithoutTrade to the quotes', async () => {
+      await seedCompany(THE_ELIGIBLE);
+      await records.saveQuotes([aQuote({ ...THE_ELIGIBLE, volume: '4000000' }, '2026-10-29')]);
+      await records.saveQuotes([aQuote({ ...THE_ELIGIBLE, ticker: 'OTHR3' }, '2026-10-31')]);
+
+      const defaults = await getUniverse(`?asOf=${LAST_SESSION}`);
+      await saveParameters({ liquidityWindowSessions: 1 });
+      const windowOfOne = await getUniverse(`?asOf=${LAST_SESSION}`);
+      await saveParameters({ maxSessionsWithoutTrade: 0 });
+      const today = await getUniverse('?asOf=2026-10-31');
+
+      expect(defaults.body).toMatchObject({ eligible: [{ liquidity: '3000000' }] });
+      expect(windowOfOne.body).toMatchObject({ eligible: [{ liquidity: '2000000' }] });
+      expect(today.body).toMatchObject({
+        excluded: [
+          {
+            reasonCode: 'dados_incompletos',
+            evidence: [{ label: 'Termo faltante', value: 'Preço de todas as classes' }],
+          },
+        ],
+      });
+    });
+  });
+
   it('API-10 writes the as-of date, the counts and the duration to the log', async () => {
     await seedCompany(THE_ELIGIBLE);
     logLines.length = 0;

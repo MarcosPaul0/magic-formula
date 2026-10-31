@@ -1,11 +1,19 @@
+import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+import { ScreeningParametersResponseSchema } from '@mf/contracts';
 
 import { ScreeningParameters } from '../../src/modules/screening/domain/value-objects/screening-parameters.vo.js';
 import { PrismaScreeningParametersRepository } from '../../src/modules/screening/infrastructure/persistence/prisma-screening-parameters.repository.js';
 import { PrismaService } from '../../src/shared/infrastructure/prisma/prisma.service.js';
 import { aScreeningParameters } from '../builders/screening-parameters.builder.js';
 import { decimal } from '../builders/statement-facts.builder.js';
-import { createTestDatabase, type TestDatabase } from './support/create-test-app.js';
+import {
+  createTestApp,
+  createTestDatabase,
+  type TestApp,
+  type TestDatabase,
+} from './support/create-test-app.js';
 import { clearMarketDataTables } from './support/market-data-tables.js';
 
 const CHANGED = aScreeningParameters({
@@ -124,5 +132,166 @@ describe('RF-CFG-01 screening parameters persistence', () => {
     await prisma.$executeRawUnsafe(corruption);
 
     await expect(repository.load()).rejects.toThrow();
+  });
+});
+
+const DEFAULT_VALUES = {
+  minDailyLiquidity: '1000000',
+  liquidityWindowSessions: 42,
+  minMarketCap: '1000000000',
+  maxStatementAgeDays: 200,
+  recentResultsDays: 7,
+  blockRecentResults: true,
+  floorNegativeWorkingCapital: true,
+  includeLeasesInDebt: false,
+  includeMinorityInterestInEv: false,
+  maxSessionsWithoutTrade: 5,
+  excludeJudicialRecovery: true,
+  excludedSectors: ['FINANCIAL', 'UTILITIES'],
+};
+
+const CHANGED_VALUES = {
+  minDailyLiquidity: '250000.5',
+  liquidityWindowSessions: 21,
+  minMarketCap: '300000000',
+  maxStatementAgeDays: 400,
+  recentResultsDays: 3,
+  blockRecentResults: false,
+  floorNegativeWorkingCapital: false,
+  includeLeasesInDebt: true,
+  includeMinorityInterestInEv: true,
+  maxSessionsWithoutTrade: 2,
+  excludeJudicialRecovery: false,
+  excludedSectors: ['UTILITIES'],
+};
+
+const ENDPOINT = '/api/v1/screening-parameters';
+
+describe('RF-CFG-01 /api/v1/screening-parameters', () => {
+  let testApp: TestApp;
+
+  const read = () => request(testApp.baseUrl).get(ENDPOINT);
+  const save = (body: object) => request(testApp.baseUrl).put(ENDPOINT).send(body);
+  const restore = () => request(testApp.baseUrl).post(`${ENDPOINT}/restore-defaults`);
+
+  beforeAll(async () => {
+    testApp = await createTestApp();
+  });
+
+  beforeEach(async () => {
+    await clearMarketDataTables(testApp.app.get(PrismaService));
+  });
+
+  afterAll(async () => {
+    await testApp.close();
+  });
+
+  it('API-06 answers with the values, the defaults, the ranges and the references', async () => {
+    const response = await read();
+
+    const body = ScreeningParametersResponseSchema.parse(response.body);
+    expect(response.status).toBe(200);
+    expect(body.values).toEqual(DEFAULT_VALUES);
+    expect(body.parameters.map(({ name }) => name)).toEqual(Object.keys(DEFAULT_VALUES));
+    expect(body.parameters.find(({ name }) => name === 'minMarketCap')).toEqual({
+      name: 'minMarketCap',
+      label: 'Valor de mercado mínimo',
+      defaultValue: '1000000000',
+      defaultDescription: 'R$ 1.000.000.000',
+      rangeDescription: 'a partir de R$ 0',
+      reference: 'Adaptação B3',
+    });
+    expect(body.parameters.find(({ name }) => name === 'recentResultsDays')).toEqual({
+      name: 'recentResultsDays',
+      label: 'Dias de resultado recente',
+      defaultValue: 7,
+      defaultDescription: '7 dias',
+      rangeDescription: 'de 0 a 60 dias',
+      reference: 'Livro',
+    });
+    expect(body.parameters.find(({ name }) => name === 'blockRecentResults')?.defaultValue).toBe(
+      true,
+    );
+    expect(body.parameters.find(({ name }) => name === 'excludedSectors')?.defaultValue).toEqual([
+      'FINANCIAL',
+      'UTILITIES',
+    ]);
+  });
+
+  it('API-07 saves a valid request and answers with the new values', async () => {
+    const response = await save(CHANGED_VALUES);
+
+    const body = ScreeningParametersResponseSchema.parse(response.body);
+    expect(response.status).toBe(200);
+    expect(body.values).toEqual(CHANGED_VALUES);
+    expect(ScreeningParametersResponseSchema.parse((await read()).body).values).toEqual(
+      CHANGED_VALUES,
+    );
+  });
+
+  it('API-07 keeps the defaults in the descriptions after saving', async () => {
+    await save(CHANGED_VALUES);
+
+    const body = ScreeningParametersResponseSchema.parse((await read()).body);
+
+    expect(body.parameters.find(({ name }) => name === 'minMarketCap')?.defaultValue).toBe(
+      '1000000000',
+    );
+  });
+
+  it.each([
+    ['minDailyLiquidity', { minDailyLiquidity: '-1' }, 'a partir de R$ 0'],
+    ['liquidityWindowSessions', { liquidityWindowSessions: 253 }, 'de 1 a 252 pregões'],
+    ['minMarketCap', { minMarketCap: '-1' }, 'a partir de R$ 0'],
+    ['maxStatementAgeDays', { maxStatementAgeDays: 0 }, 'de 1 a 730 dias'],
+    ['recentResultsDays', { recentResultsDays: 61 }, 'de 0 a 60 dias'],
+    ['maxSessionsWithoutTrade', { maxSessionsWithoutTrade: 43 }, 'de 0 a 42 pregões'],
+    ['liquidityWindowSessions', { liquidityWindowSessions: 1.5 }, 'de 1 a 252 pregões'],
+    [
+      'excludedSectors',
+      { excludedSectors: ['ENERGIA'] },
+      'Financeiro, Utilidade Pública ou nenhum',
+    ],
+  ])('CFG-03 answers 422 for an out-of-range %s, saving nothing', async (_, invalid, range) => {
+    const response = await save({ ...CHANGED_VALUES, ...invalid });
+
+    expect(response.status).toBe(422);
+    expect(response.headers['content-type']).toContain('application/problem+json');
+    expect(response.body).toMatchObject({ status: 422, code: 'SCREENING_INVALID_PARAMETERS' });
+    expect(String((response.body as { detail: unknown }).detail)).toContain(range);
+    expect(ScreeningParametersResponseSchema.parse((await read()).body).values).toEqual(
+      DEFAULT_VALUES,
+    );
+  });
+
+  it('API-07 answers 400 in Problem Details for a request with the wrong shape', async () => {
+    const response = await save({ ...CHANGED_VALUES, minMarketCap: 300 });
+
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toContain('application/problem+json');
+    expect(ScreeningParametersResponseSchema.parse((await read()).body).values).toEqual(
+      DEFAULT_VALUES,
+    );
+  });
+
+  it('API-08 restores the defaults and answers 200 with them', async () => {
+    await save(CHANGED_VALUES);
+
+    const response = await restore();
+
+    const body = ScreeningParametersResponseSchema.parse(response.body);
+    expect(response.status).toBe(200);
+    expect(body.values).toEqual(DEFAULT_VALUES);
+    expect(body.parameters).toHaveLength(12);
+    expect(ScreeningParametersResponseSchema.parse((await read()).body).values).toEqual(
+      DEFAULT_VALUES,
+    );
+  });
+
+  it('API-08 answers 200 when nothing was saved', async () => {
+    const response = await restore();
+
+    expect(response.status).toBe(200);
+    expect(ScreeningParametersResponseSchema.parse(response.body).values).toEqual(DEFAULT_VALUES);
   });
 });
