@@ -18,6 +18,7 @@ function aTicker(overrides: Partial<TickerFacts> & Pick<TickerFacts, 'ticker'>):
     shareClass: 'PN',
     isActive: true,
     market: 'Bolsa',
+    specification: undefined,
     lastClose: decimal('10'),
     averageVolume: decimal('100'),
     averageQuantity: decimal('5'),

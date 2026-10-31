@@ -7,6 +7,8 @@ export interface TickerFacts {
   readonly shareClass: TickerShareClass;
   readonly isActive: boolean;
   readonly market: string | undefined;
+  /** `ESPECI` do último pregão cotado; U3 usa o prefixo `DR`. */
+  readonly specification: string | undefined;
   /** Indefinido quando o ticker está sem preço (PIT-05). */
   readonly lastClose: Decimal | undefined;
   readonly averageVolume: Decimal;

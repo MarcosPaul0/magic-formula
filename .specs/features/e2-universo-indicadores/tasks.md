@@ -426,11 +426,11 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] UNI-03 coberto por teste nomeado com o ID
-- [ ] UNI-04 coberto por teste nomeado com o ID
-- [ ] UNI-05 coberto por teste nomeado com o ID
-- [ ] UNI-09 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] UNI-03 coberto por teste nomeado com o ID
+- [x] UNI-04 coberto por teste nomeado com o ID
+- [x] UNI-05 coberto por teste nomeado com o ID
+- [x] UNI-09 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
@@ -1176,7 +1176,7 @@ Proof: `cd apps/api && pnpm exec vitest run --project unit --coverage`
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes - user: "aprovado com subagents"
-**Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (fase 3, T9-T15)
+**Dispatched:** Lote 1 (T1-T8) returned, HEAD 348ebd9; Lote 2 (T9-T15) returned, HEAD 1a5a434; Lote 3 (fases 4-5, T16-T26)
 **Walked:** none
 
 ---

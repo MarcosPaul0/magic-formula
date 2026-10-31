@@ -10,6 +10,7 @@ function aTicker(ticker: string, averageVolume: string, overrides: Partial<Ticke
     shareClass: 'ON',
     isActive: true,
     market: 'Bolsa',
+    specification: undefined,
     lastClose: decimal('10'),
     averageVolume: decimal(averageVolume),
     averageQuantity: decimal('5'),
