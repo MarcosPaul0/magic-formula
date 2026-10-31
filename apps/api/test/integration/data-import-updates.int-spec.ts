@@ -153,6 +153,24 @@ describe('data import update routes', () => {
       expect(problem.code).toBe('MARKET_DATA_UPDATE_CONFLICT');
     });
 
+    it('accepts exactly one of many simultaneous requests and answers 409 to the rest', async () => {
+      const release = holdCadastre();
+      testApp = await createTestApp({ overrides: overrides() });
+      const app = testApp;
+
+      const responses = await Promise.all(Array.from({ length: 8 }, () => startUpdate(app)));
+      const accepted = responses.filter((response) => response.status === 202);
+      const refused = responses.filter((response) => response.status === 409);
+      const [winner] = accepted;
+      if (!winner) throw new Error('nenhuma execução aceita');
+      const { runId } = (await winner.json()) as ImportRunStartedResponse;
+      release();
+      await waitForRunEnd(testApp.baseUrl, runId);
+
+      expect(accepted).toHaveLength(1);
+      expect(refused).toHaveLength(7);
+    });
+
     it('accepts a new update after the previous run ends', async () => {
       useRoutes(server, officialSourceRoutes());
       testApp = await createTestApp({ overrides: overrides() });

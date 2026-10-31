@@ -1353,6 +1353,12 @@ Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/sourc
 **C103** - IF the file name exceeds 255 characters or has no usable base name THEN the system SHALL respond 422 and SHALL store nothing (UPL-14, AC 14)
 Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-uploads.int-spec.ts -t "UPL-14"`
 
+**C104** - WHEN the stored points of September 2026 are compounded THEN the result SHALL differ by at most 0.01 percentage point from the official SGS 4391 value of 1.08%, proved on points stored by the real pipeline from the SGS fixture (BEN-03, AC 3)
+Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "BEN-03"`
+
+**C105** - WHILE a run is in progress, WHEN another update is requested THEN the system SHALL respond 409 with code `MARKET_DATA_UPDATE_CONFLICT`, also among simultaneous requests, of which exactly one gets 202 (DL-02, AC 2)
+Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-updates.int-spec.ts -t "DL-02"`
+
 ---
 
 ## Handoff

@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises';
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import type { Clock, LocalDate } from '@mf/shared-kernel';
+import { type Clock, Decimal, type LocalDate, Percentage } from '@mf/shared-kernel';
 
 import type { TickerListing } from '../../src/modules/market-data/domain/model/ticker-listing.entity.js';
+import { compoundDailyRates } from '../../src/modules/market-data/domain/services/compound-daily-rates.service.js';
 import type { ImportSource } from '../../src/modules/market-data/domain/value-objects/import-source.vo.js';
 import type { Quote } from '../../src/modules/market-data/domain/value-objects/quote.vo.js';
 import { PrismaMarketRecordsRepository } from '../../src/modules/market-data/infrastructure/persistence/prisma-market-records.repository.js';
@@ -28,6 +29,8 @@ import { clearMarketDataTables, dumpBusinessTables } from './support/market-data
 import { createRealImportFile } from './support/real-import-file.js';
 
 const NOW = new Date('2026-10-30T10:00:00.000Z');
+/** Spec: valor oficial da série SGS 4391 em set/2026, em %. */
+const OFFICIAL_SGS_4391_PERCENT = 1.08;
 
 const ALL_FIXTURES: readonly (readonly [ImportSource, string, string])[] = [
   ['CVM_COMPANIES', 'cad_cia_aberta.csv', 'cvm/cad_cia_aberta.csv'],
@@ -303,6 +306,32 @@ describe('ImportFileUseCase', () => {
       expect(result.error.message).toContain('Layout do arquivo');
       expect(await dumpBusinessTables(prisma)).toEqual(before);
       expect(before['market_data_sector_classification']?.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('BEN-03 stored CDI of September 2026', () => {
+    it('compounds the stored points within 0.01 p.p. of the official SGS 4391 value', async () => {
+      const result = await createRealImportFile(prisma, { clock }).execute({
+        source: 'BCB_CDI',
+        fileName: 'sgs-12-cdi.json',
+        filePath: fixturePath('bcb/sgs-12-2026-09.json'),
+      });
+      expect(result).toMatchObject({ ok: true, value: { result: 'SUCCEEDED' } });
+      const rows = await prisma.benchmarkPoint.findMany({
+        where: { benchmark: 'CDI', pointDate: { gte: '2026-09-01', lte: '2026-09-30' } },
+      });
+      const rates = rows.map((row) => {
+        const fraction = Decimal.fromString(row.value);
+        if (!fraction.ok) throw fraction.error;
+        return Percentage.fromFraction(fraction.value);
+      });
+
+      const percentPoints = compoundDailyRates(rates).toPercentPoints();
+
+      expect(rows).toHaveLength(21);
+      expect(
+        Math.abs(Number(percentPoints.toString()) - OFFICIAL_SGS_4391_PERCENT),
+      ).toBeLessThanOrEqual(0.01);
     });
   });
 
