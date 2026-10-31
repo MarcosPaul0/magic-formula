@@ -796,8 +796,8 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] WEB-12 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int && pnpm --filter e2e test`
+- [x] WEB-12 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int && pnpm --filter e2e test`
 
 **Tests**: e2e
 **Gate**: full

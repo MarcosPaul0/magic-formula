@@ -17,6 +17,8 @@ export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.e2e.ts',
   globalTeardown: './global-teardown.ts',
+  // Os testes dividem a mesma API e o mesmo banco: importações e parâmetros não podem se cruzar.
+  workers: 1,
   forbidOnly: isCI,
   reporter: isCI ? 'github' : 'list',
   use: {
