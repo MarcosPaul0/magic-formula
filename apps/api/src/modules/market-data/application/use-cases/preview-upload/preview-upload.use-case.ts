@@ -3,6 +3,7 @@ import { type Clock, ok, type Result } from '@mf/shared-kernel';
 import { UploadPreview } from '../../../domain/model/upload-preview.entity.js';
 import type { UploadPreviewRepository } from '../../../domain/repositories/upload-preview.repository.js';
 import type { ImportSource } from '../../../domain/value-objects/import-source.vo.js';
+import { UploadFileName } from '../../../domain/value-objects/upload-file-name.vo.js';
 import type { FileTypeDetector } from '../../ports/file-type-detector.port.js';
 import type { IdGenerator } from '../../ports/id-generator.port.js';
 import type { UploadFileStore } from '../../ports/upload-file-store.port.js';
@@ -49,18 +50,17 @@ export class PreviewUploadUseCase {
   constructor(private readonly deps: PreviewUploadDependencies) {}
 
   async execute(command: PreviewUploadCommand): Promise<Result<UploadPreviewReadModel>> {
+    const name = UploadFileName.create(command.originalName);
+    if (!name.ok) return name;
+    const fileName = name.value.value;
     const previewId = this.deps.ids.next();
-    const storedPath = await this.deps.uploadFiles.save(
-      previewId,
-      command.filePath,
-      command.originalName,
-    );
+    const storedPath = await this.saveOrDiscard(previewId, command.filePath, fileName);
     if (!storedPath.ok) return storedPath;
-    const inspected = await this.inspectOrDiscard(previewId, storedPath.value, command);
+    const inspected = await this.inspectOrDiscard(previewId, storedPath.value, fileName);
     if (!inspected.ok) return inspected;
     const preview = UploadPreview.of({
       id: previewId,
-      fileName: command.originalName,
+      fileName,
       storedPath: storedPath.value,
       detectedType: inspected.value.detectedType,
       createdAt: this.deps.clock.now(),
@@ -69,15 +69,31 @@ export class PreviewUploadUseCase {
     return ok(toReadModel(preview, inspected.value));
   }
 
+  /** UPL-14: um `save` que falha não pode deixar a pasta da prévia, que a limpeza nunca veria. */
+  private async saveOrDiscard(
+    previewId: string,
+    filePath: string,
+    fileName: string,
+  ): Promise<Result<string>> {
+    let isSaved = false;
+    try {
+      const stored = await this.deps.uploadFiles.save(previewId, filePath, fileName);
+      isSaved = stored.ok;
+      return stored;
+    } finally {
+      if (!isSaved) await this.deps.uploadFiles.delete(previewId);
+    }
+  }
+
   /** UPL-06 e UPL-07: arquivo recusado não fica guardado, nem quando a leitura lança exceção. */
   private async inspectOrDiscard(
     previewId: string,
     storedPath: string,
-    command: PreviewUploadCommand,
+    fileName: string,
   ): Promise<Result<InspectedFile>> {
     let isAccepted = false;
     try {
-      const inspected = await this.inspect(storedPath, command.originalName);
+      const inspected = await this.inspect(storedPath, fileName);
       isAccepted = inspected.ok;
       return inspected;
     } finally {

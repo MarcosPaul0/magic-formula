@@ -113,6 +113,37 @@ describe('Upload previews', () => {
     });
   });
 
+  describe('UPL-14 file name', () => {
+    it('responds with an error and stores nothing for a name over 255 characters', async () => {
+      const result = await useCase.execute({ ...COMMAND, originalName: `${'a'.repeat(300)}.csv` });
+
+      expect(result).toMatchObject({
+        ok: false,
+        error: { code: 'MARKET_DATA_INVALID_FILE_NAME' },
+      });
+      expect(uploadFiles.files.size).toBe(0);
+      expect(await previews.findById('preview-001')).toBeUndefined();
+    });
+
+    it('stores the file under its base name', async () => {
+      const result = await useCase.execute({ ...COMMAND, originalName: '../../evil.csv' });
+
+      expect(result).toMatchObject({ ok: true, value: { fileName: 'evil.csv' } });
+    });
+
+    it('leaves no preview folder when the save throws', async () => {
+      const original = uploadFiles.save.bind(uploadFiles);
+      uploadFiles.save = async (previewId, sourcePath, fileName) => {
+        await original(previewId, sourcePath, fileName);
+        throw new Error('disco cheio');
+      };
+
+      await expect(useCase.execute(COMMAND)).rejects.toThrow('disco cheio');
+
+      expect(uploadFiles.files.size).toBe(0);
+    });
+  });
+
   describe('UPL-05 discard', () => {
     it('deletes the stored file and the preview', async () => {
       await useCase.execute(COMMAND);

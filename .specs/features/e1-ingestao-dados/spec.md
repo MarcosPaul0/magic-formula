@@ -243,6 +243,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 11. WHEN the same file is imported by upload and by download on two empty databases THEN all business tables SHALL have identical content <!-- UPL-11 -->
 12. WHEN a preview has not been confirmed for 24 hours THEN the system SHALL delete its stored file and the preview SHALL no longer be confirmable <!-- UPL-12 -->
 13. IF a preview ID is unknown or expired THEN confirmation SHALL respond 404 with code `MARKET_DATA_PREVIEW_NOT_FOUND` <!-- UPL-13 -->
+14. IF the file name exceeds 255 characters or has no usable base name THEN the system SHALL respond 422 and SHALL store nothing <!-- UPL-14 -->
 
 **Independent Test**: enviar a fixture pela tela, ver a prévia e confirmar.
 
@@ -413,6 +414,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 | UPL-11 | P1: Upload (RF-ING-07 CA4) | Execute | Implementing |
 | UPL-12 | P1: Upload | Execute | Implementing |
 | UPL-13 | P1: Upload | Execute | Implementing |
+| UPL-14 | P1: Upload (Verifier E1) | Execute | Implementing |
 | REG-01 | P1: Tela Dados (RF-ING-09) | Execute | Implementing |
 | REG-02 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Implementing |
 | REG-03 | P1: Tela Dados (RF-ING-09 CA1) | Execute | Implementing |
@@ -443,7 +445,7 @@ O sistema não tem dados. Sem as demonstrações da CVM, as cotações da B3 e o
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 100 total, 100 mapped to tasks, 0 unmapped
+**Coverage:** 101 total, 101 mapped to tasks, 0 unmapped
 
 ---
 

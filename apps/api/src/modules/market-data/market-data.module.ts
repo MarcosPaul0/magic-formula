@@ -114,6 +114,9 @@ const repositoryProviders = [
       useFactory: (config: ConfigService<Env, true>) => ({
         dest: join(config.get('RAW_DATA_DIR', { infer: true }), 'uploads-tmp'),
         limits: { fileSize: UPLOAD_MAX_BYTES },
+        // Workaround: sem isto o busboy reduz `..` a vazio e o multer some com o arquivo; o nome é
+        // tratado em `UploadFileName` (UPL-14).
+        preservePath: true,
       }),
     }),
   ],

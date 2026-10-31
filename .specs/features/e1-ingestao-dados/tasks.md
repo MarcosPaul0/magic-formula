@@ -1350,6 +1350,9 @@ Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/impor
 **C102** - WHEN a daily COTAHIST import fails THEN the system SHALL delete the files downloaded for later days (DL-14, AC 14)
 Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/source-file-provider.int-spec.ts -t "DL-14"`
 
+**C103** - IF the file name exceeds 255 characters or has no usable base name THEN the system SHALL respond 422 and SHALL store nothing (UPL-14, AC 14)
+Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/data-import-uploads.int-spec.ts -t "UPL-14"`
+
 ---
 
 ## Handoff

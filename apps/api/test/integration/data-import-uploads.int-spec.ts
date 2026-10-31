@@ -215,6 +215,31 @@ describe('data import upload routes', () => {
     });
   });
 
+  describe('UPL-14 file name', () => {
+    it.each([
+      ['exceeds 255 characters', `${'a'.repeat(300)}.csv`],
+      ['has no usable base name', '..'],
+    ])('responds 422 and stores nothing when the name %s', async (_case, fileName) => {
+      const { response, body } = await uploadFixture('cvm/cad_cia_aberta.csv', fileName);
+
+      expect(response.status).toBe(422);
+      expect(body.code).toBe('MARKET_DATA_INVALID_FILE_NAME');
+      expect(await previewFiles()).toEqual([]);
+      expect(await tempFiles()).toEqual([]);
+      expect(await prisma.uploadPreview.count()).toBe(0);
+    });
+
+    it('keeps storing a name with folders under its base name, inside the preview folder', async () => {
+      const { response, body } = await uploadFixture(
+        'cvm/cad_cia_aberta.csv',
+        '../../cad_cia_aberta.csv',
+      );
+
+      expect(response.status).toBe(201);
+      expect(body.fileName).toBe('cad_cia_aberta.csv');
+    });
+  });
+
   describe('UPL-08 file over the limit', () => {
     it(
       'responds 413 with Problem Details and leaves no temporary file',
