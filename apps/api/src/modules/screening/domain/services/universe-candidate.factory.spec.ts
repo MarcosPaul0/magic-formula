@@ -262,4 +262,45 @@ describe('UniverseCandidateFactory', () => {
     ]);
     expect(candidate.marketCap?.toString()).toBe('10040');
   });
+
+  describe('AD-010 share count jump', () => {
+    it('IND-18 marks a jump and keeps the reported shares in the market cap', () => {
+      const facts = aCompanyFacts({
+        statement: aStatementFacts({ previousTotalShares: decimal('100') }),
+      });
+
+      const candidate = UniverseCandidateFactory.build(facts, {
+        parameters: aScreeningParameters(),
+        asOf: AS_OF,
+      });
+
+      expect(candidate.markers).toContain('quantidade_acoes_suspeita');
+      expect(candidate.marketCap?.toString()).toBe('10040');
+    });
+
+    it('IND-18 compares the reported total, not the total scaled by the inference', () => {
+      const facts = aCompanyFacts({
+        statement: aStatementFacts({
+          previousTotalShares: decimal('1000'),
+          figures: { ...aStatementFacts().figures, equity: decimal('10000000') },
+        }),
+      });
+
+      const candidate = UniverseCandidateFactory.build(facts, {
+        parameters: aScreeningParameters(),
+        asOf: AS_OF,
+      });
+
+      expect(candidate.markers).toEqual(['quantidade_acoes_inferida']);
+    });
+
+    it('IND-18 does not mark without a previous total', () => {
+      const candidate = UniverseCandidateFactory.build(aCompanyFacts(), {
+        parameters: aScreeningParameters(),
+        asOf: AS_OF,
+      });
+
+      expect(candidate.markers).not.toContain('quantidade_acoes_suspeita');
+    });
+  });
 });

@@ -130,4 +130,58 @@ describe('RNF-PRE-03 CurrentStatementSelector', () => {
 
     expect(CurrentStatementSelector.select([statement], AS_OF)?.scope).toBe('INDIVIDUAL');
   });
+
+  describe('AD-010 previous shares', () => {
+    const withShares = (referenceDate: string, receivedAt: string, common = '100') =>
+      aStatementFacts()
+        .quarterly(referenceDate)
+        .withReceivedAt(receivedAt)
+        .withLines(BALANCE)
+        .withShares(common, '20')
+        .build();
+
+    it('IND-18 takes the shares of the immediately previous statement', () => {
+      const older = withShares('2025-12-31', '2026-02-10', '1');
+      const previous = withShares('2026-03-31', '2026-05-10');
+      const current = withShares('2026-06-30', '2026-07-22');
+
+      const selected = CurrentStatementSelector.select([older, current, previous], AS_OF);
+
+      expect(selected?.previousShares).toBe(previous.shares);
+    });
+
+    it('IND-18 skips a previous statement without shares', () => {
+      const older = withShares('2025-12-31', '2026-02-10');
+      const previous = statementOf('2026-03-31', 1, '2026-05-10');
+      const current = withShares('2026-06-30', '2026-07-22');
+
+      const selected = CurrentStatementSelector.select([older, previous, current], AS_OF);
+
+      expect(selected?.previousShares).toBe(older.shares);
+    });
+
+    it('IND-18 ignores a previous statement delivered after the as-of date', () => {
+      const late = withShares('2026-03-31', '2026-08-16');
+      const current = withShares('2026-06-30', '2026-07-22');
+
+      const selected = CurrentStatementSelector.select([late, current], AS_OF);
+
+      expect(selected?.previousShares).toBeUndefined();
+    });
+
+    it('IND-18 does not take another version of the same reference date', () => {
+      const firstVersion = withShares('2026-06-30', '2026-07-22');
+      const secondVersion = aStatementFacts()
+        .quarterly('2026-06-30')
+        .withVersion(2)
+        .withReceivedAt('2026-08-01')
+        .withLines(BALANCE)
+        .withShares('100', '20')
+        .build();
+
+      const selected = CurrentStatementSelector.select([firstVersion, secondVersion], AS_OF);
+
+      expect(selected?.previousShares).toBeUndefined();
+    });
+  });
 });

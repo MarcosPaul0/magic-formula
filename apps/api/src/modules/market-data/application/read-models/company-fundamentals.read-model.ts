@@ -43,6 +43,8 @@ export interface CompanyStatementReadModel {
   readonly figures: StatementFiguresReadModel;
   readonly shares:
     { readonly commonOutstanding: string; readonly preferredOutstanding: string } | undefined;
+  /** AD-010: total em circulação como informado na demonstração anterior que tem composição. */
+  readonly previousTotalShares: string | undefined;
 }
 
 export interface CompanyFundamentalsReadModel {

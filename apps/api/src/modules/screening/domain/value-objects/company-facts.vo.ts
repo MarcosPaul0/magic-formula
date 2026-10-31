@@ -24,6 +24,8 @@ export interface CompanyStatementFacts {
   readonly figures: StatementFiguresFacts;
   readonly shares:
     { readonly commonOutstanding: Decimal; readonly preferredOutstanding: Decimal } | undefined;
+  /** AD-010: total informado na demonstração anterior, antes de qualquer inferência de escala. */
+  readonly previousTotalShares: Decimal | undefined;
 }
 
 /** Fatos point-in-time de uma empresa, já na linguagem de `screening`. */

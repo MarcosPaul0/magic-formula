@@ -1,6 +1,7 @@
 import { Decimal, type LocalDate } from '@mf/shared-kernel';
 
 import { SectorExclusionPolicy } from '../policies/sector-exclusion.policy.js';
+import { ShareCountJumpPolicy } from '../policies/share-count-jump.policy.js';
 import { workingCapitalPolicyFor } from '../policies/working-capital.policy.js';
 import type {
   CompanyFacts,
@@ -111,6 +112,15 @@ function indicatorsOf(
   };
 }
 
+/** IND-18: compara o que a empresa informou; a inferência de AD-005 não entra na conta. */
+function hasSuspectShareCount(statement: CompanyStatementFacts | undefined): boolean {
+  if (!statement?.shares || !statement.previousTotalShares) return false;
+  return ShareCountJumpPolicy.isSuspect({
+    reportedShares: statement.shares.commonOutstanding.plus(statement.shares.preferredOutstanding),
+    previousShares: statement.previousTotalShares,
+  });
+}
+
 function markersOf(
   facts: CompanyFacts,
   marketCap: MarketCapResult,
@@ -123,6 +133,7 @@ function markersOf(
     marketCap.kind === 'calculated' &&
       marketCap.isShareCountInferred &&
       'quantidade_acoes_inferida',
+    hasSuspectShareCount(facts.statement) && 'quantidade_acoes_suspeita',
     facts.statement?.hasEmptyCurrentVersion === true && 'versao_vigente_sem_linhas',
     isUndefinedSector && 'setor_indefinido',
   ];

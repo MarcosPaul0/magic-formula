@@ -7,6 +7,7 @@ export type UniverseMarker =
   | 'resultado_recente'
   | 'preco_estimado'
   | 'quantidade_acoes_inferida'
+  | 'quantidade_acoes_suspeita'
   | 'versao_vigente_sem_linhas'
   | 'setor_indefinido';
 

@@ -32,6 +32,7 @@ export function aStatementFacts(
       leaseLiabilities: decimal('14'),
     },
     shares: { commonOutstanding: decimal('1000'), preferredOutstanding: decimal('0') },
+    previousTotalShares: undefined,
     ...overrides,
   };
 }

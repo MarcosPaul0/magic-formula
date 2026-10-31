@@ -19,6 +19,7 @@ const NO_VALUE = '—';
 const BADGE_LABELS: Readonly<Record<Exclude<UniverseMarkerDto, 'resultado_recente'>, string>> = {
   preco_estimado: 'Preço estimado',
   quantidade_acoes_inferida: 'Quantidade de ações inferida',
+  quantidade_acoes_suspeita: 'Quantidade de ações suspeita',
   versao_vigente_sem_linhas: 'Balanço anterior usado',
   setor_indefinido: 'Setor indefinido',
 };

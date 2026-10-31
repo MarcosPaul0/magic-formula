@@ -416,6 +416,28 @@ describe('Fundamentals reader', () => {
       });
     });
 
+    it('IND-18 reads the reported total of the previous statement, on the real path', async () => {
+      await statements.saveAll([
+        aFinancialStatement()
+          .withReferenceDate('2026-09-30')
+          .withReceivedAt('2026-10-21')
+          .withLines(WEG_ITR_3T26_LINES)
+          .withShareCount('4197000000')
+          .build(),
+        aFinancialStatement()
+          .withType('ANNUAL')
+          .withReferenceDate('2025-12-31')
+          .withReceivedAt('2026-02-25')
+          .withLines(WEG_DFP_2025_LINES)
+          .withShareCount('5000000')
+          .build(),
+      ]);
+
+      const statement = await wegStatement('2026-10-30');
+
+      expect(statement?.previousTotalShares).toBe('3511693');
+    });
+
     it('PIT-02 ignores what was delivered after the as-of date, on the real path', async () => {
       await saveWegItrAndDfp();
 

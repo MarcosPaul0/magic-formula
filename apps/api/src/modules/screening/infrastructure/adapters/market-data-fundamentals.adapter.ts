@@ -69,6 +69,7 @@ function toStatementFacts(statement: CompanyStatement): CompanyStatementFacts {
       commonOutstanding: toDecimal(shares.commonOutstanding),
       preferredOutstanding: toDecimal(shares.preferredOutstanding),
     },
+    previousTotalShares: toOptionalDecimal(statement.previousTotalShares),
   };
 }
 

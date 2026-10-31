@@ -1,6 +1,6 @@
 import type { LocalDate } from '@mf/shared-kernel';
 
-import type { StatementFacts } from '../value-objects/statement-facts.vo.js';
+import type { OutstandingShares, StatementFacts } from '../value-objects/statement-facts.vo.js';
 import type { StatementScope } from '../value-objects/statement-line.vo.js';
 
 export interface SelectedStatement {
@@ -8,6 +8,8 @@ export interface SelectedStatement {
   readonly scope: StatementScope;
   /** AD-006: a versão vigente em `asOf` não tem linhas, então vale uma demonstração anterior. */
   readonly hasEmptyCurrentVersion: boolean;
+  /** AD-010: composição da demonstração imediatamente anterior que a informa, até `asOf`. */
+  readonly previousShares: OutstandingShares | undefined;
 }
 
 function compareNewestFirst(left: StatementFacts, right: StatementFacts): number {
@@ -40,6 +42,10 @@ export const CurrentStatementSelector = {
       statement: withLines,
       scope: scopeOf(withLines),
       hasEmptyCurrentVersion: withLines !== published[0],
+      previousShares: published.find(
+        (statement) =>
+          statement.referenceDate.isBefore(withLines.referenceDate) && statement.shares,
+      )?.shares,
     };
   },
 };

@@ -78,7 +78,7 @@ function statementOf(
 ): CompanyStatementReadModel | undefined {
   const selected = CurrentStatementSelector.select(statements, asOf);
   if (!selected) return undefined;
-  const { statement, scope, hasEmptyCurrentVersion } = selected;
+  const { statement, scope, hasEmptyCurrentVersion, previousShares } = selected;
   const ebitTtm = TrailingTwelveMonthsCalculator.calculate({
     current: statement,
     scope,
@@ -103,6 +103,9 @@ function statementOf(
       commonOutstanding: statement.shares.commonOutstanding.toString(),
       preferredOutstanding: statement.shares.preferredOutstanding.toString(),
     },
+    previousTotalShares: previousShares?.commonOutstanding
+      .plus(previousShares.preferredOutstanding)
+      .toString(),
   };
 }
 

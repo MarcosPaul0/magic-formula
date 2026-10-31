@@ -58,6 +58,7 @@ const COMPANY: CompanyFundamentals = {
       leaseLiabilities: '14',
     },
     shares: { commonOutstanding: '4197317998', preferredOutstanding: '12' },
+    previousTotalShares: undefined,
   },
 };
 
