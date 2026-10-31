@@ -79,6 +79,7 @@ function toCompanyFacts(company: CompanyFundamentals): CompanyFacts {
     status: company.status,
     issuerStatus: company.issuerStatus,
     cvmSector: company.cvmSector,
+    market: company.market,
     b3EconomicSector: company.b3EconomicSector,
     tickers: company.tickers.map(toTickerFacts),
     statement: company.statement && toStatementFacts(company.statement),

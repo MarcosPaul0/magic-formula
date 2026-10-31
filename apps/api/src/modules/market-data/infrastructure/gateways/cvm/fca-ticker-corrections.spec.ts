@@ -6,9 +6,11 @@ import { FCA_TICKER_CORRECTIONS } from './fca-ticker-corrections.js';
 const CSN = '33042730000104';
 const CEA = '45242914000105';
 const BRISANET = '04601397000128';
+const ORANJE = '59693110000129';
+const MULTILASER = '59717553000102';
 
 describe('AD-007 FCA_TICKER_CORRECTIONS', () => {
-  it('TKR-01 covers exactly the six known issuers', () => {
+  it('TKR-01 covers exactly the known issuers', () => {
     expect([...FCA_TICKER_CORRECTIONS.entries()]).toEqual([
       [CSN, 'CSNA'],
       ['08902291000115', 'CMIN'],
@@ -16,6 +18,8 @@ describe('AD-007 FCA_TICKER_CORRECTIONS', () => {
       ['03853896000140', 'MBRF'],
       [CEA, 'CEAB'],
       [BRISANET, 'BRST'],
+      [ORANJE, 'OBTC'],
+      [MULTILASER, 'MLAS'],
     ]);
   });
 
@@ -61,6 +65,32 @@ describe('AD-007 FCA_TICKER_CORRECTIONS', () => {
 
     expect(tickers).toEqual([
       { ticker: 'BRST3', shareClass: 'ON', isActive: true, market: 'Bolsa' },
+    ]);
+  });
+
+  it('TKR-06 finds the quoted share of an issuer whose FCA code has no class digit', () => {
+    const tickers = TickerCompletionPolicy.complete({
+      cnpj: ORANJE,
+      listings: [],
+      quotedTickers: [{ ticker: 'OBTC3', specification: 'ON' }],
+      issuerCodeCorrections: FCA_TICKER_CORRECTIONS,
+    });
+
+    expect(tickers).toEqual([
+      { ticker: 'OBTC3', shareClass: 'ON', isActive: true, market: 'Bolsa' },
+    ]);
+  });
+
+  it('TKR-06 treats the empty FCA market of a liquid ticker as Bolsa', () => {
+    const tickers = TickerCompletionPolicy.complete({
+      cnpj: MULTILASER,
+      listings: [{ ticker: 'MLAS3', shareClass: 'ON', isActive: true, market: undefined }],
+      quotedTickers: [{ ticker: 'MLAS3', specification: 'ON      NM' }],
+      issuerCodeCorrections: FCA_TICKER_CORRECTIONS,
+    });
+
+    expect(tickers).toEqual([
+      { ticker: 'MLAS3', shareClass: 'ON', isActive: true, market: 'Bolsa' },
     ]);
   });
 });

@@ -80,6 +80,7 @@ interface CompanySeed {
   readonly ticker?: string;
   readonly shareClass?: ShareClass;
   readonly status?: string;
+  readonly market?: string;
   readonly issuerStatus?: string;
   readonly sector?: string;
   readonly specification?: string;
@@ -177,6 +178,7 @@ describe('RF-UNI-04 GET /api/v1/universe', () => {
         tradeName: seed.name,
         sector: seed.sector ?? 'Máquinas',
         status: seed.status ?? 'ATIVO',
+        market: 'market' in seed ? seed.market : 'BOLSA',
         issuerStatus: seed.issuerStatus ?? 'FASE OPERACIONAL',
       }),
     ]);
@@ -320,6 +322,26 @@ describe('RF-UNI-04 GET /api/v1/universe', () => {
     ]);
     expect(evidenceOf('Sem Capital')).toEqual([{ label: 'Capital tangível', value: '0' }]);
     expect(evidenceOf('Muito Caixa')).toEqual([{ label: 'Valor da empresa', value: '-900000000' }]);
+  });
+
+  it('UNI-23 keeps a company without BOLSA in the cadastre when the FCA lists it', async () => {
+    await seedCompany({ ...THE_ELIGIBLE, market: 'BALCÃO ORGANIZADO' });
+
+    const response = await getUniverse(`?asOf=${LAST_SESSION}`);
+
+    const universe = UniverseResponseSchema.parse(response.body);
+    expect(universe.eligible.map(({ ticker }) => ticker)).toEqual(['ELEG3']);
+  });
+
+  it('UNI-24 leaves a company without any stock exchange evidence out of both lists', async () => {
+    await seedCompany(THE_ELIGIBLE);
+    await seedCompany({ number: 3, name: 'Debenturista', market: 'BALCÃO ORGANIZADO' });
+
+    const response = await getUniverse(`?asOf=${LAST_SESSION}`);
+
+    const universe = UniverseResponseSchema.parse(response.body);
+    expect(universe.totals).toEqual({ eligible: 1, excluded: 0 });
+    expect(universe.excluded).toEqual([]);
   });
 
   it('API-02 uses the last imported session when asOf is omitted', async () => {

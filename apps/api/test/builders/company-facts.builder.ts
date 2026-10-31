@@ -43,6 +43,7 @@ export function aCompanyFacts(overrides: Partial<CompanyFacts> = {}): CompanyFac
     status: 'ATIVO',
     issuerStatus: 'FASE OPERACIONAL',
     cvmSector: 'Emp. Adm. Part. - Máqs., Equip., Veíc. e Peças',
+    market: 'BOLSA',
     b3EconomicSector: 'Bens Industriais',
     tickers: [aTickerFacts({ lastClose: decimal('10.04') })],
     statement: aStatementFacts(),

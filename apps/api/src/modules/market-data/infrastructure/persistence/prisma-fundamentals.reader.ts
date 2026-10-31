@@ -134,7 +134,14 @@ export class PrismaFundamentalsReader implements FundamentalsReader {
 
   private async readCompanies(): Promise<readonly CompanyRecord[]> {
     const rows = await this.prisma.client().company.findMany({
-      select: { cnpj: true, legalName: true, status: true, issuerStatus: true, sector: true },
+      select: {
+        cnpj: true,
+        legalName: true,
+        status: true,
+        issuerStatus: true,
+        sector: true,
+        market: true,
+      },
       orderBy: { cnpj: 'asc' },
     });
     return rows.map((row) => ({
@@ -143,6 +150,7 @@ export class PrismaFundamentalsReader implements FundamentalsReader {
       status: row.status,
       issuerStatus: row.issuerStatus ?? undefined,
       cvmSector: row.sector ?? undefined,
+      market: row.market ?? undefined,
     }));
   }
 

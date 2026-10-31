@@ -16,6 +16,7 @@ export interface UniverseCandidate {
   readonly name: string;
   readonly status: string;
   readonly issuerStatus: string | undefined;
+  readonly market: string | undefined;
   readonly sector: string | undefined;
   readonly sectorExclusion: SectorExclusion;
   readonly tickers: readonly TickerFacts[];

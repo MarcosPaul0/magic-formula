@@ -243,3 +243,30 @@ function sectorExclusionFixing(
   if (!fixed.includes('setor_utilidade_publica')) return { kind: 'excluded', group: 'UTILITIES' };
   return { kind: 'kept', isUndefinedSector: false };
 }
+
+describe('UNI-24 UniverseFilter', () => {
+  it('leaves a company without stock exchange evidence out of both lists', () => {
+    const outsider = aUniverseCandidate({
+      cnpj: '12528708000107',
+      market: 'BALCÃO ORGANIZADO',
+      tickers: [],
+    });
+
+    const listing = UniverseFilter.apply([outsider], {
+      parameters: aScreeningParameters(),
+      asOf: localDate('2026-10-30'),
+    });
+
+    expect(listing.eligible).toEqual([]);
+    expect(listing.excluded).toEqual([]);
+  });
+
+  it('keeps a BOLSA company without tickers in the excluded list', () => {
+    const listing = UniverseFilter.apply([aUniverseCandidate({ tickers: [] })], {
+      parameters: aScreeningParameters(),
+      asOf: localDate('2026-10-30'),
+    });
+
+    expect(listing.excluded.map(({ reason }) => reason)).toEqual(['sem_ticker_acao']);
+  });
+});

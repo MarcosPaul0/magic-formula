@@ -51,6 +51,7 @@ export interface CompanyFundamentalsReadModel {
   readonly status: string;
   readonly issuerStatus: string | undefined;
   readonly cvmSector: string | undefined;
+  readonly market: string | undefined;
   readonly b3EconomicSector: string | undefined;
   readonly tickers: readonly CompanyTickerReadModel[];
   readonly statement: CompanyStatementReadModel | undefined;

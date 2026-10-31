@@ -9,6 +9,7 @@ const COMPANY: CompanyFundamentals = {
   name: 'WEG SA',
   status: 'ATIVO',
   issuerStatus: 'FASE OPERACIONAL',
+  market: 'BOLSA',
   cvmSector: 'Máquinas',
   b3EconomicSector: 'Bens Industriais',
   tickers: [

@@ -19,6 +19,7 @@ import {
 } from './financial-eligibility.specification.js';
 import {
   currentStatementSpecification,
+  hasStockExchangeEvidence,
   ListedCompanySpecification,
   NotFinancialSectorSpecification,
   NotForeignSpecification,
@@ -118,7 +119,10 @@ export const UniverseFilter = {
     settings: UniverseFilterSettings,
   ): UniverseListing {
     const specifications = specificationsInOrder(settings);
-    const uniqueCandidates = new Map(candidates.map((candidate) => [candidate.cnpj, candidate]));
+    // UNI-24: sem prova de bolsa, a empresa não é do universo e não conta como excluída.
+    const uniqueCandidates = new Map(
+      candidates.filter(hasStockExchangeEvidence).map((candidate) => [candidate.cnpj, candidate]),
+    );
     const eligible: EligibleCompany[] = [];
     const excluded: ExcludedCompany[] = [];
     for (const candidate of uniqueCandidates.values()) {

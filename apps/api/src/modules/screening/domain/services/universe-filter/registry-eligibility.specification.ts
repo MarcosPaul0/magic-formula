@@ -6,13 +6,22 @@ import type { UniverseCandidate } from '../../value-objects/universe-candidate.v
 import type { EligibilitySpecification } from './eligibility.specification.js';
 
 const ACTIVE_STATUS = 'ATIVO';
+const STOCK_EXCHANGE_MARKET = 'BOLSA';
 const BDR_SPECIFICATION_PREFIX = 'DR';
 const NO_SECTOR = 'não informado';
 
-/** U1, 03 §1.1: livro p. 51. */
+/** AD-009 [Adaptação B3]: o cadastro traz `TP_MERC` vazio ou de balcão para empresas listadas. */
+export function hasStockExchangeEvidence(candidate: UniverseCandidate): boolean {
+  return (
+    candidate.market === STOCK_EXCHANGE_MARKET || candidate.tickers.some(isEligibleShareTicker)
+  );
+}
+
+/** U1, 03 §1.1: livro p. 51; AD-009 aceita o FCA como prova de listagem. */
 export const ListedCompanySpecification: EligibilitySpecification = {
   reason: 'nao_listada',
-  isSatisfiedBy: (candidate) => candidate.status === ACTIVE_STATUS,
+  isSatisfiedBy: (candidate) =>
+    candidate.status === ACTIVE_STATUS && hasStockExchangeEvidence(candidate),
   evidenceOf: (candidate) => [{ label: 'Situação na CVM', value: candidate.status }],
 };
 

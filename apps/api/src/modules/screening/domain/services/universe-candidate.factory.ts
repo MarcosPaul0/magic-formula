@@ -154,6 +154,7 @@ export const UniverseCandidateFactory = {
       name: facts.name,
       status: facts.status,
       issuerStatus: facts.issuerStatus,
+      market: facts.market,
       sector: facts.b3EconomicSector ?? facts.cvmSector,
       sectorExclusion,
       tickers: facts.tickers,

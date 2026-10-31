@@ -24,6 +24,7 @@ export function aUniverseCandidate(overrides: Partial<UniverseCandidate> = {}): 
     name: 'WEG SA',
     status: 'ATIVO',
     issuerStatus: 'FASE OPERACIONAL',
+    market: 'BOLSA',
     sector: 'Bens Industriais',
     sectorExclusion: { kind: 'kept', isUndefinedSector: false },
     tickers: [aTickerFacts()],

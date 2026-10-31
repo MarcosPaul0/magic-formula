@@ -33,6 +33,8 @@ export interface CompanyFacts {
   readonly status: string;
   readonly issuerStatus: string | undefined;
   readonly cvmSector: string | undefined;
+  /** `TP_MERC` do cadastro (AD-009). */
+  readonly market: string | undefined;
   readonly b3EconomicSector: string | undefined;
   readonly tickers: readonly TickerFacts[];
   readonly statement: CompanyStatementFacts | undefined;

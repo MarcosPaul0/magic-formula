@@ -17,6 +17,7 @@ export function aCompanyRecord(overrides: Partial<CompanyRecord> = {}): CompanyR
     status: 'ATIVO',
     issuerStatus: 'FASE OPERACIONAL',
     cvmSector: 'Máquinas, Equipamentos, Veículos e Peças',
+    market: 'BOLSA',
     ...overrides,
   };
 }

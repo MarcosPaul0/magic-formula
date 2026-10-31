@@ -5,8 +5,10 @@ import {
   aTickerFacts,
   aUniverseCandidate,
 } from '../../../../../../test/builders/universe-candidate.builder.js';
+import type { UniverseCandidate } from '../../value-objects/universe-candidate.vo.js';
 import {
   currentStatementSpecification,
+  hasStockExchangeEvidence,
   ListedCompanySpecification,
   NotFinancialSectorSpecification,
   NotForeignSpecification,
@@ -28,6 +30,40 @@ describe('RF-UNI-01 registry eligibility specifications', () => {
 
     it('UNI-03 accepts a company whose status is ATIVO', () => {
       expect(ListedCompanySpecification.isSatisfiedBy(aUniverseCandidate())).toBe(true);
+    });
+  });
+
+  describe('U1 with FCA evidence', () => {
+    const otherMarket = (tickers: UniverseCandidate['tickers']) =>
+      aUniverseCandidate({ market: undefined, tickers });
+
+    it('UNI-23 accepts an active company with an empty market and an active share in Bolsa', () => {
+      expect(ListedCompanySpecification.isSatisfiedBy(otherMarket([aTickerFacts()]))).toBe(true);
+    });
+
+    it('UNI-23 accepts an active company of another market with an active share in Bolsa', () => {
+      const candidate = aUniverseCandidate({ market: 'BALCÃO ORGANIZADO' });
+
+      expect(ListedCompanySpecification.isSatisfiedBy(candidate)).toBe(true);
+    });
+
+    it('UNI-23 rejects a cancelled company even with an active share in Bolsa', () => {
+      const candidate = aUniverseCandidate({ market: undefined, status: 'CANCELADA' });
+
+      expect(ListedCompanySpecification.isSatisfiedBy(candidate)).toBe(false);
+    });
+
+    it.each([
+      ['an inactive ticker', aTickerFacts({ isActive: false })],
+      ['a ticker of another market', aTickerFacts({ market: 'Balcão Organizado' })],
+      ['a BDR', aTickerFacts({ shareClass: 'BDR' })],
+    ])('UNI-24 finds no stock exchange evidence with only %s', (_, ticker) => {
+      expect(hasStockExchangeEvidence(otherMarket([ticker]))).toBe(false);
+      expect(ListedCompanySpecification.isSatisfiedBy(otherMarket([ticker]))).toBe(false);
+    });
+
+    it('UNI-23 keeps the BOLSA market as evidence without any ticker', () => {
+      expect(hasStockExchangeEvidence(aUniverseCandidate({ tickers: [] }))).toBe(true);
     });
   });
 

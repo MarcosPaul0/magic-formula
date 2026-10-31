@@ -16,6 +16,8 @@ export interface CompanyRecord {
   readonly status: string;
   readonly issuerStatus: string | undefined;
   readonly cvmSector: string | undefined;
+  /** `TP_MERC` da CVM (AD-009). */
+  readonly market: string | undefined;
 }
 
 export interface CompanyListing extends ListedTicker {
