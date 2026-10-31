@@ -32,7 +32,39 @@
 - **Trade-off**: (a) acrescenta um alerta à prévia, sem bloquear o envio. (b) é escolha entre usar um dado entregue depois da data-base, o que pede cuidado com o ranking point-in-time, e perder a empresa naquela data.
 - **Scope**: `market-data` (prévia de upload), `screening` (E2).
 - **Date**: 2026-10-30
-- **Status**: pending user decision
+- **Status**: (b) decidido em AD-006; (a) pendente
+
+### AD-005
+- **Decision**: Quantidades de ações sem escala são inferidas: se VM/PL (conta 2.03) < 0,03, a quantidade é multiplicada por 1.000 e a empresa recebe `quantidade_acoes_inferida`; com PL ≤ 0, o teste é quantidade média diária negociada > total de ações. [Adaptação B3], acrescentada à §2.3 do doc 03. User: pergunta "Como tratar?", opção escolhida "Inferir por P/VP (Recomendado)".
+- **Reason**: `composicao_capital` não tem coluna de escala. Em 2026-10-30, cerca de 74 de 250 empresas informam em milhares (Ambev 15.763.665, Vale 4.255.763). As suspeitas ficam em VM/PL ≤ 0,019 e as demais em ≥ 0,041.
+- **Trade-off**: É inferência, não dado publicado; a marcação fica visível e a conferência da RNF-PRE-04 testa o resultado.
+- **Scope**: `screening` (§2.3).
+- **Date**: 2026-10-31
+- **Status**: active
+
+### AD-006
+- **Decision**: Numa data-base em que a versão vigente da demonstração não tem linhas, usa-se a demonstração anterior com linhas e `DT_RECEB ≤ data-base`, com a marcação `versao_vigente_sem_linhas`. User: pergunta "O que fazer nesse caso?", opção escolhida "Usar balanço anterior (Recomendado)".
+- **Reason**: A CVM só publica linhas da maior versão. A regra mantém a empresa sem vazar dado futuro (RNF-PRE-03).
+- **Trade-off**: A empresa pode ser avaliada com balanço um trimestre mais velho; U5 continua limitando a idade.
+- **Scope**: `market-data` (fundamentos point-in-time), `screening`.
+- **Date**: 2026-10-31
+- **Status**: active
+
+### AD-007
+- **Decision**: Tickers do FCA são corrigidos por uma tabela versionada CNPJ → código do emissor para os casos líquidos conhecidos, e as classes ON/PN/UNIT são completadas pelo prefixo e pelo `ESPECI` do COTAHIST. [Adaptação B3]. User: pergunta "Como resolver?", opção escolhida "Correções + prefixo (Recomendado)".
+- **Reason**: O FCA traz códigos inválidos (CSN `4030`, BTG `000000`, Marfrig `ADR`), data de fim errada (CEAB3 em 2019) e classes faltando (Klabin só com KLBN11). Sem correção, essas empresas saem do universo.
+- **Trade-off**: A tabela precisa de manutenção manual quando surgir caso novo.
+- **Scope**: `market-data` (ACL).
+- **Date**: 2026-10-31
+- **Status**: active
+
+### AD-008
+- **Decision**: RNF-PRE-04 é provada em duas partes: um script independente recalcula 10 empresas a partir dos arquivos oficiais em `data/raw`, e o usuário preenche o valor de mercado publicado pela B3 e confere 2 ou 3 documentos no ENET. A E2 só fecha com esse preenchimento. User: pergunta "Como fazer essa conferência?", opção escolhida "Script + você na B3 (Recomendado)".
+- **Reason**: O projeto proíbe scraping, e a RNF-PRE-04 pede comparação com número publicado.
+- **Trade-off**: O fechamento da E2 depende de uma ação manual do usuário.
+- **Scope**: E2.
+- **Date**: 2026-10-31
+- **Status**: active
 
 ## Handoff
 
