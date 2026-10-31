@@ -33,12 +33,18 @@ export function aStatementLine(accountCode = '3.05', value = '3805395000'): Stat
 }
 
 class FinancialStatementBuilder {
+  private cnpj = '84.429.695/0001-11';
   private referenceDate: LocalDate = localDate('2026-06-30');
   private version = 1;
   private type: StatementType = 'QUARTERLY';
   private receivedAt: LocalDate = localDate('2026-08-12');
   private lines: readonly StatementLine[] = [];
   private shareCount: ShareCount | undefined;
+
+  withCnpj(cnpj: string): this {
+    this.cnpj = cnpj;
+    return this;
+  }
 
   withReferenceDate(iso: string): this {
     this.referenceDate = localDate(iso);
@@ -77,7 +83,7 @@ class FinancialStatementBuilder {
 
   build(): FinancialStatement {
     const statement = FinancialStatement.create({
-      cnpj: unwrapCnpj('84.429.695/0001-11'),
+      cnpj: unwrapCnpj(this.cnpj),
       referenceDate: this.referenceDate,
       version: this.version,
       type: this.type,

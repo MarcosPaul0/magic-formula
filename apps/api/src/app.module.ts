@@ -11,6 +11,7 @@ import type { DestinationStream } from 'pino';
 
 import type { Env } from './config/env.schema.js';
 import { MarketDataModule } from './modules/market-data/index.js';
+import { ScreeningModule } from './modules/screening/index.js';
 import { SharedModule } from './shared/shared.module.js';
 
 export type LogDestination = DestinationStream;
@@ -72,6 +73,7 @@ export class AppModule {
         ServeStaticModule.forRootAsync({ inject: [ConfigService], useFactory: webAppServing }),
         SharedModule,
         MarketDataModule,
+        ScreeningModule,
       ],
     };
   }

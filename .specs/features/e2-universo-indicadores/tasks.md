@@ -618,12 +618,12 @@ T34 → T35 → T36 → T37
 
 **Done when**:
 
-- [ ] API-01 coberto por teste nomeado com o ID
-- [ ] API-02 coberto por teste nomeado com o ID
-- [ ] API-03 coberto por teste nomeado com o ID
-- [ ] API-04 coberto por teste nomeado com o ID
-- [ ] API-05 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] API-01 coberto por teste nomeado com o ID
+- [x] API-02 coberto por teste nomeado com o ID
+- [x] API-03 coberto por teste nomeado com o ID
+- [x] API-04 coberto por teste nomeado com o ID
+- [x] API-05 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
