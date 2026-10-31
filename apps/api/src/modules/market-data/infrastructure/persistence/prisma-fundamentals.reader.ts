@@ -19,10 +19,10 @@ import {
 import { storedEnum } from './stored-enum.js';
 
 /**
- * RNF-DES-01 [Adaptação B3]: limita as linhas lidas. Cobre a demonstração vigente de 200 dias, a DFP
- * e o ITR do ano anterior usados no EBIT dos últimos 12 meses.
+ * RNF-DES-01 [Adaptação B3]: limita as linhas lidas. Cobre a demonstração vigente na idade máxima
+ * aceita (730 dias) e a DFP e o ITR do ano anterior usados no EBIT dos últimos 12 meses.
  */
-const STATEMENT_WINDOW_DAYS = 800;
+const STATEMENT_WINDOW_DAYS = 1200;
 
 const SHARE_CLASSES = ['ON', 'PN', 'UNIT', 'BDR'] as const;
 const STATEMENT_TYPES = ['QUARTERLY', 'ANNUAL'] as const;

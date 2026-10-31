@@ -152,7 +152,7 @@ Os valores calculados não são guardados na E2. `screening` responde a partir d
 
 | Concern | Location (file:line) | Impact | Mitigation |
 | --- | --- | --- | --- |
-| Cálculo lê cerca de 120 mil linhas a cada requisição | `PrismaFundamentalsReader` | Pode passar de 5 s | Só colunas necessárias e `referenceDate` limitada a 800 dias antes de `asOf`; CHK-03 mede. Os snapshots da E3 eliminam a repetição |
+| Cálculo lê cerca de 120 mil linhas a cada requisição | `PrismaFundamentalsReader` | Pode passar de 5 s | Só colunas necessárias e `referenceDate` limitada a 1200 dias antes de `asOf`; CHK-03 mede. Os snapshots da E3 eliminam a repetição |
 | Tabela de correções fica velha | `fca-ticker-corrections.ts` | Empresa nova com FCA errado sai do universo | O motivo fica visível em `/universo`; incluir um caso é uma linha |
 | O limiar 0,03 pode falhar com empresa muito descontada | `ShareScalePolicy` | Valor de mercado 1.000 vezes maior | A marcação fica visível e a conferência RNF-PRE-04 testa uma amostra |
 | Desdobramento entre o balanço e a data-base | `MarketCapCalculator` | Valor de mercado desalinhado | Fora do escopo; a conferência mostra a diferença |

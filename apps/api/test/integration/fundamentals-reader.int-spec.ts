@@ -426,7 +426,7 @@ describe('Fundamentals reader', () => {
       });
     });
 
-    it('does not read a statement older than the 800-day window', async () => {
+    it('does not read a statement older than the 1200-day window', async () => {
       await statements.saveAll([
         aFinancialStatement()
           .withType('ANNUAL')
@@ -436,8 +436,8 @@ describe('Fundamentals reader', () => {
           .build(),
       ]);
 
-      expect(await wegStatement('2026-03-11')).toBeDefined();
-      expect(await wegStatement('2026-03-12')).toBeUndefined();
+      expect(await wegStatement('2027-04-15')).toBeDefined();
+      expect(await wegStatement('2027-04-16')).toBeUndefined();
     });
 
     it('PIT-07 returns the same result twice', async () => {
