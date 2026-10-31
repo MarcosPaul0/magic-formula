@@ -1,6 +1,6 @@
 # e1-ingestao-dados proofs
 
-**HEAD**: c9508ab
+**HEAD**: e9c2ac2
 **Tree**: clean
 **Result**: 109 pass, 0 fail; mutations 5 killed, 0 not
 
