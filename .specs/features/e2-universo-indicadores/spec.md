@@ -166,6 +166,7 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 23. UNI-23: IF a empresa `ATIVO` não tem `TP_MERC = BOLSA` mas tem ticker ativo com mercado `Bolsa` THEN o sistema SHALL considerá-la listada em U1 (AD-009).
 24. UNI-24: IF a empresa não tem `TP_MERC = BOLSA` nem ticker ativo com mercado `Bolsa` THEN o sistema SHALL deixá-la fora das duas listas (AD-009).
 25. UNI-25: WHEN um arquivo com o mesmo hash é reenviado depois de mudar a versão do parser THEN o sistema SHALL importá-lo de novo em vez de ignorá-lo.
+26. UNI-26: WHEN a versão vigente está sem linhas THEN `resultado_recente` e `isPurchaseBlocked` SHALL usar o `receivedAt` dela.
 
 **Independent Test**: Uma fixture com uma empresa para cada motivo gera exatamente os 12 motivos, cada um uma vez.
 
@@ -405,6 +406,7 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 | UNI-23 | P1: Filtros do universo (AD-009) | Design | Pending |
 | UNI-24 | P1: Filtros do universo (AD-009) | Design | Pending |
 | UNI-25 | P1: Filtros do universo (AD-009) | Design | Pending |
+| UNI-26 | P1: Filtros do universo (achado do Verifier) | Design | Pending |
 | IND-18 | P1: Indicadores (AD-010) | Design | Pending |
 | TKR-06 | P1: Correção de tickers (AD-009) | Design | Pending |
 | WEB-14 | P1: Tela do universo (AD-010) | Design | Pending |

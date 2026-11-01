@@ -35,6 +35,8 @@ export interface CompanyStatementReadModel {
   readonly referenceDate: string;
   readonly version: number;
   readonly receivedAt: string;
+  /** UNI-26: entrega da versão vigente; difere de `receivedAt` quando ela está sem linhas. */
+  readonly currentVersionReceivedAt: string;
   readonly link: string;
   readonly hasEmptyCurrentVersion: boolean;
   readonly ebitTtm: string | undefined;

@@ -145,6 +145,7 @@ describe('GetFundamentalsAsOfHandler', () => {
       referenceDate: '2026-09-30',
       version: 1,
       receivedAt: '2026-10-21',
+      currentVersionReceivedAt: '2026-10-21',
       link: QUARTERLY.link,
       hasEmptyCurrentVersion: false,
       ebitTtm: '1100',
@@ -205,6 +206,7 @@ describe('GetFundamentalsAsOfHandler', () => {
 
     expect(companies[0]?.statement?.hasEmptyCurrentVersion).toBe(true);
     expect(companies[0]?.statement?.version).toBe(1);
+    expect(companies[0]?.statement?.currentVersionReceivedAt).toBe('2026-10-28');
   });
 
   it('leaves the statement undefined when the company has none', async () => {

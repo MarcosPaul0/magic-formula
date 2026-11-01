@@ -8,6 +8,8 @@ export interface SelectedStatement {
   readonly scope: StatementScope;
   /** AD-006: a versão vigente em `asOf` não tem linhas, então vale uma demonstração anterior. */
   readonly hasEmptyCurrentVersion: boolean;
+  /** UNI-26: entrega da versão vigente, mesmo sem linhas; é dela que se mede o resultado recente. */
+  readonly currentVersionReceivedAt: LocalDate;
   /** AD-010: composição da demonstração imediatamente anterior que a informa, até `asOf`. */
   readonly previousShares: OutstandingShares | undefined;
 }
@@ -36,12 +38,14 @@ export const CurrentStatementSelector = {
     const published = statements
       .filter((statement) => !statement.receivedAt.isAfter(asOf))
       .sort(compareNewestFirst);
+    const [current] = published;
     const withLines = published.find((statement) => statement.lines.length > 0);
-    if (!withLines) return undefined;
+    if (!current || !withLines) return undefined;
     return {
       statement: withLines,
       scope: scopeOf(withLines),
-      hasEmptyCurrentVersion: withLines !== published[0],
+      hasEmptyCurrentVersion: withLines !== current,
+      currentVersionReceivedAt: current.receivedAt,
       previousShares: published.find(
         (statement) =>
           statement.referenceDate.isBefore(withLines.referenceDate) && statement.shares,

@@ -1272,6 +1272,9 @@ Proof: `cd apps/web && pnpm exec vitest run src/features/ranking/components/elig
 **C99** - Reenviar o mesmo arquivo depois de mudar a versão do parser SHALL importá-lo de novo (UNI-25, AC 1)
 Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "UNI-25"`
 
+**C100** - WHEN a versão vigente está sem linhas THEN `resultado_recente` e `isPurchaseBlocked` SHALL usar o `receivedAt` dela. (UNI-26, AC 1)
+Proof: `cd apps/api && pnpm exec vitest run src/modules/market-data/domain/services/current-statement.selector.spec.ts src/modules/screening/domain/services/universe-candidate.factory.spec.ts test/integration/universe-http.int-spec.ts -t "UNI-26"`
+
 ---
 
 ## Handoff

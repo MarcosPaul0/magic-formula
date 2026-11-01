@@ -41,6 +41,7 @@ const COMPANY: CompanyFundamentals = {
     referenceDate: '2026-06-30',
     version: 2,
     receivedAt: '2026-08-12',
+    currentVersionReceivedAt: '2026-08-12',
     link: 'http://www.rad.cvm.gov.br/documento',
     hasEmptyCurrentVersion: true,
     ebitTtm: '7804262000',
@@ -150,7 +151,7 @@ describe('RF-IND MarketDataFundamentalsAdapter', () => {
     const { statement } = await factsOf(COMPANY);
 
     expect(statement?.referenceDate.toString()).toBe('2026-06-30');
-    expect(statement?.receivedAt.toString()).toBe('2026-08-12');
+    expect(statement?.currentVersionReceivedAt.toString()).toBe('2026-08-12');
     expect(statement?.hasEmptyCurrentVersion).toBe(true);
     expect(statement?.ebitTtm?.toString()).toBe('7804262000');
     expect(statement?.missingFigures).toEqual(['fixedAssets']);

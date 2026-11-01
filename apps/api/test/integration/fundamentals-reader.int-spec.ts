@@ -422,6 +422,7 @@ describe('Fundamentals reader', () => {
         referenceDate: '2026-09-30',
         version: 1,
         receivedAt: '2026-10-21',
+        currentVersionReceivedAt: '2026-10-21',
         link: 'http://www.rad.cvm.gov.br/documento',
         hasEmptyCurrentVersion: false,
         ebitTtm: '7884487000',

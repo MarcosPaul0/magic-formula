@@ -15,7 +15,7 @@ export function aStatementFacts(
 ): CompanyStatementFacts {
   return {
     referenceDate: localDate('2026-06-30'),
-    receivedAt: localDate('2026-08-12'),
+    currentVersionReceivedAt: localDate('2026-08-12'),
     hasEmptyCurrentVersion: false,
     ebitTtm: decimal('300'),
     missingFigures: [],

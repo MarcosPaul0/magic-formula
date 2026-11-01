@@ -19,7 +19,7 @@ function build(facts: CompanyFacts, parameters = aScreeningParameters()) {
 
 function receivedDaysBefore(days: number): CompanyFacts {
   return aCompanyFacts({
-    statement: aStatementFacts({ receivedAt: AS_OF.plusDays(-days) }),
+    statement: aStatementFacts({ currentVersionReceivedAt: AS_OF.plusDays(-days) }),
   });
 }
 
@@ -133,6 +133,21 @@ describe('UniverseCandidateFactory', () => {
       expect(candidate.isPurchaseBlocked).toBe(false);
     });
 
+    it('UNI-26 marks and blocks from the empty current version, not from the fallback statement', () => {
+      const candidate = build(
+        aCompanyFacts({
+          statement: aStatementFacts({
+            currentVersionReceivedAt: AS_OF,
+            hasEmptyCurrentVersion: true,
+          }),
+        }),
+      );
+
+      expect(candidate.markers).toEqual(['resultado_recente', 'versao_vigente_sem_linhas']);
+      expect(candidate.isPurchaseBlocked).toBe(true);
+      expect(candidate.daysSinceResults).toBe(0);
+    });
+
     it('UNI-19 blocks the purchase of a company with resultado_recente', () => {
       expect(build(receivedDaysBefore(0)).isPurchaseBlocked).toBe(true);
     });
@@ -240,7 +255,7 @@ describe('UniverseCandidateFactory', () => {
 
   it('marks an estimated price and a statement taken from a previous version, in a fixed order', () => {
     const statement = aStatementFacts({
-      receivedAt: AS_OF,
+      currentVersionReceivedAt: AS_OF,
       hasEmptyCurrentVersion: true,
       shares: { commonOutstanding: decimal('500'), preferredOutstanding: decimal('500') },
     });

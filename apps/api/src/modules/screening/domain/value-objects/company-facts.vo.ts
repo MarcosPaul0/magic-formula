@@ -17,7 +17,8 @@ export interface StatementFiguresFacts {
 
 export interface CompanyStatementFacts {
   readonly referenceDate: LocalDate;
-  readonly receivedAt: LocalDate;
+  /** UNI-26: entrega da versão vigente, mesmo quando os valores vêm de uma demonstração anterior. */
+  readonly currentVersionReceivedAt: LocalDate;
   readonly hasEmptyCurrentVersion: boolean;
   readonly ebitTtm: Decimal | undefined;
   readonly missingFigures: readonly string[];

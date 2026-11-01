@@ -103,6 +103,28 @@ describe('RNF-PRE-03 CurrentStatementSelector', () => {
     expect(selected?.hasEmptyCurrentVersion).toBe(true);
   });
 
+  it('UNI-26 reports the delivery date of the empty current version apart from the fallback', () => {
+    const previous = statementOf('2026-03-31', 1, '2026-04-29');
+    const emptyCurrent = aStatementFacts()
+      .quarterly('2026-06-30')
+      .withVersion(2)
+      .withReceivedAt('2026-07-22')
+      .build();
+
+    const selected = CurrentStatementSelector.select([previous, emptyCurrent], AS_OF);
+
+    expect(selected?.statement.receivedAt.toString()).toBe('2026-04-29');
+    expect(selected?.currentVersionReceivedAt.toString()).toBe('2026-07-22');
+  });
+
+  it('UNI-26 reports the delivery date of the statement itself when the current version has lines', () => {
+    const current = statementOf('2026-06-30', 1, '2026-07-22');
+
+    const selected = CurrentStatementSelector.select([current], AS_OF);
+
+    expect(selected?.currentVersionReceivedAt.toString()).toBe('2026-07-22');
+  });
+
   it('PIT-03 finds no statement when no delivered version has lines', () => {
     const empty = aStatementFacts().quarterly('2026-06-30').withReceivedAt('2026-07-22').build();
 

@@ -78,7 +78,8 @@ function statementOf(
 ): CompanyStatementReadModel | undefined {
   const selected = CurrentStatementSelector.select(statements, asOf);
   if (!selected) return undefined;
-  const { statement, scope, hasEmptyCurrentVersion, previousShares } = selected;
+  const { statement, scope, hasEmptyCurrentVersion, currentVersionReceivedAt, previousShares } =
+    selected;
   const ebitTtm = TrailingTwelveMonthsCalculator.calculate({
     current: statement,
     scope,
@@ -91,6 +92,7 @@ function statementOf(
     referenceDate: statement.referenceDate.toString(),
     version: statement.version,
     receivedAt: statement.receivedAt.toString(),
+    currentVersionReceivedAt: currentVersionReceivedAt.toString(),
     link: statement.link,
     hasEmptyCurrentVersion,
     ebitTtm: ebitTtm.ok ? ebitTtm.value.toString() : undefined,

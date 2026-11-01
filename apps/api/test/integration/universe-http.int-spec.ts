@@ -411,6 +411,31 @@ describe('RF-UNI-04 GET /api/v1/universe', () => {
     expect(response.body).toMatchObject({ code: 'SCREENING_NO_QUOTES' });
   });
 
+  it('UNI-26 measures resultado_recente from the empty current version', async () => {
+    await seedCompany({ ...THE_ELIGIBLE, receivedAt: '2026-08-12', referenceDate: '2026-06-30' });
+    await statements.saveAll([
+      aFinancialStatement()
+        .withCnpj(cnpjFor(THE_ELIGIBLE.number))
+        .withType('ANNUAL')
+        .withVersion(2)
+        .withReferenceDate('2026-06-30')
+        .withReceivedAt(LAST_SESSION)
+        .build(),
+    ]);
+
+    const response = await getUniverse(`?asOf=${LAST_SESSION}`);
+
+    expect(response.body).toMatchObject({
+      eligible: [
+        {
+          markers: ['resultado_recente', 'versao_vigente_sem_linhas'],
+          isPurchaseBlocked: true,
+          daysSinceResults: 0,
+        },
+      ],
+    });
+  });
+
   it('PIT-02 ignores a statement delivered after the as-of date, and uses it from then on', async () => {
     await seedCompany({ ...THE_ELIGIBLE, receivedAt: '2026-10-30' });
     await records.saveQuotes([aQuote(THE_ELIGIBLE, '2026-10-29')]);

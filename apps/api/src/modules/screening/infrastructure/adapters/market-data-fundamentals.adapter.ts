@@ -49,7 +49,7 @@ function toStatementFacts(statement: CompanyStatement): CompanyStatementFacts {
   const { figures, shares } = statement;
   return {
     referenceDate: toDate(statement.referenceDate),
-    receivedAt: toDate(statement.receivedAt),
+    currentVersionReceivedAt: toDate(statement.currentVersionReceivedAt),
     hasEmptyCurrentVersion: statement.hasEmptyCurrentVersion,
     ebitTtm: toOptionalDecimal(statement.ebitTtm),
     missingFigures: statement.missingFigures,

@@ -155,7 +155,7 @@ export const UniverseCandidateFactory = {
     const liquidity = LiquidityCalculator.calculate(facts.tickers);
     const marketCap = marketCapOf(facts);
     const marketCapValue = marketCap.kind === 'calculated' ? marketCap.marketCap : undefined;
-    const daysSinceResults = facts.statement?.receivedAt.daysUntil(asOf);
+    const daysSinceResults = facts.statement?.currentVersionReceivedAt.daysUntil(asOf);
     // 03 §1.5, livro p. 105: exatamente no limite ainda é recente, porque a regra é `≤`.
     const isRecentResult =
       daysSinceResults !== undefined && daysSinceResults <= parameters.recentResultsDays;
