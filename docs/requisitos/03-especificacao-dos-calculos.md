@@ -11,6 +11,7 @@ Notação: `C(x)` é o valor da conta CVM de código `x`, em reais (já multipli
 - **Data-base (`data_base`)** é a data em que o ranking é calculado. Por padrão, é o último pregão com cotação importada.
 - **Demonstração vigente** de uma empresa é o documento (ITR ou DFP) com o **maior `DT_REFER`** cujo `DT_RECEB ≤ data_base`. Entre versões, vale a **maior `VERSAO`** com `DT_RECEB ≤ data_base`. Essa regra garante o caráter *point-in-time* exigido no backtest (nota 10, p. 139).
 - **[Adaptação B3]** A CVM só publica linhas da maior versão, então uma versão anterior pode estar vigente na data-base e não ter linhas. Nesse caso, usa-se a demonstração anterior com linhas e `DT_RECEB ≤ data_base`, com a marcação `versao_vigente_sem_linhas`. `idade_max_balanco_dias` (U5) continua limitando a idade (AD-006).
+- **[Adaptação B3]** Só demonstrações e cotações são *point-in-time*. O cadastro da CVM, o FCA e a classificação setorial não têm `DT_RECEB` e valem como estão hoje em qualquer data-base, o que afeta U1, U2, U4 e U9: consultar uma data passada pode divergir do universo real da época. Essa limitação deve ser resolvida na E6, antes do backtest (AD-011).
 - **Preço vigente** é o `PREULT / FATCOT` do último pregão `≤ data_base`. Se o último negócio tiver mais de `max_dias_sem_negocio = 5` pregões de atraso, o ticker fica **sem preço**.
 - O lucro usa os **últimos 12 meses**, o balanço é o **mais recente** e o preço é o **fechamento mais recente** (nota 48, p. 148).
 
