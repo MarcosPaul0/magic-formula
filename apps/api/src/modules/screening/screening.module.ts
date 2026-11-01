@@ -4,6 +4,7 @@ import type { Clock, UnitOfWork } from '@mf/shared-kernel';
 
 import { PrismaService } from '../../shared/infrastructure/prisma/prisma.service.js';
 import { CLOCK, UNIT_OF_WORK } from '../../shared/shared.tokens.js';
+import { MarketDataFacade, MarketDataModule } from '../market-data/index.js';
 import type { FundamentalsProvider } from './application/ports/fundamentals-provider.port.js';
 import type { ScreeningLogger } from './application/ports/screening-logger.port.js';
 import type { Stopwatch } from './application/ports/stopwatch.port.js';
@@ -12,10 +13,7 @@ import { GetUniverseHandler } from './application/queries/get-universe/get-unive
 import { RestoreScreeningParametersUseCase } from './application/use-cases/restore-screening-parameters/restore-screening-parameters.use-case.js';
 import { SaveScreeningParametersUseCase } from './application/use-cases/save-screening-parameters/save-screening-parameters.use-case.js';
 import type { ScreeningParametersRepository } from './domain/repositories/screening-parameters.repository.js';
-import {
-  fundamentalsProviderBinding,
-  FundamentalsSourceModule,
-} from './infrastructure/adapters/market-data-fundamentals.binding.js';
+import { MarketDataFundamentalsAdapter } from './infrastructure/adapters/market-data-fundamentals.adapter.js';
 import { NestScreeningLogger } from './infrastructure/adapters/nest-screening-logger.adapter.js';
 import { PerformanceStopwatch } from './infrastructure/adapters/performance-stopwatch.adapter.js';
 import { PrismaScreeningParametersRepository } from './infrastructure/persistence/prisma-screening-parameters.repository.js';
@@ -30,7 +28,7 @@ import {
 
 /** Composição do contexto: a application não conhece o Nest (architecture.md). */
 @Module({
-  imports: [FundamentalsSourceModule],
+  imports: [MarketDataModule],
   controllers: [ScreeningParametersController, UniverseController],
   providers: [
     {
@@ -38,7 +36,11 @@ import {
       useFactory: (prisma: PrismaService) => new PrismaScreeningParametersRepository(prisma),
       inject: [PrismaService],
     },
-    fundamentalsProviderBinding,
+    {
+      provide: FUNDAMENTALS_PROVIDER,
+      useFactory: (facade: MarketDataFacade) => new MarketDataFundamentalsAdapter(facade),
+      inject: [MarketDataFacade],
+    },
     { provide: SCREENING_LOGGER, useFactory: () => new NestScreeningLogger() },
     { provide: STOPWATCH, useFactory: () => new PerformanceStopwatch() },
     {
