@@ -118,6 +118,33 @@ describe('RF-UNI-04 ExcludedCompaniesTable', () => {
     expect(screen.getByRole('row', { name: /Empresa 1\b/ })).toBeVisible();
   });
 
+  it('WEB-04 goes back to the first page when the list shrinks without unmounting', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <ExcludedCompaniesTable companies={manyCompanies(120)} reasons={aReasonCatalog()} />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Próxima' }));
+    await user.click(screen.getByRole('button', { name: 'Próxima' }));
+    expect(screen.getByText('Página 3 de 3')).toBeVisible();
+
+    rerender(<ExcludedCompaniesTable companies={manyCompanies(10)} reasons={aReasonCatalog()} />);
+
+    expect(screen.getByText('Página 1 de 1')).toBeVisible();
+    expect(screen.getAllByRole('row')).toHaveLength(11);
+  });
+
+  it('WEB-04 goes back to the first page when the list changes and still has that page', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <ExcludedCompaniesTable companies={manyCompanies(120)} reasons={aReasonCatalog()} />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Próxima' }));
+
+    rerender(<ExcludedCompaniesTable companies={manyCompanies(110)} reasons={aReasonCatalog()} />);
+
+    expect(screen.getByText('Página 1 de 3')).toBeVisible();
+  });
+
   it('WEB-09 shows the message when no company has the chosen reason', async () => {
     const user = userEvent.setup();
     render(<ExcludedCompaniesTable companies={[ILLIQUID]} reasons={aReasonCatalog()} />);

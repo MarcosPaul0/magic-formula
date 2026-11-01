@@ -146,9 +146,16 @@ type Props = {
 /** WEB-04 e WEB-09: filtro por motivo e 50 empresas por página, sobre a lista já recebida. */
 export function ExcludedCompaniesTable({ companies, reasons }: Props) {
   const [filter, setFilter] = useState<ReasonFilter>(ALL_REASONS);
-  const [page, setPage] = useState(1);
+  const [requestedPage, setPage] = useState(1);
+  const [pagedCompanies, setPagedCompanies] = useState(companies);
+  // Trocar para uma data-base em cache muda a lista sem desmontar a tabela.
+  if (pagedCompanies !== companies) {
+    setPagedCompanies(companies);
+    setPage(1);
+  }
   const filtered = filterByReason(companies, filter);
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const page = Math.min(requestedPage, Math.max(totalPages, 1));
   const pageStart = (page - 1) * PAGE_SIZE;
 
   return (
