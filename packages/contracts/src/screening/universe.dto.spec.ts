@@ -47,7 +47,7 @@ describe('API-01 universe contracts', () => {
     expect(UniverseResponseSchema.safeParse(aResponse).success).toBe(true);
   });
 
-  it('API-01 requires the 12 reasons in the catalog', () => {
+  it('API-11 requires the 12 reasons in the catalog', () => {
     const response = { ...aResponse, reasons: aResponse.reasons.slice(1) };
 
     expect(UniverseResponseSchema.safeParse(response).success).toBe(false);

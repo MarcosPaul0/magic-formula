@@ -1275,6 +1275,12 @@ Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/impor
 **C100** - WHEN a versão vigente está sem linhas THEN `resultado_recente` e `isPurchaseBlocked` SHALL usar o `receivedAt` dela. (UNI-26, AC 1)
 Proof: `cd apps/api && pnpm exec vitest run src/modules/market-data/domain/services/current-statement.selector.spec.ts src/modules/screening/domain/services/universe-candidate.factory.spec.ts test/integration/universe-http.int-spec.ts -t "UNI-26"`
 
+**C101** - WHEN recebe `GET /api/v1/universe` THEN a API SHALL devolver em `reasons` os 12 motivos, com código e texto, mesmo os sem empresa. (API-11, AC 1)
+Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/universe-http.int-spec.ts -t "API-11"`
+
+**C102** - `<context>.module.ts` SHALL poder importar `modules/<outro>/index.ts`, e controller, domínio e application SHALL continuar proibidos. (ARCH-08, AC 1)
+Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/dependency-rules.int-spec.ts -t "ARCH-0[58]"`
+
 ---
 
 ## Handoff

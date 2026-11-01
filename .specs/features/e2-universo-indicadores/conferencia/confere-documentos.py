@@ -18,6 +18,7 @@ REGRAS = [
     ('### 2.3', 'quantidade_acoes_inferida', 'AD-005'),
     ('## 0.', 'versao_vigente_sem_linhas', 'AD-006'),
     ('### 1.1', 'Os tickers de U2 são corrigidos', 'AD-007'),
+    ('## 0.', 'Só demonstrações e cotações são', 'AD-011'),
 ]
 ITENS = (
     [f'RF-UNI-0{n}' for n in range(1, 6)]

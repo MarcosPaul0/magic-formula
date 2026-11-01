@@ -240,6 +240,8 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 8. API-08: WHEN recebe `POST /api/v1/screening-parameters/restore-defaults` THEN a API SHALL restaurar os padrões e responder `200`.
 9. API-09: The system SHALL ler os dados de `market-data` só pela facade do `index.ts`, por meio de um adapter que implementa o port `FundamentalsProvider`.
 10. API-10: WHEN o universo é calculado THEN o sistema SHALL registrar em log `asOf`, o número de elegíveis e de excluídas e a duração em ms.
+11. API-11: WHEN recebe `GET /api/v1/universe` THEN a API SHALL devolver em `reasons` os 12 motivos, com código e texto, mesmo os sem empresa.
+12. ARCH-08: `<context>.module.ts` SHALL poder importar `modules/<outro>/index.ts`, e controller, domínio e application SHALL continuar proibidos.
 
 **Independent Test**: Um teste de integração importa fixtures e lê o universo pelo endpoint em um SQLite temporário.
 
@@ -393,6 +395,8 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 | API-08 | P1: API | Design | Pending |
 | API-09 | P1: API | Design | Pending |
 | API-10 | P1: API | Design | Pending |
+| API-11 | P1: API (achado do Verifier) | Design | Pending |
+| ARCH-08 | P1: API (achado do Verifier) | Design | Pending |
 | CHK-01 | P1: Prova real e conferência (RNF-PRE-04) | Design | Pending |
 | CHK-02 | P1: Prova real e conferência (RNF-PRE-04) | Design | Pending |
 | CHK-03 | P1: Prova real e conferência (RNF-PRE-04) | Design | Pending |
@@ -411,7 +415,7 @@ Os dados reais de 2026-10-30 mostraram que aplicar o doc 03 ao pé da letra gera
 | TKR-06 | P1: Correção de tickers (AD-009) | Design | Pending |
 | WEB-14 | P1: Tela do universo (AD-010) | Design | Pending |
 
-**Coverage:** 99 total, 0 mapped to tasks, 99 unmapped (Tasks ainda não existe).
+**Coverage:** 102 total, 0 mapped to tasks, 102 unmapped (Tasks ainda não existe).
 
 ---
 

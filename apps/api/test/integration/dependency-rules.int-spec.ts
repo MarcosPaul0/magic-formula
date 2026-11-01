@@ -131,7 +131,7 @@ describe('ARCH-04 layer direction', () => {
 });
 
 describe('ARCH-05 cross-context imports', () => {
-  it('allows <context>.module.ts to import the index.ts of another context', async () => {
+  it('ARCH-08 allows <context>.module.ts to import the index.ts of another context', async () => {
     const outcome = await cruiseFixture('cross-context-index-from-module');
 
     expect(outcome.violatedRules).toEqual([]);

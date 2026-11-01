@@ -412,7 +412,7 @@ describe('RF-UNI-04 GET /api/v1/universe', () => {
     expect(response.body).toMatchObject({ code: 'SCREENING_NO_QUOTES' });
   });
 
-  it('UNI-21 returns the 12 reasons in order, with the text each excluded company carries', async () => {
+  it('API-11 returns the 12 reasons in order, with the text each excluded company carries', async () => {
     await seedCompany(THE_ELIGIBLE);
     for (const seed of ONE_COMPANY_PER_REASON) await seedCompany(seed);
 
