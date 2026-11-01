@@ -1243,10 +1243,10 @@ Proof: walk - relatório `conferencia-10-empresas.md` gerado pelo script e preen
 Proof: walk - relatório `conferencia-10-empresas.md` gerado pelo script e preenchido pelo usuário
 
 **C90** - WHEN a E2 termina THEN o doc 03 SHALL descrever as regras de AD-005 (§2.3), AD-006 (§0) e AD-007 (§1.1), marcadas como [Adaptação B3]. (DOC-01, AC 1)
-Proof: `grep -q 'quantidade_acoes_inferida' docs/requisitos/03-especificacao-dos-calculos.md && grep -q 'versao_vigente_sem_linhas' docs/requisitos/03-especificacao-dos-calculos.md && grep -q 'AD-007' docs/requisitos/03-especificacao-dos-calculos.md`
+Proof: `python3 -I .specs/features/e2-universo-indicadores/conferencia/confere-documentos.py doc-01`
 
 **C91** - WHEN a E2 termina THEN `07-rastreabilidade.md` SHALL mostrar o status de RF-UNI-01 a 05, RF-IND-01 a 04, RF-CFG-01, RNF-PRE-01, 03, 04 e RNF-QUA-01, 02. (DOC-02, AC 1)
-Proof: `grep -q 'RF-UNI-01 . E2 .*Implementado' docs/requisitos/07-rastreabilidade.md && grep -q 'RF-CFG-01 . E2 .*Implementado' docs/requisitos/07-rastreabilidade.md`
+Proof: `python3 -I .specs/features/e2-universo-indicadores/conferencia/confere-documentos.py doc-02`
 
 **C92** - The system SHALL ter cobertura ≥ 90% de linhas e branches em `domain/` de `screening` e nos novos arquivos de domínio de `market-data`. (DOC-03, AC 1)
 Proof: `sh -c "cd apps/api && pnpm exec vitest run --project unit --coverage"`
