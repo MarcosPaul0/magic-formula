@@ -92,4 +92,9 @@
 
 ## Handoff
 
-_vazio_
+- **Feature**: `e2-universo-indicadores`, branch `feat/screening-universo`, só local.
+- **Fase**: Execute; tarefas, achados do Verifier e mutações fechados.
+- **Pendente do usuário**: preencher `.specs/features/e2-universo-indicadores/conferencia-10-empresas.md` (valor de mercado da B3 e 2 ou 3 documentos no ENET) e reenviar `cad_cia_aberta.csv` em `/dados`.
+- **Próximo passo**: rodar `conferencia/calcula-diferencas.py`, depois `check_proofs.py e2-universo-indicadores --mutations .specs/features/e2-universo-indicadores/mutations.json`, `validate_verification.py e2-universo-indicadores`, distill de lições, e marcar RNF-PRE-04 em `07-rastreabilidade.md`.
+- **Bloqueio**: só C88, que falha de propósito até o preenchimento.
+- **Em aberto**: AD-004(a) pendente; teste intermitente `WEB-05 renders Inter` no E2E e falhas intermitentes em `data-import` da web sob carga, sem causa confirmada.

@@ -1,8 +1,8 @@
 # e2-universo-indicadores proofs
 
-**HEAD**: 3a59db4
+**HEAD**: d73b442
 **Tree**: clean
-**Result**: 103 pass, 0 fail; mutations 4 killed, 1 not
+**Result**: 105 pass, 1 fail; mutations 5 killed, 0 not
 
 | Check | Proof | Ran | Passed | Result |
 | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@
 | C18 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/return-on-capital.cal` | 3 | 3 | pass |
 | C19 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/return-on-capital.cal` | 2 | 2 | pass |
 | C20 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/return-on-capital.cal` | 4 | 4 | pass |
-| C21 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/market-cap.calculator` | 9 | 9 | pass |
+| C21 | `cd apps/api && pnpm exec vitest run src/modules/screening/domain/services/market-cap.calculator.spec.ts test/i` | 10 | 10 | pass |
 | C22 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/market-cap.calculator` | 4 | 4 | pass |
 | C23 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/policies/share-scale.policy.sp` | 4 | 4 | pass |
 | C24 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/policies/share-scale.policy.sp` | 4 | 4 | pass |
@@ -45,7 +45,7 @@
 | C37 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/policies/sector-exclusion.poli` | 15 | 15 | pass |
 | C38 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/universe-filter/regis` | 3 | 3 | pass |
 | C39 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/universe-filter/finan` | 2 | 2 | pass |
-| C40 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/liquidity.calculator.` | 8 | 8 | pass |
+| C40 | `cd apps/api && pnpm exec vitest run src/modules/screening/domain/services/liquidity.calculator.spec.ts test/in` | 10 | 10 | pass |
 | C41 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/universe-filter/finan` | 3 | 3 | pass |
 | C42 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/universe-filter/finan` | 2 | 2 | pass |
 | C43 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/universe-filter/finan` | 10 | 10 | pass |
@@ -69,7 +69,7 @@
 | C61 | `cd apps/web && pnpm exec vitest run src/features/ranking/pages/universe-page.test.tsx -t "WEB-01"` | 1 | 1 | pass |
 | C62 | `cd apps/web && pnpm exec vitest run src/features/ranking/components/eligible-companies-table.test.tsx -t "WEB-` | 6 | 6 | pass |
 | C63 | `cd apps/web && pnpm exec vitest run src/features/ranking/pages/universe-page.test.tsx -t "WEB-03"` | 2 | 2 | pass |
-| C64 | `cd apps/web && pnpm exec vitest run src/features/ranking/components/excluded-companies-table.test.tsx -t "WEB-` | 5 | 5 | pass |
+| C64 | `cd apps/web && pnpm exec vitest run src/features/ranking/components/excluded-companies-table.test.tsx -t "WEB-` | 7 | 7 | pass |
 | C65 | `cd apps/web && pnpm exec vitest run src/features/ranking/components/eligible-companies-table.test.tsx -t "WEB-` | 2 | 2 | pass |
 | C66 | `cd apps/web && pnpm exec vitest run src/features/ranking/pages/universe-page.test.tsx -t "WEB-06"` | 1 | 1 | pass |
 | C67 | `cd apps/web && pnpm exec vitest run src/features/ranking/pages/universe-page.test.tsx -t "WEB-07"` | 1 | 1 | pass |
@@ -92,11 +92,11 @@
 | C84 | `walk - real-universe-proof.ts sobre cópia de data/app.db, números registrados em real-proof.md` | - | - | pass (Walked) |
 | C85 | `walk - real-universe-proof.ts sobre cópia de data/app.db, números registrados em real-proof.md` | - | - | pass (Walked) |
 | C86 | `walk - real-universe-proof.ts sobre cópia de data/app.db, números registrados em real-proof.md` | - | - | pass (Walked) |
-| C87 | `walk - relatório conferencia-10-empresas.md gerado pelo script e preenchido pelo usuário` | - | - | pass (Walked) |
-| C88 | `walk - relatório conferencia-10-empresas.md gerado pelo script e preenchido pelo usuário` | - | - | pass (Walked) |
+| C87 | `f=.specs/features/e2-universo-indicadores/conferencia-10-empresas.md; test $(grep -c '^| EBIT LTM ' $f) -ge 10` | count unknown | - | pass |
+| C88 | `python3 -I .specs/features/e2-universo-indicadores/conferencia/calcula-diferencas.py` | count unknown | - | **fail** |
 | C89 | `walk - relatório conferencia-10-empresas.md gerado pelo script e preenchido pelo usuário` | - | - | pass (Walked) |
-| C90 | `grep -q 'quantidade_acoes_inferida' docs/requisitos/03-especificacao-dos-calculos.md && grep -q 'versao_vigent` | count unknown | - | pass |
-| C91 | `grep -q 'RF-UNI-01 . E2 .*Implementado' docs/requisitos/07-rastreabilidade.md && grep -q 'RF-CFG-01 . E2 .*Imp` | count unknown | - | pass |
+| C90 | `python3 -I .specs/features/e2-universo-indicadores/conferencia/confere-documentos.py doc-01` | count unknown | - | pass |
+| C91 | `python3 -I .specs/features/e2-universo-indicadores/conferencia/confere-documentos.py doc-02` | count unknown | - | pass |
 | C92 | `sh -c "cd apps/api && pnpm exec vitest run --project unit --coverage"` | 63 | - | pass |
 | C93 | `cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/infrastructure/gateways/cvm/cvm-com` | 8 | 8 | pass |
 | C94 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/universe-filter/regis` | 4 | 4 | pass |
@@ -105,6 +105,9 @@
 | C97 | `cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/policies/share-count-jump.poli` | 7 | 7 | pass |
 | C98 | `cd apps/web && pnpm exec vitest run src/features/ranking/components/eligible-companies-table.test.tsx -t "WEB-` | 1 | 1 | pass |
 | C99 | `cd apps/api && pnpm exec vitest run --project int test/integration/import-file.int-spec.ts -t "UNI-25"` | 1 | 1 | pass |
+| C100 | `cd apps/api && pnpm exec vitest run src/modules/market-data/domain/services/current-statement.selector.spec.ts` | 4 | 4 | pass |
+| C101 | `cd apps/api && pnpm exec vitest run --project int test/integration/universe-http.int-spec.ts -t "API-11"` | 1 | 1 | pass |
+| C102 | `cd apps/api && pnpm exec vitest run --project int test/integration/dependency-rules.int-spec.ts -t "ARCH-0[58]` | 7 | 7 | pass |
 | Build | `pnpm build` | - | - | pass |
 | Build | `pnpm typecheck` | - | - | pass |
 | Build | `pnpm lint` | - | - | pass |
@@ -115,7 +118,7 @@
 | Mutation | Location | Killed |
 | --- | --- | --- |
 | PIT-02/IND-04: DFP and prior ITR of ebitTtm stop filtering receivedAt <= asOf | `apps/api/src/modules/market-data/domain/services/trailing-twelve-months.calculator.ts:38` | yes |
-| IND-18: previous share count read from statements delivered after asOf | `apps/api/src/modules/market-data/domain/services/current-statement.selector.ts:45` | yes |
+| IND-18: previous share count read from statements delivered after asOf | `apps/api/src/modules/market-data/domain/services/current-statement.selector.ts:49` | yes |
 | UNI-11: sessions without a trade stop counting as zero in the liquidity average | `apps/api/src/modules/market-data/infrastructure/persistence/prisma-fundamentals.reader.ts:104` | yes |
-| IND-09: preferred treasury shares stop being subtracted from market cap | `apps/api/src/modules/market-data/infrastructure/persistence/prisma-fundamentals.reader.ts:64` | no |
-| PIT-05 edge: lookback loses the session at exactly maxSessionsWithoutTrade | `apps/api/src/modules/screening/application/queries/get-universe/get-universe.handler.ts:104` | yes |
+| IND-09: preferred treasury shares stop being subtracted from market cap | `apps/api/src/modules/market-data/infrastructure/persistence/prisma-fundamentals.reader.ts:64` | yes |
+| PIT-05 edge: lookback loses the session at exactly maxSessionsWithoutTrade | `apps/api/src/modules/screening/application/queries/get-universe/get-universe.handler.ts:109` | yes |

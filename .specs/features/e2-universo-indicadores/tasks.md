@@ -1234,7 +1234,7 @@ Proof: walk - `real-universe-proof.ts` sobre cópia de `data/app.db`, números r
 Proof: walk - `real-universe-proof.ts` sobre cópia de `data/app.db`, números registrados em `real-proof.md`
 
 **C87** - WHEN o script independente roda sobre `data/raw` THEN o relatório `conferencia-10-empresas.md` SHALL comparar EBIT LTM, imobilizado e dívida de 10 empresas, com diferença esperada de 0. (CHK-04, AC 1)
-Proof: `f=.specs/features/e2-universo-indicadores/conferencia-10-empresas.md; test $(grep -c '^| EBIT LTM ' $f) -ge 10 && test $(grep -c '^| Imobilizado (1.02.03) ' $f) -ge 10 && test $(grep -c '^| Empréstimos CP (2.01.04) ' $f) -ge 10 && grep -q 'Divergências entre o script e o sistema: \*\*0\*\*' $f && grep -q 'VM publicado pela B3 (usuário)' $f && grep -q '^## Valor de mercado publicado pela B3' $f && grep -q '^## Documentos conferidos no ENET' $f && grep -q 'Como preencher' $f`
+Proof: `f=.specs/features/e2-universo-indicadores/conferencia-10-empresas.md; test $(grep -c '^[|] EBIT LTM ' $f) -ge 10 && test $(grep -c '^[|] Imobilizado (1.02.03) ' $f) -ge 10 && test $(grep -c '^[|] Empréstimos CP (2.01.04) ' $f) -ge 10 && grep -q 'Divergências entre o script e o sistema: \*\*0\*\*' $f && grep -q 'VM publicado pela B3 (usuário)' $f && grep -q '^## Valor de mercado publicado pela B3' $f && grep -q '^## Documentos conferidos no ENET' $f && grep -q 'Como preencher' $f`
 
 **C88** - The report SHALL ter uma coluna de valor de mercado da B3 preenchida pelo usuário, com a diferença calculada e o limite de 1%. (CHK-05, AC 1)
 Proof: `python3 -I .specs/features/e2-universo-indicadores/conferencia/calcula-diferencas.py`
