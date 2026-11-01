@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Calcula a diferença do valor de mercado contra o que o usuário preencheu da B3 (CHK-05).
 
-  python3 -I conferencia/calcula-diferencas.py conferencia-10-empresas.md
+  python3 -I .specs/features/e2-universo-indicadores/conferencia/calcula-diferencas.py
+
+Sem argumento, usa o relatório desta feature; um caminho no argumento troca o relatório.
 
 Aprova com todas as linhas preenchidas e diferença < 1% em cada uma (RNF-PRE-04).
 Saída: 0 aprovado; 1 reprovado; 2 ainda falta preencher.
@@ -11,6 +13,7 @@ import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+RELATORIO = Path(__file__).resolve().parent.parent / 'conferencia-10-empresas.md'
 LIMITE_PERCENTUAL = Decimal(1)
 LINHA = re.compile(r'^\| (\S+) \| ([\d.,]+) \|(.*?)\|(.*?)\| (\d{4}-\d{2}-\d{2}) \|$')
 SECAO_B3 = '## Valor de mercado publicado pela B3'
@@ -56,7 +59,7 @@ def processa(texto):
 
 
 def main():
-    caminho = Path(sys.argv[1])
+    caminho = Path(sys.argv[1]) if len(sys.argv) > 1 else RELATORIO
     antes, secao, faltando, reprovados, total = processa(caminho.read_text(encoding='utf8'))
     if faltando:
         resultado, status, codigo = (

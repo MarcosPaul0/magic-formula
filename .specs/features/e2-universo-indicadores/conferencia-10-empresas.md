@@ -218,7 +218,7 @@ Limite: diferença menor que 1% em cada uma das 10 empresas (RNF-PRE-04, CHK-05)
 1. Acesse o site da B3: Market Data e Índices > Serviços de dados > Market Data > Consultas > Mercado à vista > "Valor de mercado das empresas listadas". Este caminho não foi testado por este script; se a página mudou, procure por esse título no site da B3.
 2. Baixe a posição de 2026-10-30. Se a página só oferece fechamento de mês, use outubro de 2026 e confira se é a mesma data.
 3. Na coluna "VM publicado pela B3 (usuário)", escreva o valor da empresa em reais, por exemplo `202.910.000.000,00`. A B3 publica por empresa, então KLBN11 é o total da Klabin. Se a planilha estiver em milhares, multiplique por 1.000.
-4. Rode `python3 -I conferencia/calcula-diferencas.py conferencia-10-empresas.md`. Ele escreve a coluna "Diferença" e o resultado.
+4. Na raiz do repositório, rode `python3 -I .specs/features/e2-universo-indicadores/conferencia/calcula-diferencas.py`. Ele escreve a coluna "Diferença" e o resultado.
 
 | Ticker | VM do sistema (R$) | VM publicado pela B3 (usuário) | Diferença | Data de referência |
 |---|---:|---:|---:|---|
@@ -233,7 +233,7 @@ Limite: diferença menor que 1% em cada uma das 10 empresas (RNF-PRE-04, CHK-05)
 | KLBN11 | 21.325.635.604,23 |  |  | 2026-10-30 |
 | EMBJ3 | 70.912.803.460,00 |  |  | 2026-10-30 |
 
-**Resultado:** aguardando o preenchimento.
+**Resultado:** aguardando o preenchimento de WEGE3, PETR4, VALE3, ABEV3, SUZB3, RENT3, GGBR4, RADL3, KLBN11, EMBJ3.
 
 ## Documentos conferidos no ENET (usuário)
 

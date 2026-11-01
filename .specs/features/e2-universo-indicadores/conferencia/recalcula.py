@@ -5,7 +5,7 @@ Independente do app: só biblioteca padrão, sem importar nada do sistema e sem 
 A saída do sistema entra só para comparar, por um JSON gerado pela prova:
 
   pnpm --filter api proof:universe --json /tmp/universo.json
-  python3 -I recalcula.py --raiz . --sistema /tmp/universo.json
+  python3 -I .specs/features/e2-universo-indicadores/conferencia/recalcula.py --raiz . --sistema /tmp/universo.json
 
 Fórmulas: doc 03 §2.1 (EBIT LTM), §2.2, §2.3 e §2.4. Só lê data/raw; escreve só o relatório.
 """
@@ -298,7 +298,7 @@ def parte_do_usuario(calculos, sistemas):
         '1. Acesse o site da B3: Market Data e Índices > Serviços de dados > Market Data > Consultas > Mercado à vista > "Valor de mercado das empresas listadas". Este caminho não foi testado por este script; se a página mudou, procure por esse título no site da B3.',
         f'2. Baixe a posição de {DATA_BASE}. Se a página só oferece fechamento de mês, use outubro de 2026 e confira se é a mesma data.',
         '3. Na coluna "VM publicado pela B3 (usuário)", escreva o valor da empresa em reais, por exemplo `202.910.000.000,00`. A B3 publica por empresa, então KLBN11 é o total da Klabin. Se a planilha estiver em milhares, multiplique por 1.000.',
-        '4. Rode `python3 -I conferencia/calcula-diferencas.py conferencia-10-empresas.md`. Ele escreve a coluna "Diferença" e o resultado.',
+        '4. Na raiz do repositório, rode `python3 -I .specs/features/e2-universo-indicadores/conferencia/calcula-diferencas.py`. Ele escreve a coluna "Diferença" e o resultado.',
         '',
         *tabela_b3(calculos, sistemas),
         '',
