@@ -113,13 +113,13 @@ Elegíveis com VM/PL > 8: LAVV3, WEGE3 e TFCO4, tratadas acima.
 ### Valores extremos que têm causa conhecida
 
 - **BRAP4, ROC 625,48.** É holding: EBIT de R$ 526 mi, quase todo de equivalência patrimonial, sobre capital tangível de cerca de R$ 1 mi. O número está certo pela fórmula, e a fórmula não serve bem a holdings.
-- **EY negativo.** AGRO3, JALL3, LWSA3, TUPY3 e USIM5 têm EBIT LTM ≤ 0 e seguem elegíveis, porque a marcação `ebit_negativo` é da E3 (spec, Out of Scope).
+- **EY negativo.** AGRO3, JALL3, LWSA3, OBTC3, TUPY3 e USIM5 têm EBIT LTM ≤ 0 e seguem elegíveis, porque a marcação `ebit_negativo` é da E3 (spec, Out of Scope). OBTC3 é o caso extremo: EBIT de −R$ 1,07 bi e ROC −1448,61.
 - **HAPV3, VM/PL 0,042.** Fica logo acima do limiar 0,03 e sem inferência. 475 mi de ações a R$ 4,20 dão R$ 2,0 bi; o PL é de R$ 48 bi.
 - **GFSA3 em `dados_desatualizados`.** Líquida (R$ 2,6 mi/dia), mas a última demonstração é de 31/03/2026, 213 dias antes da data-base, acima do limite de 200.
 
 ## Reimportação fora da prova
 
-A idempotência da importação é por hash do arquivo. Reimportar em `data/app.db` o mesmo `cad_cia_aberta.csv` já importado é ignorado (`SKIPPED`), e AD-009 só vale ali depois de um arquivo com hash novo. O cadastro é regravado pela CVM todo dia, então a próxima atualização resolve. A prova reimporta direto pela pipeline, só na cópia.
+A idempotência da importação é por hash do arquivo e versão do parser (UNI-25). Com o parser em `cvm-company@2`, reenviar em `data/app.db` o mesmo `cad_cia_aberta.csv` importado pela versão anterior importa o arquivo de novo, e AD-009 passa a valer ali. Só é ignorado (`SKIPPED`) o arquivo com o mesmo hash e a mesma versão. A prova reimporta direto pela pipeline, só na cópia, para regravar o cadastro e o FCA seja qual for o histórico da cópia.
 
 ## Como repetir
 

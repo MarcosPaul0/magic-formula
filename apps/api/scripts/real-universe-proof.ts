@@ -105,7 +105,10 @@ async function openApp(directory: string): Promise<OpenedApp> {
   return { app, baseUrl: `http://127.0.0.1:${String(port)}/api/v1` };
 }
 
-/** Direto na pipeline: o caso de uso pularia o arquivo já importado, porque o hash é o mesmo. */
+/**
+ * Direto na pipeline: o caso de uso pula o arquivo com o mesmo hash e a mesma versão do parser
+ * (UNI-25), e a prova regrava o cadastro e o FCA seja qual for o histórico da cópia.
+ */
 async function reimport(pipeline: ImportPipeline, fileName: string): Promise<number> {
   const prepared = await pipeline.prepare(join(RAW_DIRECTORY, fileName));
   if (!prepared.ok) throw prepared.error;
