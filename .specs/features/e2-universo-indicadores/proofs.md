@@ -1,6 +1,6 @@
 # e2-universo-indicadores proofs
 
-**HEAD**: 6596215
+**HEAD**: 0b34a08
 **Tree**: clean
 **Result**: 105 pass, 1 fail; mutations 5 killed, 0 not
 
@@ -92,7 +92,7 @@
 | C84 | `walk - real-universe-proof.ts sobre cópia de data/app.db, números registrados em real-proof.md` | - | - | pass (Walked) |
 | C85 | `walk - real-universe-proof.ts sobre cópia de data/app.db, números registrados em real-proof.md` | - | - | pass (Walked) |
 | C86 | `walk - real-universe-proof.ts sobre cópia de data/app.db, números registrados em real-proof.md` | - | - | pass (Walked) |
-| C87 | `f=.specs/features/e2-universo-indicadores/conferencia-10-empresas.md; test $(grep -c '^[|] EBIT LTM ' $f) -ge ` | count unknown | - | pass |
+| C87 | `sh .specs/features/e2-universo-indicadores/conferencia/verifica-relatorio.sh` | count unknown | - | pass |
 | C88 | `python3 -I .specs/features/e2-universo-indicadores/conferencia/calcula-diferencas.py` | count unknown | - | **fail** |
 | C89 | `walk - relatório conferencia-10-empresas.md gerado pelo script e preenchido pelo usuário` | - | - | pass (Walked) |
 | C90 | `python3 -I .specs/features/e2-universo-indicadores/conferencia/confere-documentos.py doc-01` | count unknown | - | pass |
