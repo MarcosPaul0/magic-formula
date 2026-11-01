@@ -23,8 +23,8 @@ DATA_BASE = '2026-10-30'
 JANELA_LIQUIDEZ = 42
 EMPRESAS = ['WEGE3', 'PETR4', 'VALE3', 'ABEV3', 'SUZB3', 'RENT3', 'GGBR4', 'RADL3', 'KLBN11', 'EMBJ3']
 OBSERVACAO = ['LAVV3']
-# Ajuste manual, conferido olhando quantidade × preço × patrimônio de cada empresa: estas informam
-# ações em milhares na composição do capital, e o arquivo não tem coluna de escala.
+# Premissa manual: estas informam ações em milhares na composição do capital, e o arquivo não tem
+# coluna de escala. A evidência sai no relatório (premissa_de_escala); só a B3 prova o valor.
 ACOES_EM_MILHARES = {'ABEV3', 'VALE3', 'EMBJ3'}
 MARCADOR = '<!-- preenchimento do usuário: o script preserva o texto abaixo desta linha -->'
 
@@ -195,6 +195,7 @@ def recalcula(raiz, ticker, precos):
     return {
         'ticker': ticker, 'cnpj': cnpj, 'doc': doc, 'escopo': escopo, 'termos': termos,
         'acoes': (on, pn), 'escala': escala, 'precos': (preco_on, preco_pn),
+        'patrimonio': conta_balanco(bpp, '2.03'),
         'valores': {
             'EBIT LTM': ebit,
             'Imobilizado (1.02.03)': conta_balanco(bpa, '1.02.03'),
@@ -329,14 +330,42 @@ Estas linhas não contam para a aprovação. Os números vêm dos ZIPs da CVM e 
 """
 
 
+def premissa_de_escala(calculos):
+    partes = [
+        '## Premissa de escala das ações',
+        '',
+        f'O script multiplica por 1.000 as ações de {", ".join(sorted(ACOES_EM_MILHARES))}. É uma premissa escolhida à mão, porque a composição do capital não tem coluna de escala. A evidência vem dos documentos oficiais: a quantidade da composição do capital do ITR/DFP, o fechamento do COTAHIST e o patrimônio líquido (conta 2.03). Sem o fator, o valor de mercado fica muito abaixo do patrimônio:',
+        '',
+        '| Ticker | Ações informadas | Preço | VM sem o fator | PL (2.03) | VM/PL sem o fator |',
+        '|---|---:|---:|---:|---:|---:|',
+    ]
+    for calculo in calculos:
+        if calculo['ticker'] not in ACOES_EM_MILHARES:
+            continue
+        on, pn = calculo['acoes']
+        preco_on, preco_pn = calculo['precos']
+        vm = on * (preco_on or preco_pn or 0) + pn * (preco_pn or preco_on or 0)
+        partes.append(
+            f"| {calculo['ticker']} | {inteiro(on + pn)} | {preco_on or preco_pn} | {reais(vm)} "
+            f"| {reais(calculo['patrimonio'])} | {vm / calculo['patrimonio']:.4f} |"
+        )
+    partes += [
+        '',
+        'A diferença 0 nessas três empresas **não prova AD-005 sozinha**: o script e o sistema partem da mesma leitura da escala, então concordar entre si não mostra que ela está certa. Quem prova é a comparação com o valor de mercado publicado pela B3, na seção de preenchimento abaixo.',
+        '',
+    ]
+    return partes
+
+
 def relatorio(calculos, sistemas, observados, divergencias, anterior):
     partes = [
         '# Conferência de 10 empresas (RNF-PRE-04)',
         '',
         '**Status: Aguardando o preenchimento do usuário**',
         '',
-        f'Data-base {DATA_BASE}. Gerado por `conferencia/recalcula.py`, que lê só os arquivos oficiais de `data/raw` e não usa o sistema nem `data/app.db`. A coluna Sistema vem de `GET /api/v1/universe` e da facade, gravados pela prova real. Valores em reais.',
+        f'Data-base {DATA_BASE}. Gerado por `conferencia/recalcula.py`, que lê os arquivos oficiais de `data/raw` e não usa o sistema nem `data/app.db`; a única entrada que não vem deles é a premissa de escala descrita abaixo. A coluna Sistema vem de `GET /api/v1/universe` e da facade, gravados pela prova real. Valores em reais.',
         '',
+        *premissa_de_escala(calculos),
         '## Contas da CVM e valor de mercado',
         '',
         f'Divergências entre o script e o sistema: **{len(divergencias)}**.',

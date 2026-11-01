@@ -2,7 +2,19 @@
 
 **Status: Aguardando o preenchimento do usuário**
 
-Data-base 2026-10-30. Gerado por `conferencia/recalcula.py`, que lê só os arquivos oficiais de `data/raw` e não usa o sistema nem `data/app.db`. A coluna Sistema vem de `GET /api/v1/universe` e da facade, gravados pela prova real. Valores em reais.
+Data-base 2026-10-30. Gerado por `conferencia/recalcula.py`, que lê os arquivos oficiais de `data/raw` e não usa o sistema nem `data/app.db`; a única entrada que não vem deles é a premissa de escala descrita abaixo. A coluna Sistema vem de `GET /api/v1/universe` e da facade, gravados pela prova real. Valores em reais.
+
+## Premissa de escala das ações
+
+O script multiplica por 1.000 as ações de ABEV3, EMBJ3, VALE3. É uma premissa escolhida à mão, porque a composição do capital não tem coluna de escala. A evidência vem dos documentos oficiais: a quantidade da composição do capital do ITR/DFP, o fechamento do COTAHIST e o patrimônio líquido (conta 2.03). Sem o fator, o valor de mercado fica muito abaixo do patrimônio:
+
+| Ticker | Ações informadas | Preço | VM sem o fator | PL (2.03) | VM/PL sem o fator |
+|---|---:|---:|---:|---:|---:|
+| VALE3 | 4.072.366 | 62.02 | 252.568.139,32 | 201.467.000.000,00 | 0.0013 |
+| ABEV3 | 15.452.795 | 14.6 | 225.610.807,00 | 88.893.165.000,00 | 0.0025 |
+| EMBJ3 | 711.833 | 99.62 | 70.912.803,46 | 19.830.679.000,00 | 0.0036 |
+
+A diferença 0 nessas três empresas **não prova AD-005 sozinha**: o script e o sistema partem da mesma leitura da escala, então concordar entre si não mostra que ela está certa. Quem prova é a comparação com o valor de mercado publicado pela B3, na seção de preenchimento abaixo.
 
 ## Contas da CVM e valor de mercado
 
