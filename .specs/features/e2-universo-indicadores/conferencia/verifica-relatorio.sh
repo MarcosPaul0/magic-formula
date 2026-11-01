@@ -1,0 +1,2 @@
+#!/bin/sh
+f=.specs/features/e2-universo-indicadores/conferencia-10-empresas.md; test $(grep -c '^[|] EBIT LTM ' $f) -ge 10 && test $(grep -c '^[|] Imobilizado (1.02.03) ' $f) -ge 10 && test $(grep -c '^[|] Empréstimos CP (2.01.04) ' $f) -ge 10 && grep -q 'Divergências entre o script e o sistema: \*\*0\*\*' $f && grep -q 'VM publicado pela B3 (usuário)' $f && grep -q '^## Valor de mercado publicado pela B3' $f && grep -q '^## Documentos conferidos no ENET' $f && grep -q 'Como preencher' $f
