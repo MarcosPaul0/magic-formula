@@ -5,6 +5,10 @@ import { NoQuotesError } from '../../../domain/errors/no-quotes.error.js';
 import type { ScreeningParametersRepository } from '../../../domain/repositories/screening-parameters.repository.js';
 import { UniverseCandidateFactory } from '../../../domain/services/universe-candidate.factory.js';
 import { UniverseFilter } from '../../../domain/services/universe-filter/universe.filter.js';
+import {
+  EXCLUSION_REASON_TEXTS,
+  EXCLUSION_REASONS,
+} from '../../../domain/value-objects/exclusion-reason.vo.js';
 import type { ScreeningParameters } from '../../../domain/value-objects/screening-parameters.vo.js';
 import type {
   EligibleCompany,
@@ -81,6 +85,7 @@ export class GetUniverseHandler {
       asOf: asOf.toString(),
       eligible: listing.eligible.map(toEligibleReadModel),
       excluded: listing.excluded.map(toExcludedReadModel),
+      reasons: EXCLUSION_REASONS.map((code) => ({ code, text: EXCLUSION_REASON_TEXTS[code] })),
     });
   }
 

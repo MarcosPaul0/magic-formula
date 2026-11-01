@@ -1,6 +1,10 @@
 import { useState } from 'react';
 
-import { type ExcludedCompanyDto, ExclusionReasonSchema } from '@mf/contracts';
+import {
+  type ExcludedCompanyDto,
+  type ExclusionReasonEntryDto,
+  ExclusionReasonSchema,
+} from '@mf/contracts';
 
 import { ALL_REASONS, filterByReason, type ReasonFilter } from '../lib/filter-by-reason';
 import { reasonOptions } from '../lib/reason-options';
@@ -102,12 +106,13 @@ function Pagination({ page, totalPages, onPageChange }: PaginationProps) {
 }
 
 type FilterProps = {
+  readonly reasons: readonly ExclusionReasonEntryDto[];
   readonly companies: readonly ExcludedCompanyDto[];
   readonly value: ReasonFilter;
   readonly onChange: (filter: ReasonFilter) => void;
 };
 
-function ReasonSelect({ companies, value, onChange }: FilterProps) {
+function ReasonSelect({ reasons, companies, value, onChange }: FilterProps) {
   return (
     <Select
       value={value}
@@ -123,7 +128,7 @@ function ReasonSelect({ companies, value, onChange }: FilterProps) {
         <SelectItem value={ALL_REASONS}>
           Todos os motivos ({formatInteger(companies.length)})
         </SelectItem>
-        {reasonOptions(companies).map(({ reason, text, count }) => (
+        {reasonOptions(reasons, companies).map(({ reason, text, count }) => (
           <SelectItem key={reason} value={reason}>
             {text} ({formatInteger(count)})
           </SelectItem>
@@ -133,10 +138,13 @@ function ReasonSelect({ companies, value, onChange }: FilterProps) {
   );
 }
 
-type Props = { readonly companies: readonly ExcludedCompanyDto[] };
+type Props = {
+  readonly companies: readonly ExcludedCompanyDto[];
+  readonly reasons: readonly ExclusionReasonEntryDto[];
+};
 
 /** WEB-04 e WEB-09: filtro por motivo e 50 empresas por página, sobre a lista já recebida. */
-export function ExcludedCompaniesTable({ companies }: Props) {
+export function ExcludedCompaniesTable({ companies, reasons }: Props) {
   const [filter, setFilter] = useState<ReasonFilter>(ALL_REASONS);
   const [page, setPage] = useState(1);
   const filtered = filterByReason(companies, filter);
@@ -146,6 +154,7 @@ export function ExcludedCompaniesTable({ companies }: Props) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <ReasonSelect
+        reasons={reasons}
         companies={companies}
         value={filter}
         onChange={(next) => {

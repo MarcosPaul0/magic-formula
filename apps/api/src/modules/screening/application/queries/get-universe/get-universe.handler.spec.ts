@@ -74,6 +74,9 @@ describe('RF-UNI-04 GetUniverseHandler', () => {
       ok: true,
       value: {
         asOf: '2026-10-30',
+        reasons: expect.arrayContaining([
+          { code: 'ev_nao_positivo', text: 'Valor da empresa zero ou negativo' },
+        ]) as unknown,
         eligible: [
           {
             cnpj: '07526557000100',

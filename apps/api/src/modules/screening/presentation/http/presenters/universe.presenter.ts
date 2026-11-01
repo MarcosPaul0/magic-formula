@@ -17,5 +17,6 @@ export function toUniverseResponse(universe: UniverseReadModel): UniverseRespons
       ticker: company.ticker ?? null,
       evidence: company.evidence.map((item) => ({ ...item })),
     })),
+    reasons: universe.reasons.map((reason) => ({ ...reason })),
   };
 }

@@ -1,10 +1,12 @@
-import type {
-  EligibleCompanyDto,
-  ExcludedCompanyDto,
-  ScreeningParameterDescription,
-  ScreeningParametersResponse,
-  ScreeningParameterValues,
-  UniverseResponse,
+import {
+  type EligibleCompanyDto,
+  type ExcludedCompanyDto,
+  type ExclusionReasonEntryDto,
+  ExclusionReasonSchema,
+  type ScreeningParameterDescription,
+  type ScreeningParametersResponse,
+  type ScreeningParameterValues,
+  type UniverseResponse,
 } from '@mf/contracts';
 
 const API = 'http://localhost:3000/api/v1';
@@ -52,6 +54,21 @@ export function anExcludedCompany(overrides: Partial<ExcludedCompanyDto> = {}): 
   };
 }
 
+const REASON_TEXTS_IN_TESTS: Partial<Record<ExclusionReasonEntryDto['code'], string>> = {
+  nao_listada: 'Empresa sem registro ativo na CVM',
+  baixa_liquidez: 'Liquidez abaixo do mínimo',
+  setor_financeiro: 'Setor financeiro, excluído pelo livro (p. 105)',
+  ev_nao_positivo: 'Valor da empresa zero ou negativo',
+};
+
+/** O catálogo de `reasons` como a API devolve; o texto dos outros motivos não importa aos testes. */
+export function aReasonCatalog(): readonly ExclusionReasonEntryDto[] {
+  return ExclusionReasonSchema.options.map((code) => ({
+    code,
+    text: REASON_TEXTS_IN_TESTS[code] ?? `Texto de ${code}`,
+  }));
+}
+
 /** Os totais acompanham as listas, como na API. */
 export function aUniverse(overrides: Partial<UniverseResponse> = {}): UniverseResponse {
   const eligible = overrides.eligible ?? [anEligibleCompany()];
@@ -62,6 +79,7 @@ export function aUniverse(overrides: Partial<UniverseResponse> = {}): UniverseRe
     ...overrides,
     eligible,
     excluded,
+    reasons: [...aReasonCatalog()],
   };
 }
 

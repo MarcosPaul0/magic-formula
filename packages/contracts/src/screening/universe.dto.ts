@@ -60,6 +60,12 @@ export const ExcludedCompanySchema = z.object({
   evidence: z.array(z.object({ label: z.string().min(1), value: z.string() })),
 });
 
+/** O catálogo dos 12 motivos, na ordem U1→U10: a tela oferece até os que não têm empresa (WEB-09). */
+export const ExclusionReasonEntrySchema = z.object({
+  code: ExclusionReasonSchema,
+  text: z.string().min(1),
+});
+
 /** API-01. */
 export const UniverseResponseSchema = z.object({
   asOf: LocalDateStringSchema,
@@ -69,9 +75,11 @@ export const UniverseResponseSchema = z.object({
   }),
   eligible: z.array(EligibleCompanySchema),
   excluded: z.array(ExcludedCompanySchema),
+  reasons: z.array(ExclusionReasonEntrySchema).length(ExclusionReasonSchema.options.length),
 });
 
 export type ExclusionReasonDto = z.infer<typeof ExclusionReasonSchema>;
+export type ExclusionReasonEntryDto = z.infer<typeof ExclusionReasonEntrySchema>;
 export type UniverseMarkerDto = z.infer<typeof UniverseMarkerSchema>;
 export type EligibleCompanyDto = z.infer<typeof EligibleCompanySchema>;
 export type ExcludedCompanyDto = z.infer<typeof ExcludedCompanySchema>;

@@ -33,8 +33,14 @@ export interface ExcludedCompanyReadModel {
   readonly evidence: readonly ExclusionEvidence[];
 }
 
+export interface ExclusionReasonEntryReadModel {
+  readonly code: ExclusionReason;
+  readonly text: string;
+}
+
 export interface UniverseReadModel {
   readonly asOf: string;
   readonly eligible: readonly EligibleCompanyReadModel[];
   readonly excluded: readonly ExcludedCompanyReadModel[];
+  readonly reasons: readonly ExclusionReasonEntryReadModel[];
 }

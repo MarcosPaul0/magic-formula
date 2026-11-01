@@ -28,7 +28,7 @@ function UniverseContent({ universe }: { readonly universe: UniverseResponse }) 
       </section>
       <section className="flex min-w-0 flex-col gap-4">
         <h2 className="text-title-md">Empresas excluídas</h2>
-        <ExcludedCompaniesTable companies={universe.excluded} />
+        <ExcludedCompaniesTable companies={universe.excluded} reasons={universe.reasons} />
       </section>
     </>
   );

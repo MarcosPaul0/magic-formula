@@ -39,11 +39,18 @@ const aResponse = {
   totals: { eligible: 1, excluded: 1 },
   eligible: [anEligible],
   excluded: [anExcluded],
+  reasons: ExclusionReasonSchema.options.map((code) => ({ code, text: `Texto de ${code}` })),
 };
 
 describe('API-01 universe contracts', () => {
   it('API-01 accepts a complete response', () => {
     expect(UniverseResponseSchema.safeParse(aResponse).success).toBe(true);
+  });
+
+  it('API-01 requires the 12 reasons in the catalog', () => {
+    const response = { ...aResponse, reasons: aResponse.reasons.slice(1) };
+
+    expect(UniverseResponseSchema.safeParse(response).success).toBe(false);
   });
 
   it('API-01 accepts a company without sector', () => {

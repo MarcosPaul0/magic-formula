@@ -46,6 +46,8 @@ export {
   type ExcludedCompanyDto,
   ExcludedCompanySchema,
   type ExclusionReasonDto,
+  type ExclusionReasonEntryDto,
+  ExclusionReasonEntrySchema,
   ExclusionReasonSchema,
   type UniverseMarkerDto,
   UniverseMarkerSchema,

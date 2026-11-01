@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { UniverseResponseSchema } from '@mf/contracts';
+import { ExclusionReasonSchema, UniverseResponseSchema } from '@mf/contracts';
 import { Cnpj, Ticker } from '@mf/shared-kernel';
 
 import {
@@ -233,6 +233,7 @@ describe('RF-UNI-04 GET /api/v1/universe', () => {
     expect(response.body).toEqual({
       asOf: '2026-10-30',
       totals: { eligible: 1, excluded: 1 },
+      reasons: expect.any(Array) as unknown,
       eligible: [
         {
           cnpj: cnpjFor(1),
@@ -409,6 +410,25 @@ describe('RF-UNI-04 GET /api/v1/universe', () => {
 
     expect(response.status).toBe(422);
     expect(response.body).toMatchObject({ code: 'SCREENING_NO_QUOTES' });
+  });
+
+  it('UNI-21 returns the 12 reasons in order, with the text each excluded company carries', async () => {
+    await seedCompany(THE_ELIGIBLE);
+    for (const seed of ONE_COMPANY_PER_REASON) await seedCompany(seed);
+
+    const response = await getUniverse(`?asOf=${LAST_SESSION}`);
+    const body = UniverseResponseSchema.parse(response.body);
+
+    expect(body.reasons.map(({ code }) => code)).toEqual(ExclusionReasonSchema.options);
+    expect(body.reasons).toContainEqual({
+      code: 'baixa_liquidez',
+      text: 'Liquidez abaixo do mínimo',
+    });
+    expect(body.excluded.length).toBeGreaterThan(0);
+    for (const company of body.excluded) {
+      const entry = body.reasons.find(({ code }) => code === company.reasonCode);
+      expect(entry?.text).toBe(company.reasonText);
+    }
   });
 
   it('UNI-26 measures resultado_recente from the empty current version', async () => {
