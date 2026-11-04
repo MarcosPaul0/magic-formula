@@ -33,6 +33,8 @@ export interface TickerActivity {
   readonly ticker: string;
   readonly specification: string;
   readonly lastClose: Decimal;
+  /** RF-IND-05: pregão de `lastClose`. */
+  readonly lastTradeDate: LocalDate;
   readonly sessionsSinceLastTrade: number;
   readonly averageVolume: Decimal;
   readonly averageQuantity: Decimal;

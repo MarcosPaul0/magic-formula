@@ -275,6 +275,32 @@ describe('Fundamentals reader', () => {
       expect(beyond).toMatchObject({ lastClose: undefined, sessionsSinceLastTrade: 5 });
     });
 
+    it('DET-02 reads the session date of the last trade of each ticker', async () => {
+      await records.saveQuotes([
+        aQuoteOf('WEGE3', '2026-10-27', { close: '46.16' }),
+        aQuoteOf('PETR4', '2026-10-28'),
+        aQuoteOf('PETR4', '2026-10-30'),
+      ]);
+      const reader = new PrismaFundamentalsReader(prisma);
+
+      const { tickerActivity } = await reader.read({
+        asOf: localDate('2026-10-29'),
+        liquidityWindowSessions: 42,
+        lookbackSessions: 42,
+      });
+
+      expect(
+        tickerActivity.map(({ ticker, lastClose, lastTradeDate }) => [
+          ticker,
+          lastClose.toString(),
+          lastTradeDate.toString(),
+        ]),
+      ).toEqual([
+        ['PETR4', '10', '2026-10-28'],
+        ['WEGE3', '46.16', '2026-10-27'],
+      ]);
+    });
+
     it('reads the last session up to a date', async () => {
       await records.saveQuotes([aQuoteOf('WEGE3', '2026-10-28'), aQuoteOf('WEGE3', '2026-10-30')]);
       const reader = new PrismaFundamentalsReader(prisma);
