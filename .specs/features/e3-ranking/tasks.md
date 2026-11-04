@@ -212,19 +212,19 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] RNK-01 coberto por teste nomeado com o ID
-- [ ] RNK-02 coberto por teste nomeado com o ID
-- [ ] RNK-03 coberto por teste nomeado com o ID
-- [ ] RNK-04 coberto por teste nomeado com o ID
-- [ ] RNK-05 coberto por teste nomeado com o ID
-- [ ] RNK-06 coberto por teste nomeado com o ID
-- [ ] RNK-07 coberto por teste nomeado com o ID
-- [ ] RNK-08 coberto por teste nomeado com o ID
-- [ ] RNK-09 coberto por teste nomeado com o ID
-- [ ] RNK-10 coberto por teste nomeado com o ID
-- [ ] RNK-11 coberto por teste nomeado com o ID
-- [ ] RNK-12 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] RNK-01 coberto por teste nomeado com o ID
+- [x] RNK-02 coberto por teste nomeado com o ID
+- [x] RNK-03 coberto por teste nomeado com o ID
+- [x] RNK-04 coberto por teste nomeado com o ID
+- [x] RNK-05 coberto por teste nomeado com o ID
+- [x] RNK-06 coberto por teste nomeado com o ID
+- [x] RNK-07 coberto por teste nomeado com o ID
+- [x] RNK-08 coberto por teste nomeado com o ID
+- [x] RNK-09 coberto por teste nomeado com o ID
+- [x] RNK-10 coberto por teste nomeado com o ID
+- [x] RNK-11 coberto por teste nomeado com o ID
+- [x] RNK-12 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
@@ -1341,7 +1341,7 @@ Proof: `grep -q '/ranking/comparacao' .claude/rules/frontend-react.md`
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes, proposta na pergunta de aprovação - user: "yes"
-**Dispatched:** Lote 1 (Phase 1, T1-T5) sent at HEAD 64a369d
+**Dispatched:** Lote 1 (Phase 1, T1-T5) sent at HEAD 64a369d; returned, HEAD 0c8d34b; Lote 2 (Phase 2, T6-T11) sent at HEAD 0c8d34b
 **Walked:** none
 
 ---
