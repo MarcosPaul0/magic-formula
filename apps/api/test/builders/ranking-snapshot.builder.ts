@@ -32,7 +32,9 @@ export interface RankedCompanyOptions extends Partial<Omit<RankedCompanyProps, '
 export function aRankedCompany(options: RankedCompanyOptions = {}): RankedCompany {
   const { finalPosition = 1, ...overrides } = options;
   const positions = overrides.positions ?? positionsAt(finalPosition);
-  const company = anEligibleCompany({ ticker: overrides.ticker ?? 'WEGE3' });
+  const ticker = overrides.ticker ?? 'WEGE3';
+  // Cada ticker é uma empresa: o CNPJ padrão sai do ticker.
+  const company = anEligibleCompany({ ticker, cnpj: `cnpj-${ticker}` });
   return RankedCompany.of({
     ticker: company.ticker,
     cnpj: company.cnpj,
