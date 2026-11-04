@@ -1,3 +1,4 @@
+import type { EbitTerm } from '../../domain/errors/missing-ebit-terms.error.js';
 import type { StatementType } from '../../domain/model/financial-statement.aggregate.js';
 import type { ShareClass } from '../../domain/model/ticker-listing.entity.js';
 
@@ -10,6 +11,8 @@ export interface CompanyTickerReadModel {
   readonly specification: string | undefined;
   /** PIT-05: indefinido quando o atraso passa de `maxSessionsWithoutTrade`. */
   readonly lastClose: string | undefined;
+  /** RF-IND-05: pregão do último negócio; indefinido se não foi cotado no período lido. */
+  readonly lastTradeDate: string | undefined;
   /** 0 se negociou no último pregão; indefinido se não foi cotado no período lido. */
   readonly sessionsSinceLastTrade: number | undefined;
   readonly averageVolume: string;
@@ -30,6 +33,34 @@ export interface StatementFiguresReadModel {
   readonly leaseLiabilities: string;
 }
 
+/** RF-IND-05: o ITR ou a DFP de onde veio um valor. */
+export interface StatementDocumentReadModel {
+  readonly type: StatementType;
+  readonly referenceDate: string;
+  readonly version: number;
+  readonly receivedAt: string;
+  readonly link: string;
+}
+
+/** Conta de origem de um valor, como a CVM a publica: texto de exibição, sem regra. */
+export interface FigureSourceReadModel {
+  readonly accountCode: string;
+  readonly description: string;
+  readonly value: string;
+  readonly document: StatementDocumentReadModel;
+}
+
+export interface EbitTermReadModel {
+  readonly term: EbitTerm;
+  readonly value: string;
+  readonly document: StatementDocumentReadModel;
+  readonly sources: readonly FigureSourceReadModel[];
+}
+
+export type FigureSourcesReadModel = Partial<
+  Record<keyof StatementFiguresReadModel, readonly FigureSourceReadModel[]>
+>;
+
 export interface CompanyStatementReadModel {
   readonly type: StatementType;
   readonly referenceDate: string;
@@ -40,9 +71,13 @@ export interface CompanyStatementReadModel {
   readonly link: string;
   readonly hasEmptyCurrentVersion: boolean;
   readonly ebitTtm: string | undefined;
+  /** Termos que formam `ebitTtm`; vazio quando falta algum. */
+  readonly ebitTerms: readonly EbitTermReadModel[];
   /** Termos do EBIT e contas de 03 §2.2 e §2.4 sem valor no escopo escolhido. */
   readonly missingFigures: readonly string[];
   readonly figures: StatementFiguresReadModel;
+  /** Só as contas com valor no escopo escolhido. */
+  readonly figureSources: FigureSourcesReadModel;
   readonly shares:
     { readonly commonOutstanding: string; readonly preferredOutstanding: string } | undefined;
   /** AD-010: total em circulação como informado na demonstração anterior que tem composição. */

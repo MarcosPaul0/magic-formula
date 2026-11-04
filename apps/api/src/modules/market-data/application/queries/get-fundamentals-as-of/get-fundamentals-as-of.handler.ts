@@ -9,10 +9,16 @@ import {
   CurrentStatementSelector,
   type SelectedStatement,
 } from '../../../domain/services/current-statement.selector.js';
-import { TrailingTwelveMonthsCalculator } from '../../../domain/services/trailing-twelve-months.calculator.js';
+import {
+  type EbitTermFacts,
+  type StatementDocument,
+  TrailingTwelveMonthsCalculator,
+} from '../../../domain/services/trailing-twelve-months.calculator.js';
 import type {
   StatementFacts,
+  StatementFigureLine,
   StatementFigureName,
+  StatementFigureSource,
 } from '../../../domain/value-objects/statement-facts.vo.js';
 import type {
   CompanyListing,
@@ -25,6 +31,10 @@ import type {
   CompanyFundamentalsReadModel,
   CompanyStatementReadModel,
   CompanyTickerReadModel,
+  EbitTermReadModel,
+  FigureSourceReadModel,
+  FigureSourcesReadModel,
+  StatementDocumentReadModel,
   StatementFiguresReadModel,
 } from '../../read-models/company-fundamentals.read-model.js';
 import type { GetFundamentalsAsOfQuery } from './get-fundamentals-as-of.query.js';
@@ -50,14 +60,75 @@ function groupBy<T>(items: readonly T[], keyOf: (item: T) => string): ReadonlyMa
   return groups;
 }
 
+/** Contas de 03 §2.2 a §2.4 lidas da demonstração escolhida. */
+const BALANCE_FIGURES = [
+  'currentAssets',
+  'cash',
+  'financialInvestments',
+  'currentLiabilities',
+  'currentLoans',
+  'nonCurrentLoans',
+  'fixedAssets',
+  'equity',
+  'minorityInterest',
+  'leaseLiabilities',
+] as const satisfies readonly (keyof StatementFiguresReadModel & StatementFigureName)[];
+
+function latestLine(
+  selected: SelectedStatement,
+  name: StatementFigureName,
+): StatementFigureLine | undefined {
+  return selected.statement.lines.find(
+    (line) =>
+      line.figure === name && line.scope === selected.scope && line.periodOrder === 'LATEST',
+  );
+}
+
+function documentOf(statement: StatementDocument): StatementDocumentReadModel {
+  return {
+    type: statement.type,
+    referenceDate: statement.referenceDate.toString(),
+    version: statement.version,
+    receivedAt: statement.receivedAt.toString(),
+    link: statement.link,
+  };
+}
+
+function sourcesOf(
+  sources: readonly StatementFigureSource[],
+  document: StatementDocumentReadModel,
+): readonly FigureSourceReadModel[] {
+  return sources.map(({ accountCode, description, value }) => ({
+    accountCode,
+    description,
+    value: value.toString(),
+    document,
+  }));
+}
+
+/** RF-IND-05: de onde vem cada conta, na mesma demonstração dos valores. */
+function figureSourcesOf(selected: SelectedStatement): FigureSourcesReadModel {
+  const document = documentOf(selected.statement);
+  const sources: { [name in keyof FigureSourcesReadModel]: FigureSourcesReadModel[name] } = {};
+  for (const name of BALANCE_FIGURES) {
+    const line = latestLine(selected, name);
+    if (line) sources[name] = sourcesOf(line.sources, document);
+  }
+  return sources;
+}
+
+function ebitTermOf(term: EbitTermFacts): EbitTermReadModel {
+  const document = documentOf(term.document);
+  return {
+    term: term.term,
+    value: term.value.toString(),
+    document,
+    sources: sourcesOf(term.sources, document),
+  };
+}
+
 function figuresOf(selected: SelectedStatement): StatementFiguresReadModel {
-  const figure = (name: StatementFigureName) =>
-    selected.statement.lines
-      .find(
-        (line) =>
-          line.figure === name && line.scope === selected.scope && line.periodOrder === 'LATEST',
-      )
-      ?.value.toString();
+  const figure = (name: StatementFigureName) => latestLine(selected, name)?.value.toString();
   return {
     currentAssets: figure('currentAssets'),
     cash: figure('cash'),
@@ -80,7 +151,7 @@ function statementOf(
   if (!selected) return undefined;
   const { statement, scope, hasEmptyCurrentVersion, currentVersionReceivedAt, previousShares } =
     selected;
-  const ebitTtm = TrailingTwelveMonthsCalculator.calculate({
+  const ebitTtm = TrailingTwelveMonthsCalculator.calculateWithTerms({
     current: statement,
     scope,
     statements,
@@ -95,12 +166,14 @@ function statementOf(
     currentVersionReceivedAt: currentVersionReceivedAt.toString(),
     link: statement.link,
     hasEmptyCurrentVersion,
-    ebitTtm: ebitTtm.ok ? ebitTtm.value.toString() : undefined,
+    ebitTtm: ebitTtm.ok ? ebitTtm.value.value.toString() : undefined,
+    ebitTerms: ebitTtm.ok ? ebitTtm.value.terms.map(ebitTermOf) : [],
     missingFigures: [
       ...(ebitTtm.ok ? [] : ebitTtm.error.missingTerms),
       ...REQUIRED_FIGURES.filter((name) => figures[name] === undefined),
     ],
     figures,
+    figureSources: figureSourcesOf(selected),
     shares: statement.shares && {
       commonOutstanding: statement.shares.commonOutstanding.toString(),
       preferredOutstanding: statement.shares.preferredOutstanding.toString(),
@@ -125,6 +198,7 @@ function tickerOf(
     market: listing.market,
     specification: activity?.specification,
     lastClose: hasRecentTrade ? activity.lastClose.toString() : undefined,
+    lastTradeDate: activity?.lastTradeDate.toString(),
     sessionsSinceLastTrade: activity?.sessionsSinceLastTrade,
     averageVolume: (activity?.averageVolume ?? Decimal.ZERO).toString(),
     averageQuantity: (activity?.averageQuantity ?? Decimal.ZERO).toString(),
