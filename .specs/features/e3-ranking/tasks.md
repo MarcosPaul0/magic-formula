@@ -311,8 +311,8 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] SNP-04 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] SNP-04 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
