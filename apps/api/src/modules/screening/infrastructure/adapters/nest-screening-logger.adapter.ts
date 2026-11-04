@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 
 import type {
+  RankingCalculatedLogEntry,
   ScreeningLogger,
   UniverseCalculatedLogEntry,
 } from '../../application/ports/screening-logger.port.js';
@@ -11,5 +12,9 @@ export class NestScreeningLogger implements ScreeningLogger {
 
   universeCalculated(entry: UniverseCalculatedLogEntry): void {
     this.logger.log({ msg: 'universo calculado', ...entry });
+  }
+
+  rankingCalculated(entry: RankingCalculatedLogEntry): void {
+    this.logger.log({ msg: 'ranking.calculated', ...entry });
   }
 }
