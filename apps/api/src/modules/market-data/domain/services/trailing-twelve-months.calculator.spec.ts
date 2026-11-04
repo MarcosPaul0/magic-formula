@@ -4,6 +4,7 @@ import { localDate } from '../../../../../test/builders/dates.js';
 import {
   aFigureLine,
   aStatementFacts,
+  decimal,
 } from '../../../../../test/builders/statement-facts.builder.js';
 import type { StatementFacts } from '../value-objects/statement-facts.vo.js';
 import { TrailingTwelveMonthsCalculator } from './trailing-twelve-months.calculator.js';
@@ -291,5 +292,140 @@ describe('RF-IND-01 TrailingTwelveMonthsCalculator', () => {
     const yearToDate = TrailingTwelveMonthsCalculator.yearToDate(WEG_ITR_2T26, 'CONSOLIDATED');
 
     expect(yearToDate?.toString()).toBe('3805395000');
+  });
+});
+
+describe('RF-IND-05 TrailingTwelveMonthsCalculator.calculateWithTerms', () => {
+  const ebitSource = (value: string, description = 'Resultado Antes do Resultado Financeiro') => [
+    { accountCode: '3.05', description, value: decimal(value) },
+  ];
+  const annual = aStatementFacts()
+    .annual('2025-12-31')
+    .withReceivedAt('2026-02-25')
+    .withLines(
+      aFigureLine({
+        periodStart: '2025-01-01',
+        periodEnd: '2025-12-31',
+        value: '7998741000',
+        sources: ebitSource('7998741000'),
+      }),
+    )
+    .build();
+  const quarterly = aStatementFacts()
+    .quarterly('2026-06-30')
+    .withVersion(2)
+    .withReceivedAt('2026-07-22')
+    .withLines(
+      aFigureLine({
+        periodStart: '2026-04-01',
+        periodEnd: '2026-06-30',
+        value: '1956643000',
+        sources: ebitSource('1956643000'),
+      }),
+      aFigureLine({
+        periodStart: '2026-01-01',
+        periodEnd: '2026-06-30',
+        value: '3805395000',
+        sources: ebitSource('3805395000'),
+      }),
+      aFigureLine({
+        periodOrder: 'PREVIOUS',
+        periodStart: '2025-01-01',
+        periodEnd: '2025-06-30',
+        value: '3965329000',
+        sources: ebitSource('3965329000'),
+      }),
+    )
+    .build();
+  const documentOf = (statement: StatementFacts) => ({
+    type: statement.type,
+    referenceDate: statement.referenceDate,
+    version: statement.version,
+    receivedAt: statement.receivedAt,
+    link: statement.link,
+  });
+  const withTerms = (current: StatementFacts, statements: readonly StatementFacts[]) =>
+    TrailingTwelveMonthsCalculator.calculateWithTerms({
+      current,
+      scope: 'CONSOLIDATED',
+      statements,
+      asOf: AS_OF,
+    });
+
+  it('DET-03 returns the three terms of a quarterly statement with document and accounts', () => {
+    const result = withTerms(quarterly, [quarterly, annual]);
+
+    expect(result.ok && result.value.value.toString()).toBe('7838807000');
+    expect(result.ok && result.value.terms).toEqual([
+      {
+        term: 'ebitYtd',
+        value: decimal('3805395000'),
+        document: documentOf(quarterly),
+        sources: ebitSource('3805395000'),
+      },
+      {
+        term: 'ebitAnnual',
+        value: decimal('7998741000'),
+        document: documentOf(annual),
+        sources: ebitSource('7998741000'),
+      },
+      {
+        term: 'ebitPreviousYtd',
+        value: decimal('3965329000'),
+        document: documentOf(quarterly),
+        sources: ebitSource('3965329000'),
+      },
+    ]);
+  });
+
+  it('DET-03 points the previous year term to the old quarterly statement when it is the source', () => {
+    const noComparative = aStatementFacts()
+      .quarterly('2026-06-30')
+      .withLines(aFigureLine({ value: '300', sources: ebitSource('300') }))
+      .build();
+    const previousYear = aStatementFacts()
+      .quarterly('2025-06-30')
+      .withReceivedAt('2025-07-22')
+      .withLines(
+        aFigureLine({
+          periodStart: '2025-01-01',
+          periodEnd: '2025-06-30',
+          value: '200',
+          sources: ebitSource('200', 'EBIT'),
+        }),
+      )
+      .build();
+
+    const result = withTerms(noComparative, [noComparative, annual, previousYear]);
+    const previousTerm = result.ok
+      ? result.value.terms.find(({ term }) => term === 'ebitPreviousYtd')
+      : undefined;
+
+    expect(previousTerm).toEqual({
+      term: 'ebitPreviousYtd',
+      value: decimal('200'),
+      document: documentOf(previousYear),
+      sources: ebitSource('200', 'EBIT'),
+    });
+  });
+
+  it('DET-03 returns the annual figure as the only term of an annual statement', () => {
+    const result = withTerms(annual, [annual]);
+
+    expect(result.ok && result.value.value.toString()).toBe('7998741000');
+    expect(result.ok && result.value.terms).toEqual([
+      {
+        term: 'ebitAnnual',
+        value: decimal('7998741000'),
+        document: documentOf(annual),
+        sources: ebitSource('7998741000'),
+      },
+    ]);
+  });
+
+  it('DET-03 reports the same missing terms as the plain calculation', () => {
+    const result = withTerms(quarterly, [quarterly]);
+
+    expect(result.ok ? 'calculated' : result.error.missingTerms).toEqual(['ebitAnnual']);
   });
 });
