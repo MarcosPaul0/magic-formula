@@ -469,9 +469,9 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] CMP-06 coberto por teste nomeado com o ID
-- [ ] CMP-07 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] CMP-06 coberto por teste nomeado com o ID
+- [x] CMP-07 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
