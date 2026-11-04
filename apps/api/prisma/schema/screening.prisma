@@ -16,3 +16,49 @@ model ScreeningParametersRow {
 
   @@map("screening_parameters")
 }
+
+// RF-RNK-03: snapshot imutável do ranking de uma data-base; não há rota de alteração (SNP-07).
+model RankingSnapshotRow {
+  id               String   @id
+  asOf             String   @map("as_of") // YYYY-MM-DD
+  algorithmVersion String   @map("algorithm_version")
+  contentHash      String   @map("content_hash")
+  parameters       String // JSON dos ScreeningParameters, decimais em string
+  universeSize     Int      @map("universe_size")
+  createdAt        DateTime @map("created_at")
+
+  companies RankedCompanyRow[]
+
+  // SNP-05: um snapshot por data-base e conteúdo.
+  @@unique([asOf, contentHash])
+  @@index([createdAt])
+  @@map("screening_ranking_snapshot")
+}
+
+// SNP-02: uma linha do snapshot; decimais em TEXT.
+model RankedCompanyRow {
+  snapshotId      String  @map("snapshot_id")
+  finalPosition   Int     @map("final_position")
+  ticker          String
+  cnpj            String
+  name            String
+  sector          String?
+  returnOnCapital String  @map("return_on_capital")
+  earningsYield   String  @map("earnings_yield")
+  rocPosition     Int     @map("roc_position")
+  eyPosition      Int     @map("ey_position")
+  combinedRank    Int     @map("combined_rank")
+  decile          Int
+  marketCap       String  @map("market_cap")
+  liquidity       String
+  markers         String // JSON: ["resultado_recente"]
+  isTopRanked     Boolean @map("is_top_ranked")
+  memory          String // JSON da CalculationMemory, decimais em string
+
+  snapshot RankingSnapshotRow @relation(fields: [snapshotId], references: [id])
+
+  @@id([snapshotId, finalPosition])
+  @@unique([snapshotId, ticker])
+  @@index([ticker])
+  @@map("screening_ranked_company")
+}

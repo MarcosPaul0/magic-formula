@@ -37,7 +37,11 @@ const PRIMARY_KEYS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** Tabelas de outros contextos, que continuam dentro da lista exata do banco. */
-const OTHER_CONTEXT_TABLES = ['screening_parameters'];
+const OTHER_CONTEXT_TABLES = [
+  'screening_parameters',
+  'screening_ranking_snapshot',
+  'screening_ranked_company',
+];
 
 const BUSINESS_TABLES = [
   'market_data_company',

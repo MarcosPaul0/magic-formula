@@ -171,6 +171,17 @@ describe('RF-RNK-03 CalculateRankingUseCase', () => {
     expect(events.published).toHaveLength(1);
   });
 
+  it('SNP-05 returns the snapshot a concurrent calculation saved between the lookup and the save', async () => {
+    await useCase.execute({ asOf: LAST_SESSION });
+    snapshots.isLookupBlind = true;
+
+    const result = await useCase.execute({ asOf: LAST_SESSION });
+
+    expect(result).toEqual({ ok: true, value: { snapshotId: 'snapshot-001', isReused: true } });
+    expect(snapshots.snapshots.map(({ id }) => id)).toEqual(['snapshot-001']);
+    expect(events.published).toHaveLength(1);
+  });
+
   it('SNP-06 creates a new snapshot when a parameter changes the content hash', async () => {
     await useCase.execute({ asOf: LAST_SESSION });
     await parameters.save(aScreeningParameters({ minDailyLiquidity: decimal('500000') }));

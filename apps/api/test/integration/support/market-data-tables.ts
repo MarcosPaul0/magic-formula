@@ -18,7 +18,12 @@ const OPERATIONAL_TABLES = [
   'market_data_upload_preview',
 ] as const;
 
-const SCREENING_TABLES = ['screening_parameters'] as const;
+// As linhas antes do cabeçalho: a chave estrangeira não deixa apagar o snapshot primeiro.
+const SCREENING_TABLES = [
+  'screening_parameters',
+  'screening_ranked_company',
+  'screening_ranking_snapshot',
+] as const;
 
 export type TableDump = Readonly<Record<string, readonly unknown[]>>;
 

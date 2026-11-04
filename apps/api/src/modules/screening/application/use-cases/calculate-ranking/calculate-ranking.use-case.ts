@@ -145,7 +145,7 @@ export class CalculateRankingUseCase {
     });
     // O ranker sempre devolve posições 1..n e um ticker por empresa: falhar aqui é bug.
     if (!created.ok) throw created.error;
-    await snapshots.save(created.value);
-    return { snapshot: created.value, isReused: false };
+    const stored = await snapshots.save(created.value);
+    return { snapshot: stored, isReused: stored.id !== created.value.id };
   }
 }
