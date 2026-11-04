@@ -403,10 +403,10 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] SNP-12 coberto por teste nomeado com o ID
-- [ ] SNP-13 coberto por teste nomeado com o ID
-- [ ] WEB-01 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] SNP-12 coberto por teste nomeado com o ID
+- [x] SNP-13 coberto por teste nomeado com o ID
+- [x] WEB-01 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
