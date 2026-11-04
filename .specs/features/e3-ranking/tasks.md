@@ -531,9 +531,9 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] SNP-12 coberto por teste nomeado com o ID
-- [ ] HIS-03 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] SNP-12 coberto por teste nomeado com o ID
+- [x] HIS-03 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

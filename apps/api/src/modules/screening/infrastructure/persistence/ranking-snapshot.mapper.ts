@@ -295,6 +295,8 @@ export const RankingSnapshotMapper = {
     };
   },
 
+  companyToDomain: storedCompany,
+
   /** As linhas voltam na ordem da posição final, como o agregado exige. */
   toDomain(
     snapshot: RankingSnapshotRecord,
