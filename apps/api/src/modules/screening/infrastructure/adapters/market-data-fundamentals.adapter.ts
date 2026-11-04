@@ -111,6 +111,7 @@ function toTickerFacts(ticker: CompanyTicker): TickerFacts {
 function toStatementFacts(statement: CompanyStatement): CompanyStatementFacts {
   const { figures, shares } = statement;
   return {
+    document: toDocument(statement),
     referenceDate: toDate(statement.referenceDate),
     currentVersionReceivedAt: toDate(statement.currentVersionReceivedAt),
     hasEmptyCurrentVersion: statement.hasEmptyCurrentVersion,

@@ -1,4 +1,4 @@
-import { Decimal } from '@mf/shared-kernel';
+import { Decimal, type LocalDate } from '@mf/shared-kernel';
 
 import { ShareScalePolicy } from '../policies/share-scale.policy.js';
 import {
@@ -32,13 +32,28 @@ export type MarketCapResult =
   | { readonly kind: 'no-shares' }
   | { readonly kind: 'no-price' };
 
-function mostLiquidPrice(
+/** DET-02: o ticker que deu o preço de uma classe. */
+export interface PricingQuote {
+  readonly ticker: string;
+  readonly price: Decimal;
+  readonly tradeDate: LocalDate | undefined;
+}
+
+export interface PricingQuotes {
+  readonly common: PricingQuote | undefined;
+  readonly preferred: PricingQuote | undefined;
+}
+
+function mostLiquidQuote(
   tickers: readonly TickerFacts[],
   shareClass: TickerFacts['shareClass'],
-): Decimal | undefined {
-  return tickers
-    .filter((ticker) => ticker.shareClass === shareClass && ticker.lastClose !== undefined)
-    .sort(byLiquidityThenTicker)[0]?.lastClose;
+): PricingQuote | undefined {
+  const priced = tickers
+    .filter((ticker) => ticker.shareClass === shareClass)
+    .sort(byLiquidityThenTicker)
+    .find((ticker) => ticker.lastClose !== undefined);
+  if (!priced?.lastClose) return undefined;
+  return { ticker: priced.ticker, price: priced.lastClose, tradeDate: priced.lastTradeDate };
 }
 
 function isMissingPriceOfHeldClass(shares: Decimal, price: Decimal | undefined): boolean {
@@ -50,13 +65,20 @@ export const MarketCapCalculator = {
   /** IND-09: preço de cada classe vem do ticker mais líquido com preço. */
   pricesFrom(tickers: readonly TickerFacts[]): MarketCapPrices {
     const eligible = tickers.filter(isEligibleShareTicker);
+    const quotes = MarketCapCalculator.quotesFrom(tickers);
     return {
-      commonPrice: mostLiquidPrice(eligible, 'ON'),
-      preferredPrice: mostLiquidPrice(eligible, 'PN'),
+      commonPrice: quotes.common?.price,
+      preferredPrice: quotes.preferred?.price,
       averageDailyQuantity: eligible
         .filter((ticker) => ticker.shareClass !== 'UNIT')
         .reduce((total, ticker) => total.plus(ticker.averageQuantity), Decimal.ZERO),
     };
+  },
+
+  /** IND-09, DET-02: o ticker mais líquido com preço em cada classe. */
+  quotesFrom(tickers: readonly TickerFacts[]): PricingQuotes {
+    const eligible = tickers.filter(isEligibleShareTicker);
+    return { common: mostLiquidQuote(eligible, 'ON'), preferred: mostLiquidQuote(eligible, 'PN') };
   },
 
   calculate(input: MarketCapInput): MarketCapResult {

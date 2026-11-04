@@ -50,6 +50,8 @@ export type FigureSourcesFacts = Partial<
 >;
 
 export interface CompanyStatementFacts {
+  /** RF-IND-05: o documento de onde vieram os valores; pode ser anterior à versão vigente (AD-006). */
+  readonly document: SourceDocumentFacts;
   readonly referenceDate: LocalDate;
   /** UNI-26: entrega da versão vigente, mesmo quando os valores vêm de uma demonstração anterior. */
   readonly currentVersionReceivedAt: LocalDate;

@@ -35,7 +35,13 @@ export interface GetUniverseDependencies {
 
 function toEligibleReadModel(company: EligibleCompany): EligibleCompanyReadModel {
   return {
-    ...company,
+    cnpj: company.cnpj,
+    name: company.name,
+    ticker: company.ticker,
+    sector: company.sector,
+    markers: company.markers,
+    isPurchaseBlocked: company.isPurchaseBlocked,
+    daysSinceResults: company.daysSinceResults,
     netWorkingCapital: company.netWorkingCapital.toString(),
     tangibleCapital: company.tangibleCapital.toString(),
     netDebt: company.netDebt.toString(),

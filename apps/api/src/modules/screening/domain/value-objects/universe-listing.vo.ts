@@ -1,7 +1,7 @@
 import type { Decimal } from '@mf/shared-kernel';
 
 import type { ExclusionEvidence, ExclusionReason } from './exclusion-reason.vo.js';
-import type { UniverseMarker } from './universe-candidate.vo.js';
+import type { CalculationProvenance, UniverseMarker } from './universe-candidate.vo.js';
 
 export interface EligibleCompany {
   readonly cnpj: string;
@@ -20,6 +20,7 @@ export interface EligibleCompany {
   readonly markers: readonly UniverseMarker[];
   readonly isPurchaseBlocked: boolean;
   readonly daysSinceResults: number;
+  readonly provenance: CalculationProvenance;
 }
 
 export interface ExcludedCompany {

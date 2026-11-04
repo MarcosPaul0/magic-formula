@@ -304,6 +304,18 @@ describe('RF-IND MarketDataFundamentalsAdapter', () => {
     });
   });
 
+  it('DET-01 translates the document the statement values came from', async () => {
+    const { statement } = await factsOf(COMPANY);
+
+    expect(statement?.document).toEqual({
+      type: 'QUARTERLY',
+      referenceDate: localDate('2026-06-30'),
+      version: 2,
+      receivedAt: localDate('2026-08-12'),
+      link: 'http://www.rad.cvm.gov.br/documento',
+    });
+  });
+
   it('DET-02 translates the session date of the last trade, keeping what is undefined', async () => {
     const { tickers } = await factsOf(COMPANY);
 
