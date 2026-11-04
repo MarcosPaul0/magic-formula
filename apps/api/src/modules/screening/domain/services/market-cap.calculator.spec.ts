@@ -20,6 +20,7 @@ function aTicker(overrides: Partial<TickerFacts> & Pick<TickerFacts, 'ticker'>):
     market: 'Bolsa',
     specification: undefined,
     lastClose: decimal('10'),
+    lastTradeDate: undefined,
     averageVolume: decimal('100'),
     averageQuantity: decimal('5'),
     ...overrides,

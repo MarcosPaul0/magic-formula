@@ -18,6 +18,7 @@ export function aStatementFacts(
     currentVersionReceivedAt: localDate('2026-08-12'),
     hasEmptyCurrentVersion: false,
     ebitTtm: decimal('300'),
+    ebitTerms: [],
     missingFigures: [],
     figures: {
       currentAssets: decimal('1000'),
@@ -31,6 +32,7 @@ export function aStatementFacts(
       minorityInterest: decimal('9'),
       leaseLiabilities: decimal('14'),
     },
+    figureSources: {},
     shares: { commonOutstanding: decimal('1000'), preferredOutstanding: decimal('0') },
     previousTotalShares: undefined,
     ...overrides,

@@ -1,4 +1,4 @@
-import type { Decimal } from '@mf/shared-kernel';
+import type { Decimal, LocalDate } from '@mf/shared-kernel';
 
 export type TickerShareClass = 'ON' | 'PN' | 'UNIT' | 'BDR';
 
@@ -11,6 +11,8 @@ export interface TickerFacts {
   readonly specification: string | undefined;
   /** Indefinido quando o ticker está sem preço (PIT-05). */
   readonly lastClose: Decimal | undefined;
+  /** RF-IND-05: pregão do último negócio; indefinido se o ticker não foi cotado no período lido. */
+  readonly lastTradeDate: LocalDate | undefined;
   readonly averageVolume: Decimal;
   readonly averageQuantity: Decimal;
 }

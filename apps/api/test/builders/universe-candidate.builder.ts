@@ -11,6 +11,7 @@ export function aTickerFacts(overrides: Partial<TickerFacts> = {}): TickerFacts 
     market: 'Bolsa',
     specification: 'ON      NM',
     lastClose: decimal('10'),
+    lastTradeDate: localDate('2026-10-30'),
     averageVolume: decimal('2000000'),
     averageQuantity: decimal('200000'),
     ...overrides,
