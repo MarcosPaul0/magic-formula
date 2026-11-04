@@ -108,8 +108,8 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] DET-01 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] DET-01 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
@@ -1341,7 +1341,7 @@ Proof: `grep -q '/ranking/comparacao' .claude/rules/frontend-react.md`
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes, proposta na pergunta de aprovação - user: "yes"
-**Dispatched:** Lote 1 (Phase 1, T1-T5) at HEAD pending-docs-commit
+**Dispatched:** Lote 1 (Phase 1, T1-T5) sent at HEAD 64a369d
 **Walked:** none
 
 ---

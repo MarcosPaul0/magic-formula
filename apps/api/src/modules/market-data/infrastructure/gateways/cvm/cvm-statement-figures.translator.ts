@@ -3,6 +3,7 @@ import { Decimal, type LocalDate } from '@mf/shared-kernel';
 import type {
   StatementFigureLine,
   StatementFigureName,
+  StatementFigureSource,
 } from '../../../domain/value-objects/statement-facts.vo.js';
 import type {
   StatementPeriodOrder,
@@ -34,6 +35,10 @@ const FIGURE_BY_ACCOUNT: ReadonlyMap<string, StatementFigureName> = new Map([
   ['2.03.09', 'minorityInterest'],
 ]);
 
+function toSource(row: CvmStatementRow): StatementFigureSource {
+  return { accountCode: row.accountCode, description: row.description, value: row.value };
+}
+
 function toFigureLine(row: CvmStatementRow, figure: StatementFigureName): StatementFigureLine {
   return {
     scope: row.scope,
@@ -42,6 +47,7 @@ function toFigureLine(row: CvmStatementRow, figure: StatementFigureName): Statem
     periodStart: row.periodStart,
     periodEnd: row.periodEnd,
     value: row.value,
+    sources: [toSource(row)],
   };
 }
 
@@ -64,8 +70,15 @@ function leaseLiabilityLines(rows: readonly CvmStatementRow[]): readonly Stateme
   return [...rowsByPeriod.values()].flatMap((periodRows) => {
     const [firstRow] = periodRows;
     if (!firstRow) return [];
-    const total = leaseLeaves(periodRows).reduce((sum, row) => sum.plus(row.value), Decimal.ZERO);
-    return [{ ...toFigureLine(firstRow, 'leaseLiabilities'), value: total }];
+    const leaves = leaseLeaves(periodRows);
+    const total = leaves.reduce((sum, row) => sum.plus(row.value), Decimal.ZERO);
+    return [
+      {
+        ...toFigureLine(firstRow, 'leaseLiabilities'),
+        value: total,
+        sources: leaves.map(toSource),
+      },
+    ];
   });
 }
 

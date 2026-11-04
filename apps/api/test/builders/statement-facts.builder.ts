@@ -6,6 +6,7 @@ import type {
   StatementFacts,
   StatementFigureLine,
   StatementFigureName,
+  StatementFigureSource,
 } from '../../src/modules/market-data/domain/value-objects/statement-facts.vo.js';
 import type {
   StatementPeriodOrder,
@@ -26,6 +27,7 @@ export interface FigureLineOptions {
   readonly periodStart?: string;
   readonly periodEnd?: string;
   readonly value?: string;
+  readonly sources?: readonly StatementFigureSource[];
 }
 
 export function aFigureLine(options: FigureLineOptions = {}): StatementFigureLine {
@@ -36,6 +38,7 @@ export function aFigureLine(options: FigureLineOptions = {}): StatementFigureLin
     periodStart: localDate(options.periodStart ?? '2026-01-01'),
     periodEnd: localDate(options.periodEnd ?? '2026-06-30'),
     value: decimal(options.value ?? '1000'),
+    sources: options.sources ?? [],
   };
 }
 

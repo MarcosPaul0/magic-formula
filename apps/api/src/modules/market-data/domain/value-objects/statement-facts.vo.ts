@@ -17,6 +17,13 @@ export type StatementFigureName =
   | 'minorityInterest'
   | 'leaseLiabilities';
 
+/** RF-IND-05: texto de exibição da conta de origem; nenhuma regra lê o código. */
+export interface StatementFigureSource {
+  readonly accountCode: string;
+  readonly description: string;
+  readonly value: Decimal;
+}
+
 export interface StatementFigureLine {
   readonly scope: StatementScope;
   readonly figure: StatementFigureName;
@@ -24,6 +31,8 @@ export interface StatementFigureLine {
   readonly periodStart: LocalDate;
   readonly periodEnd: LocalDate;
   readonly value: Decimal;
+  /** Contas que formam o valor: uma, ou uma por subconta no arrendamento (IND-14). */
+  readonly sources: readonly StatementFigureSource[];
 }
 
 export interface OutstandingShares {
