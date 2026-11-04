@@ -572,8 +572,8 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] EXP-06 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] EXP-06 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick

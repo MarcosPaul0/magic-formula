@@ -1,4 +1,5 @@
 export { type HealthResponse, HealthResponseSchema } from './common/health.dto.js';
+export { LEGAL_DISCLAIMER } from './common/legal-disclaimer.js';
 export {
   type ProblemDetails,
   ProblemDetailsSchema,
