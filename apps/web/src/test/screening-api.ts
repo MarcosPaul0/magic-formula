@@ -4,6 +4,8 @@ import {
   type ExclusionReasonEntryDto,
   ExclusionReasonSchema,
   type RankedCompanyDto,
+  type RankingSnapshotDto,
+  type RankingSnapshotSummaryDto,
   type ScreeningParameterDescription,
   type ScreeningParametersResponse,
   type ScreeningParameterValues,
@@ -225,4 +227,52 @@ export function aRankedCompany(overrides: Partial<RankedCompanyDto> = {}): Ranke
     memory: { accounts: [], prices: [], ebitTerms: [], steps: [], positions },
     ...overrides,
   };
+}
+
+export const rankingUrls = {
+  snapshots: `${API}/ranking-snapshots`,
+  latest: `${API}/ranking-snapshots/latest`,
+  snapshot: (id: string) => `${API}/ranking-snapshots/${id}`,
+};
+
+export function aRankingSnapshotSummary(
+  overrides: Partial<RankingSnapshotSummaryDto> = {},
+): RankingSnapshotSummaryDto {
+  return {
+    id: 'snapshot-1',
+    asOf: '2026-10-30',
+    createdAt: '2026-10-31T13:00:00.000Z',
+    algorithmVersion: '1.0.0',
+    universeSize: 1,
+    ...overrides,
+  };
+}
+
+/** O tamanho do universo acompanha as linhas, como na API. */
+export function aRankingSnapshot(overrides: Partial<RankingSnapshotDto> = {}): RankingSnapshotDto {
+  const companies = overrides.companies ?? [aRankedCompany()];
+  return {
+    ...aRankingSnapshotSummary(),
+    contentHash: 'a'.repeat(64),
+    parameters: someParameters(),
+    universeSize: companies.length,
+    ...overrides,
+    companies,
+  };
+}
+
+/** `count` linhas em ordem de posição final; as 30 primeiras no Top 30. */
+export function rankedCompanies(count: number): RankedCompanyDto[] {
+  return Array.from({ length: count }, (_, index) => {
+    const position = index + 1;
+    const ticker = `EMP${String(position).padStart(2, '0')}3`;
+    return aRankedCompany({
+      ticker,
+      cnpj: String(position).padStart(14, '0'),
+      name: `Empresa ${String(position)} SA`,
+      finalPosition: position,
+      combinedRank: position + 1,
+      isTopRanked: position <= 30,
+    });
+  });
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DataStatusResponseSchema } from '@mf/contracts';
 
-import { apiRequest, apiSend } from './api-client';
+import { apiRequest, apiRequestWithStatus, apiSend } from './api-client';
 
 import { server } from '@/test/msw-server';
 
@@ -78,5 +78,18 @@ describe('apiSend', () => {
     await expect(
       apiSend('/api/v1/data-imports/status', { method: 'DELETE' }),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe('apiRequestWithStatus', () => {
+  it('returns the HTTP status with the body validated by the schema', async () => {
+    server.use(http.get(STATUS_URL, () => HttpResponse.json(STATUS, { status: 201 })));
+
+    const response = await apiRequestWithStatus(
+      '/api/v1/data-imports/status',
+      DataStatusResponseSchema,
+    );
+
+    expect(response).toEqual({ status: 201, body: STATUS });
   });
 });

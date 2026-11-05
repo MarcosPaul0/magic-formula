@@ -1,12 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { UniverseResponseSchema } from '@mf/contracts';
+import {
+  RankingSnapshotListSchema,
+  RankingSnapshotSchema,
+  UniverseResponseSchema,
+} from '@mf/contracts';
 
-import { universeKeys } from './query-keys';
+import { rankingKeys, universeKeys } from './query-keys';
 
 import { apiRequest } from '@/lib/api-client';
 
 const UNIVERSE_URL = '/api/v1/universe';
+export const RANKING_SNAPSHOTS_URL = '/api/v1/ranking-snapshots';
+export const LATEST_SNAPSHOT = 'latest';
 
 /** API-01 e API-02: sem `asOf`, a API usa o último pregão importado. */
 export function useUniverse(asOf: string | undefined) {
@@ -14,5 +20,25 @@ export function useUniverse(asOf: string | undefined) {
   return useQuery({
     queryKey: universeKeys.byAsOf(asOf),
     queryFn: () => apiRequest(`${UNIVERSE_URL}${query}`, UniverseResponseSchema),
+  });
+}
+
+/** SNP-12: do mais recente para o mais antigo. */
+export function useRankingSnapshots() {
+  return useQuery({
+    queryKey: rankingKeys.list(),
+    queryFn: () => apiRequest(RANKING_SNAPSHOTS_URL, RankingSnapshotListSchema),
+  });
+}
+
+/** WEB-01: um snapshot pelo id ou o mais recente (`latest`). */
+export function useRankingSnapshot(idOrLatest: string) {
+  return useQuery({
+    queryKey: rankingKeys.snapshot(idOrLatest),
+    queryFn: () =>
+      apiRequest(
+        `${RANKING_SNAPSHOTS_URL}/${encodeURIComponent(idOrLatest)}`,
+        RankingSnapshotSchema,
+      ),
   });
 }
