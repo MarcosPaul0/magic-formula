@@ -705,12 +705,12 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] CMP-06 coberto por teste nomeado com o ID
-- [ ] CMP-07 coberto por teste nomeado com o ID
-- [ ] EXP-01 coberto por teste nomeado com o ID
-- [ ] EXP-02 coberto por teste nomeado com o ID
-- [ ] EXP-08 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] CMP-06 coberto por teste nomeado com o ID
+- [x] CMP-07 coberto por teste nomeado com o ID
+- [x] EXP-01 coberto por teste nomeado com o ID
+- [x] EXP-02 coberto por teste nomeado com o ID
+- [x] EXP-08 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

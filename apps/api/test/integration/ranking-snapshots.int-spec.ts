@@ -1,10 +1,13 @@
+import ExcelJS from 'exceljs';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   CompanyCalculationSchema,
+  LEGAL_DISCLAIMER,
   PositionHistorySchema,
   ProblemDetailsSchema,
+  RankingComparisonSchema,
   type RankingSnapshotDto,
   RankingSnapshotListSchema,
   RankingSnapshotSchema,
@@ -526,6 +529,147 @@ describe('RF-RNK-03 /api/v1/ranking-snapshots', () => {
         },
       ]);
       expect(gamma?.finalPosition).toBe(2);
+    });
+  });
+  describe('comparison and export', () => {
+    const GAMMA: CompanySeed = { number: 3, name: 'Gama SA', ticker: 'GAMA3', ebit: '250000000' };
+
+    /** "para" ganha GAMA3 e passa BETA3 a EBIT negativo: uma entrada e uma saída do Top 30. */
+    async function fromAndTo(): Promise<readonly [RankingSnapshotDto, RankingSnapshotDto]> {
+      await seedAll();
+      const from = RankingSnapshotSchema.parse((await calculate({ asOf: LAST_SESSION })).body);
+      await seedCompany(GAMMA);
+      const [, beta] = COMPANIES;
+      if (!beta) throw new Error('seed sem empresas');
+      await seedStatement(
+        { ...beta, ebit: '-100000000' },
+        { version: 2, receivedAt: LAST_SESSION },
+      );
+      const to = RankingSnapshotSchema.parse((await calculate({ asOf: LAST_SESSION })).body);
+      return [from, to];
+    }
+
+    const binary = (
+      response: request.Response,
+      callback: (error: Error | null, body: Buffer) => void,
+    ) => {
+      const chunks: Buffer[] = [];
+      response.on('data', (chunk: Buffer) => chunks.push(chunk));
+      response.on('end', () => {
+        callback(null, Buffer.concat(chunks));
+      });
+    };
+
+    it('CMP-07 returns the entries, exits and movers computed by the API', async () => {
+      const [from, to] = await fromAndTo();
+
+      const response = await api().get(`${SNAPSHOTS}/compare?from=${from.id}&to=${to.id}`);
+
+      expect(response.status).toBe(200);
+      const comparison = RankingComparisonSchema.parse(response.body);
+      const alfa = { cnpj: cnpjFor(1), ticker: 'ALFA3', name: 'Alfa SA' };
+      const beta = { cnpj: cnpjFor(2), ticker: 'BETA3', name: 'Beta SA' };
+      const gamma = { cnpj: cnpjFor(3), ticker: 'GAMA3', name: 'Gama SA' };
+      expect(comparison).toEqual({
+        from: expect.objectContaining({ id: from.id, asOf: LAST_SESSION }) as unknown,
+        to: expect.objectContaining({ id: to.id, asOf: LAST_SESSION }) as unknown,
+        enteredTopRanked: [{ ...gamma, fromPosition: null, toPosition: 2 }],
+        leftTopRanked: [{ ...beta, fromPosition: 2, toPosition: 3 }],
+        movers: [
+          { ...beta, fromPosition: 2, toPosition: 3, variation: -1 },
+          { ...alfa, fromPosition: 1, toPosition: 1, variation: 0 },
+        ],
+        onlyInFrom: { asOf: LAST_SESSION, companies: [] },
+        onlyInTo: {
+          asOf: LAST_SESSION,
+          companies: [{ ...gamma, fromPosition: null, toPosition: 2 }],
+        },
+      });
+    });
+
+    it('CMP-06 answers 404 in Problem Details when one of the snapshots does not exist', async () => {
+      const [from] = await fromAndTo();
+
+      const missingTo = await api().get(`${SNAPSHOTS}/compare?from=${from.id}&to=nao-existe`);
+      const missingFrom = await api().get(`${SNAPSHOTS}/compare?from=nao-existe&to=${from.id}`);
+
+      for (const response of [missingTo, missingFrom]) {
+        expect(response.status).toBe(404);
+        expect(response.headers['content-type']).toContain('application/problem+json');
+        expect(ProblemDetailsSchema.parse(response.body)).toMatchObject({
+          code: 'RANKING_SNAPSHOT_NOT_FOUND',
+          detail: 'O ranking nao-existe não existe. Escolha outro na lista de rankings.',
+        });
+      }
+    });
+
+    it('CMP-06 answers 400 when a snapshot id is missing from the query', async () => {
+      const response = await api().get(`${SNAPSHOTS}/compare?from=abc`);
+
+      expect(response.status).toBe(400);
+      expect(response.headers['content-type']).toContain('application/problem+json');
+    });
+
+    it('EXP-01 downloads ranking-AAAA-MM-DD.csv with the disclaimer and the rows', async () => {
+      const [, to] = await fromAndTo();
+
+      const response = await api().get(`${SNAPSHOTS}/${to.id}/export?format=csv`);
+
+      expect(response.status).toBe(200);
+      expect(response.headers['content-type']).toBe('text/csv; charset=utf-8');
+      expect(response.headers['content-disposition']).toBe(
+        'attachment; filename="ranking-2026-10-30.csv"',
+      );
+      const lines = response.text.replace(/^\uFEFF/, '').split(/\r?\n/);
+      expect(lines[0]).toContain(LEGAL_DISCLAIMER);
+      const tickers = ['ALFA3', 'GAMA3', 'BETA3'].map((ticker) =>
+        lines.findIndex((line) => line.includes(ticker)),
+      );
+      expect(tickers.every((index) => index > 0)).toBe(true);
+      expect([...tickers].sort((left, right) => left - right)).toEqual(tickers);
+    });
+
+    it('EXP-02 downloads ranking-AAAA-MM-DD.xlsx with the Ranking and Parâmetros sheets', async () => {
+      const [, to] = await fromAndTo();
+
+      const response = await api()
+        .get(`${SNAPSHOTS}/${to.id}/export?format=xlsx`)
+        .buffer(true)
+        .parse(binary);
+
+      expect(response.status).toBe(200);
+      expect(response.headers['content-type']).toBe(
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+      expect(response.headers['content-disposition']).toBe(
+        'attachment; filename="ranking-2026-10-30.xlsx"',
+      );
+      const body: unknown = response.body;
+      if (!Buffer.isBuffer(body)) throw new Error('a exportação não devolveu um arquivo');
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(new Uint8Array(body).buffer);
+      expect(workbook.worksheets.map(({ name }) => name)).toEqual(['Ranking', 'Parâmetros']);
+      expect(workbook.getWorksheet('Ranking')?.getCell('A1').value).toBe(LEGAL_DISCLAIMER);
+    });
+
+    it.each(['pdf', 'CSV', ''])(
+      'EXP-08 answers 400 in Problem Details for the format %s',
+      async (format) => {
+        const [, to] = await fromAndTo();
+
+        const response = await api().get(`${SNAPSHOTS}/${to.id}/export?format=${format}`);
+
+        expect(response.status).toBe(400);
+        expect(response.headers['content-type']).toContain('application/problem+json');
+        expect(ProblemDetailsSchema.parse(response.body)).toMatchObject({ status: 400 });
+      },
+    );
+
+    it('EXP-08 answers 404 when exporting an unknown snapshot', async () => {
+      const response = await api().get(`${SNAPSHOTS}/nao-existe/export?format=csv`);
+
+      expect(response.status).toBe(404);
+      expect(response.body).toMatchObject({ code: 'RANKING_SNAPSHOT_NOT_FOUND' });
     });
   });
 });
