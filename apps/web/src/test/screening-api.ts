@@ -3,6 +3,7 @@ import {
   type ExcludedCompanyDto,
   type ExclusionReasonEntryDto,
   ExclusionReasonSchema,
+  type RankedCompanyDto,
   type ScreeningParameterDescription,
   type ScreeningParametersResponse,
   type ScreeningParameterValues,
@@ -197,5 +198,31 @@ export function someParameters(
         reference,
       }),
     ),
+  };
+}
+
+/** Uma linha do snapshot com a memória mínima que o contrato aceita. */
+export function aRankedCompany(overrides: Partial<RankedCompanyDto> = {}): RankedCompanyDto {
+  const positions = {
+    rocPosition: 1,
+    eyPosition: 1,
+    combinedRank: 2,
+    finalPosition: 1,
+    decile: 1,
+  };
+  return {
+    ...positions,
+    ticker: 'WEGE3',
+    cnpj: '84429695000111',
+    name: 'WEG SA',
+    sector: 'Bens Industriais',
+    returnOnCapital: '0.3',
+    earningsYield: '0.15',
+    marketCap: '2040000000',
+    liquidity: '2000000.5',
+    markers: [],
+    isTopRanked: true,
+    memory: { accounts: [], prices: [], ebitTerms: [], steps: [], positions },
+    ...overrides,
   };
 }
