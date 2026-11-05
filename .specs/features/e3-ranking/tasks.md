@@ -1000,9 +1000,9 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] WEB-20 coberto por teste nomeado com o ID
-- [ ] LEG-01 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter e2e test`
+- [x] WEB-20 coberto por teste nomeado com o ID
+- [x] LEG-01 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter e2e test`
 
 **Tests**: e2e
 **Gate**: full
