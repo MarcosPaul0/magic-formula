@@ -1021,8 +1021,8 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] DOC-01 conferido pela prova da Checks
-- [ ] Gate passa: `pnpm verify`
+- [x] DOC-01 conferido pela prova da Checks
+- [x] Gate passa: `pnpm verify`
 
 **Tests**: none
 **Gate**: build
