@@ -3,6 +3,10 @@ const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   timeStyle: 'short',
   timeZone: 'America/Sao_Paulo',
 });
+const instantDateFormatter = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'short',
+  timeZone: 'America/Sao_Paulo',
+});
 const integerFormatter = new Intl.NumberFormat('pt-BR');
 const moneyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const percentFormatter = new Intl.NumberFormat('pt-BR', {
@@ -29,6 +33,11 @@ export function formatDate(isoDate: string): string {
 /** Instante técnico, como `importedAt`, no fuso da B3. */
 export function formatDateTime(isoInstant: string): string {
   return dateTimeFormatter.format(new Date(isoInstant));
+}
+
+/** O dia de um instante técnico, como o `createdAt` de um snapshot, no fuso da B3. */
+export function formatDateOfInstant(isoInstant: string): string {
+  return instantDateFormatter.format(new Date(isoInstant));
 }
 
 export function formatInteger(value: number): string {

@@ -36,6 +36,8 @@ export function useRankingSnapshots() {
 export function useRankingSnapshot(idOrLatest: string) {
   return useQuery({
     queryKey: rankingKeys.snapshot(idOrLatest),
+    // SNP-07: um snapshot pelo id nunca muda; só o `latest` pode apontar para outro.
+    staleTime: idOrLatest === LATEST_SNAPSHOT ? 0 : Infinity,
     queryFn: () =>
       apiRequest(
         `${RANKING_SNAPSHOTS_URL}/${encodeURIComponent(idOrLatest)}`,

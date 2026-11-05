@@ -904,15 +904,15 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] WEB-01 coberto por teste nomeado com o ID
-- [ ] WEB-11 coberto por teste nomeado com o ID
-- [ ] WEB-13 coberto por teste nomeado com o ID
-- [ ] WEB-14 coberto por teste nomeado com o ID
-- [ ] WEB-15 coberto por teste nomeado com o ID
-- [ ] WEB-16 coberto por teste nomeado com o ID
-- [ ] WEB-17 coberto por teste nomeado com o ID
-- [ ] WEB-21 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] WEB-01 coberto por teste nomeado com o ID
+- [x] WEB-11 coberto por teste nomeado com o ID
+- [x] WEB-13 coberto por teste nomeado com o ID
+- [x] WEB-14 coberto por teste nomeado com o ID
+- [x] WEB-15 coberto por teste nomeado com o ID
+- [x] WEB-16 coberto por teste nomeado com o ID
+- [x] WEB-17 coberto por teste nomeado com o ID
+- [x] WEB-21 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick

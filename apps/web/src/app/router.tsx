@@ -30,6 +30,13 @@ export const appRoutes: RouteObject[] = [
         },
       },
       {
+        path: 'ranking',
+        lazy: async () => {
+          const { RankingPage } = await import('@/features/ranking');
+          return { Component: RankingPage };
+        },
+      },
+      {
         path: 'configuracoes',
         lazy: async () => {
           const { SettingsPage } = await import('@/features/settings');
