@@ -44,6 +44,11 @@ export function formatInteger(value: number): string {
   return integerFormatter.format(value);
 }
 
+/** Quantidade decimal da API, como ações em circulação (`"4196317270"`), em `4.196.317.270`. */
+export function formatQuantity(value: string): string {
+  return formatDecimal(integerFormatter, value);
+}
+
 /** Decimal da API (`"1234.5"`) em `R$ 1.234,50`. */
 export function formatMoney(value: string): string {
   return formatDecimal(moneyFormatter, value);

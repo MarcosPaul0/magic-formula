@@ -7,6 +7,7 @@ import {
   formatInteger,
   formatMoney,
   formatPercent,
+  formatQuantity,
 } from './format';
 
 describe('REG-02 format', () => {
@@ -40,6 +41,10 @@ describe('WEB-02 decimal format', () => {
 
   it('shows a fraction as a percentage with two decimals', () => {
     expect(formatPercent('0.16666')).toBe('16,67%');
+  });
+
+  it('DET-02 shows a share count from a decimal string with the pt-BR separator', () => {
+    expect(formatQuantity('4196317270')).toBe('4.196.317.270');
   });
 
   it('shows a value that is not a decimal as it came', () => {

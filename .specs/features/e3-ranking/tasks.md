@@ -931,12 +931,12 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] DET-07 coberto por teste nomeado com o ID
-- [ ] DET-09 coberto por teste nomeado com o ID
-- [ ] DET-10 coberto por teste nomeado com o ID
-- [ ] HIS-01 coberto por teste nomeado com o ID
-- [ ] HIS-02 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] DET-07 coberto por teste nomeado com o ID
+- [x] DET-09 coberto por teste nomeado com o ID
+- [x] DET-10 coberto por teste nomeado com o ID
+- [x] HIS-01 coberto por teste nomeado com o ID
+- [x] HIS-02 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
@@ -1341,7 +1341,7 @@ Proof: `grep -q '/ranking/comparacao' .claude/rules/frontend-react.md`
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes, proposta na pergunta de aprovação - user: "yes"
-**Dispatched:** Lote 1 (Phase 1, T1-T5) sent at HEAD 64a369d; returned, HEAD 0c8d34b; Lote 2 (Phase 2, T6-T11) sent at HEAD 0c8d34b; returned, HEAD 0f9108b; Lote 3 (Phase 3, T12-T18) sent at HEAD 0f9108b; returned, HEAD 618278c; Lote 4 (Phase 4, T19-T24) sent at HEAD 618278c; returned, HEAD 8c340e1; Lote 5 (Phase 5, T25-T29) sent at HEAD 8c340e1; returned, HEAD 7d4adaa; Lote 6 (Phase 6, T30-T37) sent at HEAD 7d4adaa
+**Dispatched:** Lote 1 (Phase 1, T1-T5) sent at HEAD 64a369d; returned, HEAD 0c8d34b; Lote 2 (Phase 2, T6-T11) sent at HEAD 0c8d34b; returned, HEAD 0f9108b; Lote 3 (Phase 3, T12-T18) sent at HEAD 0f9108b; returned, HEAD 618278c; Lote 4 (Phase 4, T19-T24) sent at HEAD 618278c; returned, HEAD 8c340e1; Lote 5 (Phase 5, T25-T29) sent at HEAD 8c340e1; returned, HEAD 7d4adaa; Lote 6 (Phase 6, T30-T37) sent at HEAD 7d4adaa; returned, HEAD 2d113e1; Lote 7 (Phases 7-8, T38-T44) sent at HEAD 2d113e1
 **Walked:** none
 
 ---
