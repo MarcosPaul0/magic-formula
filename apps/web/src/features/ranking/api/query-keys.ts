@@ -8,4 +8,7 @@ export const rankingKeys = {
   all: ['ranking-snapshots'] as const,
   list: () => [...rankingKeys.all, 'list'] as const,
   snapshot: (idOrLatest: string) => [...rankingKeys.all, 'snapshot', idOrLatest] as const,
+  company: (idOrLatest: string, ticker: string) =>
+    [...rankingKeys.snapshot(idOrLatest), 'company', ticker] as const,
+  history: (ticker: string) => [...rankingKeys.all, 'history', ticker] as const,
 };

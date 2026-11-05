@@ -955,10 +955,10 @@ T42 → T43 → T44
 
 **Done when**:
 
-- [ ] DET-05 coberto por teste nomeado com o ID
-- [ ] DET-06 coberto por teste nomeado com o ID
-- [ ] DET-08 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] DET-05 coberto por teste nomeado com o ID
+- [x] DET-06 coberto por teste nomeado com o ID
+- [x] DET-08 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick

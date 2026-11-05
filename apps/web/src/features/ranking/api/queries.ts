@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 
 import {
+  CompanyCalculationSchema,
+  PositionHistorySchema,
   type RankingExportFormatDto,
   RankingSnapshotListSchema,
   RankingSnapshotSchema,
@@ -42,6 +44,31 @@ export function useRankingSnapshot(idOrLatest: string) {
       apiRequest(
         `${RANKING_SNAPSHOTS_URL}/${encodeURIComponent(idOrLatest)}`,
         RankingSnapshotSchema,
+      ),
+  });
+}
+
+/** DET-05 e DET-06: a memória de uma empresa no snapshot do id ou no mais recente. */
+export function useCompanyCalculation(idOrLatest: string, ticker: string) {
+  return useQuery({
+    queryKey: rankingKeys.company(idOrLatest, ticker),
+    staleTime: idOrLatest === LATEST_SNAPSHOT ? 0 : Infinity,
+    queryFn: () =>
+      apiRequest(
+        `${RANKING_SNAPSHOTS_URL}/${encodeURIComponent(idOrLatest)}/companies/${encodeURIComponent(ticker)}`,
+        CompanyCalculationSchema,
+      ),
+  });
+}
+
+/** HIS-01: a posição da empresa em cada snapshot, já ordenada pela API (HIS-03). */
+export function usePositionHistory(ticker: string) {
+  return useQuery({
+    queryKey: rankingKeys.history(ticker),
+    queryFn: () =>
+      apiRequest(
+        `/api/v1/ranked-companies/${encodeURIComponent(ticker)}/history`,
+        PositionHistorySchema,
       ),
   });
 }
