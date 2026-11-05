@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   CompanyCalculationSchema,
   PositionHistorySchema,
+  RankingComparisonSchema,
   type RankingExportFormatDto,
   RankingSnapshotListSchema,
   RankingSnapshotSchema,
@@ -69,6 +70,25 @@ export function usePositionHistory(ticker: string) {
       apiRequest(
         `/api/v1/ranked-companies/${encodeURIComponent(ticker)}/history`,
         PositionHistorySchema,
+      ),
+  });
+}
+
+export type ComparisonPair = { readonly fromId: string; readonly toId: string };
+
+/** CMP-07: a comparação vem pronta da API; `null` não chama a API (CMP-05). */
+export function useRankingComparison(pair: ComparisonPair | null) {
+  const fromId = pair?.fromId ?? '';
+  const toId = pair?.toId ?? '';
+  return useQuery({
+    queryKey: rankingKeys.comparison(fromId, toId),
+    enabled: pair !== null,
+    // SNP-07: snapshots não mudam, nem a comparação entre dois deles.
+    staleTime: Infinity,
+    queryFn: () =>
+      apiRequest(
+        `${RANKING_SNAPSHOTS_URL}/compare?${new URLSearchParams({ from: fromId, to: toId }).toString()}`,
+        RankingComparisonSchema,
       ),
   });
 }

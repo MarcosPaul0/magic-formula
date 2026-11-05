@@ -80,6 +80,20 @@ describe('RF-RNK-02 RankingPage', () => {
     expect(screen.queryByRole('link', { name: 'WEGE3' })).not.toBeInTheDocument();
   });
 
+  it('CMP-08 opens the comparison from the ranking page', async () => {
+    server.use(...savedSnapshots(LATEST, OLDER));
+    const user = userEvent.setup();
+    const router = renderRoute('/ranking');
+    await screen.findByRole('link', { name: 'WEGE3' });
+
+    await user.click(screen.getByRole('link', { name: 'Comparar rankings' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Comparar rankings' }),
+    ).toBeVisible();
+    expect(router.state.location.pathname).toBe('/ranking/comparacao');
+  });
+
   it('WEB-11 shows the snapshot chosen in the selector and puts its id in ?snapshot', async () => {
     server.use(...savedSnapshots(LATEST, OLDER));
     const user = userEvent.setup();

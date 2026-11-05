@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import type { CalculateRankingRequest, RankingSnapshotDto } from '@mf/contracts';
@@ -96,7 +96,15 @@ export function RankingPage() {
   return (
     <section data-testid="ranking-page" className="flex min-w-0 flex-col gap-6 p-4 md:p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-title-lg font-normal">Ranking</h1>
+        <div className="flex flex-col gap-1">
+          <h1 className="text-title-lg font-normal">Ranking</h1>
+          <Link
+            to="/ranking/comparacao"
+            className="text-body-sm text-primary underline-offset-4 hover:underline"
+          >
+            Comparar rankings
+          </Link>
+        </div>
         <CalculateRankingForm isPending={calculation.isPending} onCalculate={calculate} />
       </div>
       {renderContent()}

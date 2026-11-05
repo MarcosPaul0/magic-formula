@@ -10,5 +10,7 @@ export const rankingKeys = {
   snapshot: (idOrLatest: string) => [...rankingKeys.all, 'snapshot', idOrLatest] as const,
   company: (idOrLatest: string, ticker: string) =>
     [...rankingKeys.snapshot(idOrLatest), 'company', ticker] as const,
+  comparison: (fromId: string, toId: string) =>
+    [...rankingKeys.all, 'comparison', fromId, toId] as const,
   history: (ticker: string) => [...rankingKeys.all, 'history', ticker] as const,
 };
