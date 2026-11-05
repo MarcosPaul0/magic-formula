@@ -36,6 +36,7 @@ import { XlsxRankingExporter } from './infrastructure/exporters/xlsx-ranking.exp
 import { PrismaRankingSnapshotReader } from './infrastructure/persistence/prisma-ranking-snapshot.reader.js';
 import { PrismaRankingSnapshotRepository } from './infrastructure/persistence/prisma-ranking-snapshot.repository.js';
 import { PrismaScreeningParametersRepository } from './infrastructure/persistence/prisma-screening-parameters.repository.js';
+import { RankedCompaniesController } from './presentation/http/ranked-companies.controller.js';
 import { RankingSnapshotsController } from './presentation/http/ranking-snapshots.controller.js';
 import { ScreeningParametersController } from './presentation/http/screening-parameters.controller.js';
 import { UniverseController } from './presentation/http/universe.controller.js';
@@ -67,7 +68,12 @@ const SNAPSHOT_QUERIES = [
 /** Composição do contexto: a application não conhece o Nest (architecture.md). */
 @Module({
   imports: [MarketDataModule],
-  controllers: [ScreeningParametersController, UniverseController, RankingSnapshotsController],
+  controllers: [
+    ScreeningParametersController,
+    UniverseController,
+    RankingSnapshotsController,
+    RankedCompaniesController,
+  ],
   providers: [
     {
       provide: SCREENING_PARAMETERS_REPOSITORY,

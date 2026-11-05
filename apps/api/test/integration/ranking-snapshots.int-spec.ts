@@ -2,6 +2,8 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  CompanyCalculationSchema,
+  PositionHistorySchema,
   ProblemDetailsSchema,
   type RankingSnapshotDto,
   RankingSnapshotListSchema,
@@ -418,5 +420,112 @@ describe('RF-RNK-03 /api/v1/ranking-snapshots', () => {
         expect(response.status).toBe(404);
       },
     );
+  });
+  describe('company calculation and position history', () => {
+    const GAMMA: CompanySeed = { number: 3, name: 'Gama SA', ticker: 'GAMA3', ebit: '250000000' };
+
+    async function snapshotsBeforeAndAfterGamma(): Promise<
+      readonly [RankingSnapshotDto, RankingSnapshotDto]
+    > {
+      await seedAll();
+      const before = RankingSnapshotSchema.parse((await calculate({ asOf: LAST_SESSION })).body);
+      await seedCompany(GAMMA);
+      const after = RankingSnapshotSchema.parse((await calculate({ asOf: LAST_SESSION })).body);
+      return [before, after];
+    }
+
+    const summaryOf = ({
+      id,
+      asOf,
+      createdAt,
+      algorithmVersion,
+      universeSize,
+    }: RankingSnapshotDto) => ({
+      id,
+      asOf,
+      createdAt,
+      algorithmVersion,
+      universeSize,
+    });
+
+    it('DET-05 returns the stored row and memory of a company in the chosen snapshot', async () => {
+      const [before] = await snapshotsBeforeAndAfterGamma();
+
+      const response = await api().get(`${SNAPSHOTS}/${before.id}/companies/BETA3`);
+
+      expect(response.status).toBe(200);
+      const calculation = CompanyCalculationSchema.parse(response.body);
+      expect(calculation.snapshot).toEqual(summaryOf(before));
+      expect(calculation.company).toEqual(
+        before.companies.find(({ ticker }) => ticker === 'BETA3'),
+      );
+      expect(calculation.company).toMatchObject({
+        finalPosition: 2,
+        memory: { positions: { finalPosition: 2 } },
+      });
+    });
+
+    it('DET-06 uses the latest snapshot through the latest route', async () => {
+      const [, after] = await snapshotsBeforeAndAfterGamma();
+
+      const response = await api().get(`${SNAPSHOTS}/latest/companies/GAMA3`);
+
+      expect(response.status).toBe(200);
+      const calculation = CompanyCalculationSchema.parse(response.body);
+      expect(calculation.snapshot).toEqual(summaryOf(after));
+      expect(calculation.company).toEqual(after.companies.find(({ ticker }) => ticker === 'GAMA3'));
+    });
+
+    it('DET-08 answers 404 in Problem Details for a ticker outside the snapshot', async () => {
+      const [before] = await snapshotsBeforeAndAfterGamma();
+
+      const response = await api().get(`${SNAPSHOTS}/${before.id}/companies/GAMA3`);
+
+      expect(response.status).toBe(404);
+      expect(response.headers['content-type']).toContain('application/problem+json');
+      expect(ProblemDetailsSchema.parse(response.body)).toMatchObject({
+        status: 404,
+        code: 'RANKED_COMPANY_NOT_FOUND',
+        detail:
+          'A empresa GAMA3 está fora deste ranking. Volte ao ranking e escolha uma empresa da lista.',
+      });
+    });
+
+    it('DET-08 answers 404 with RANKING_SNAPSHOT_NOT_FOUND for an unknown snapshot', async () => {
+      const response = await api().get(`${SNAPSHOTS}/nao-existe/companies/ALFA3`);
+
+      expect(response.status).toBe(404);
+      expect(response.body).toMatchObject({ code: 'RANKING_SNAPSHOT_NOT_FOUND' });
+    });
+
+    it('HIS-01 lists one entry per snapshot, newest first, with the company outside one of them', async () => {
+      const [before, after] = await snapshotsBeforeAndAfterGamma();
+
+      const response = await api().get('/api/v1/ranked-companies/GAMA3/history');
+
+      expect(response.status).toBe(200);
+      const gamma = after.companies.find(({ ticker }) => ticker === 'GAMA3');
+      expect(PositionHistorySchema.parse(response.body)).toEqual([
+        {
+          snapshotId: after.id,
+          asOf: LAST_SESSION,
+          createdAt: after.createdAt,
+          isRanked: true,
+          finalPosition: gamma?.finalPosition,
+          decile: gamma?.decile,
+          isTopRanked: true,
+        },
+        {
+          snapshotId: before.id,
+          asOf: LAST_SESSION,
+          createdAt: before.createdAt,
+          isRanked: false,
+          finalPosition: null,
+          decile: null,
+          isTopRanked: false,
+        },
+      ]);
+      expect(gamma?.finalPosition).toBe(2);
+    });
   });
 });
