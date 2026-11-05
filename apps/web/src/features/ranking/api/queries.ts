@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import {
+  type RankingExportFormatDto,
   RankingSnapshotListSchema,
   RankingSnapshotSchema,
   UniverseResponseSchema,
@@ -41,4 +42,9 @@ export function useRankingSnapshot(idOrLatest: string) {
         RankingSnapshotSchema,
       ),
   });
+}
+
+/** EXP-01 e EXP-02: link de download; a API responde com o arquivo e o nome dele. */
+export function rankingExportUrl(snapshotId: string, format: RankingExportFormatDto): string {
+  return `${RANKING_SNAPSHOTS_URL}/${encodeURIComponent(snapshotId)}/export?format=${format}`;
 }
