@@ -567,7 +567,7 @@ T45 → T46
 
 **Done when**:
 
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

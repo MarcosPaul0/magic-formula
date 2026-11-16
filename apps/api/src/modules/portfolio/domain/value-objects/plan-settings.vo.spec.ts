@@ -145,4 +145,20 @@ describe('RF-CAR-01 PlanSettings', () => {
     expect(settings.keepIfStillTopRanked).toBe(false);
     expect(settings.allowFractionalShares).toBe(false);
   });
+
+  it('restores a plan whose start date is already in the past', () => {
+    const input = aPlanSettingsInput({ startDate: localDate('2026-01-05') });
+
+    const restored = PlanSettings.restore(input);
+
+    expect(restored.startDate.toString()).toBe('2026-01-05');
+    expect(restored.targetPortfolioSize).toBe(30);
+    expect(restored.trancheIntervalMonths).toBe(2);
+    expect(restored.totalCapital.toString()).toBe('100000');
+  });
+
+  it('throws when restoring a stored size or interval that create would reject', () => {
+    expect(() => PlanSettings.restore(aPlanSettingsInput({ targetPortfolioSize: 31 }))).toThrow();
+    expect(() => PlanSettings.restore(aPlanSettingsInput({ trancheIntervalMonths: 4 }))).toThrow();
+  });
 });

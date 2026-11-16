@@ -42,6 +42,11 @@ const OTHER_CONTEXT_TABLES = [
   'screening_parameters',
   'screening_ranking_snapshot',
   'screening_ranked_company',
+  'portfolio_plan',
+  'portfolio_tranche',
+  'portfolio_recommendation_item',
+  'portfolio_position',
+  'portfolio_deviation',
 ];
 
 const BUSINESS_TABLES = [

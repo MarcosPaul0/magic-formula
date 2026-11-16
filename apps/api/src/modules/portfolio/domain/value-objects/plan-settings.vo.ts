@@ -83,6 +83,22 @@ export class PlanSettings extends ValueObject<PlanSettingsProps> {
     );
   }
 
+  /**
+   * Reidratação pelo mapper: sem a regra da data de início (o plano já começou). Gravado sempre
+   * passou por `create`, então tamanho ou intervalo inválido aqui é bug.
+   */
+  static restore(input: PlanSettingsInput): PlanSettings {
+    const size = TargetPortfolioSize.create(input.targetPortfolioSize);
+    if (!size.ok) throw size.error;
+    const interval = TrancheIntervalMonths.create(input.trancheIntervalMonths);
+    if (!interval.ok) throw interval.error;
+    return new PlanSettings({
+      ...input,
+      targetPortfolioSize: size.value,
+      trancheIntervalMonths: interval.value,
+    });
+  }
+
   get totalCapital(): Decimal {
     return this.props.totalCapital;
   }

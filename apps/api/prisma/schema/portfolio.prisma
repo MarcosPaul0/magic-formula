@@ -1,0 +1,86 @@
+// Contexto portfolio. Decimais em TEXT e datas de negócio em YYYY-MM-DD; sem FK para outros
+// contextos (snapshotId e cnpj são referências por ID). As filhas pendem do plano por planId e são
+// apagadas na mesma transação que ele.
+
+// RF-CAR-01: na E4a há no máximo um plano.
+model PortfolioPlanRow {
+  id                                   String   @id
+  totalCapital                         String   @map("total_capital")
+  targetPortfolioSize                  Int      @map("target_portfolio_size")
+  trancheIntervalMonths                Int      @map("tranche_interval_months")
+  startDate                            String   @map("start_date")
+  taxRegime                            String   @map("tax_regime")
+  additionalContributionPerReplacement String   @map("additional_contribution_per_replacement")
+  keepIfStillTopRanked                 Boolean  @map("keep_if_still_top_ranked")
+  allowFractionalShares                Boolean  @map("allow_fractional_shares")
+  acknowledgedAt                       DateTime @map("acknowledged_at")
+  createdAt                            DateTime @map("created_at")
+
+  @@map("portfolio_plan")
+}
+
+// RF-CAR-02: a data-base fica guardada; a ajustada só quando a recomendação é gerada (HOL-06).
+model PortfolioTrancheRow {
+  planId        String    @map("plan_id")
+  number        Int
+  baseDate      String    @map("base_date")
+  size          Int
+  capital       String
+  adjustedDate  String?   @map("adjusted_date")
+  snapshotId    String?   @map("snapshot_id")
+  rankingAsOf   String?   @map("ranking_as_of")
+  recommendedAt DateTime? @map("recommended_at")
+
+  @@id([planId, number])
+  @@map("portfolio_tranche")
+}
+
+// RF-CAR-03: uma ação recomendada no lote; sortOrder guarda a ordem da recomendação.
+model PortfolioRecommendationItemRow {
+  planId            String  @map("plan_id")
+  trancheNumber     Int     @map("tranche_number")
+  ticker            String
+  cnpj              String
+  name              String
+  finalPosition     Int     @map("final_position")
+  referencePrice    String  @map("reference_price")
+  priceDate         String  @map("price_date")
+  suggestedQuantity Int     @map("suggested_quantity")
+  status            String
+  substituteFor     String? @map("substitute_for")
+  sortOrder         Int     @map("sort_order")
+
+  @@id([planId, trancheNumber, ticker])
+  @@map("portfolio_recommendation_item")
+}
+
+// RF-CAR-04: compra confirmada; na E4a toda posição está ativa, então uma por empresa (BUY-08).
+model PortfolioPositionRow {
+  id              String  @id
+  planId          String  @map("plan_id")
+  trancheNumber   Int     @map("tranche_number")
+  ticker          String
+  cnpj            String
+  purchaseDate    String  @map("purchase_date")
+  quantity        Int
+  averagePrice    String  @map("average_price")
+  costs           String
+  plannedSaleDate String  @map("planned_sale_date")
+  isOffList       Boolean @map("is_off_list")
+
+  @@unique([planId, cnpj])
+  @@map("portfolio_position")
+}
+
+// RF-CAR-07: ação pulada ou compra fora da lista.
+model PortfolioDeviationRow {
+  id            String   @id
+  planId        String   @map("plan_id")
+  trancheNumber Int      @map("tranche_number")
+  kind          String
+  ticker        String
+  occurredAt    DateTime @map("occurred_at")
+
+  @@index([planId])
+  @@map("portfolio_deviation")
+}
