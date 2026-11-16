@@ -487,9 +487,9 @@ T45 → T46
 
 **Done when**:
 
-- [ ] BUY-03 coberto por teste nomeado com o ID
-- [ ] BUY-10 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] BUY-03 coberto por teste nomeado com o ID
+- [x] BUY-10 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
