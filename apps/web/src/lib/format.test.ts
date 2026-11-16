@@ -5,6 +5,7 @@ import {
   formatDateOfInstant,
   formatDateTime,
   formatInteger,
+  formatIsoDate,
   formatMoney,
   formatPercent,
   formatQuantity,
@@ -13,6 +14,10 @@ import {
 describe('REG-02 format', () => {
   it('shows a business date as DD/MM/AAAA', () => {
     expect(formatDate('2026-10-27')).toBe('27/10/2026');
+  });
+
+  it('PLN-01 writes a local day as the value of a date input', () => {
+    expect(formatIsoDate(new Date(2027, 0, 4, 23, 30))).toBe('2027-01-04');
   });
 
   it('shows an instant in the São Paulo time zone', () => {

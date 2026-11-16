@@ -30,6 +30,13 @@ export function formatDate(isoDate: string): string {
   return `${day ?? ''}/${month ?? ''}/${year ?? ''}`;
 }
 
+/** O dia local do navegador em `YYYY-MM-DD`, o valor de um `<input type="date">`. */
+export function formatIsoDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${String(date.getFullYear())}-${month}-${day}`;
+}
+
 /** Instante técnico, como `importedAt`, no fuso da B3. */
 export function formatDateTime(isoInstant: string): string {
   return dateTimeFormatter.format(new Date(isoInstant));

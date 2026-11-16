@@ -816,10 +816,10 @@ T45 → T46
 
 **Done when**:
 
-- [ ] PLN-01 coberto por teste nomeado com o ID
-- [ ] PLN-02 coberto por teste nomeado com o ID
-- [ ] PLN-08 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] PLN-01 coberto por teste nomeado com o ID
+- [x] PLN-02 coberto por teste nomeado com o ID
+- [x] PLN-08 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
