@@ -248,6 +248,21 @@ describe('RF-RNK-03 /api/v1/ranking-snapshots', () => {
       expect(await snapshotRowCount()).toEqual({ snapshots: 2, companies: 4 });
     });
 
+    it('SNP-06 creates a new snapshot when only a parameter changes and every row stays the same', async () => {
+      await seedAll();
+      const first = RankingSnapshotSchema.parse((await calculate({ asOf: LAST_SESSION })).body);
+
+      await changeParameters({ minDailyLiquidity: '500000' });
+      const second = await calculate({ asOf: LAST_SESSION });
+
+      expect(second.status).toBe(201);
+      const snapshot = RankingSnapshotSchema.parse(second.body);
+      expect(snapshot.id).not.toBe(first.id);
+      expect(snapshot.contentHash).not.toBe(first.contentHash);
+      expect(snapshot.parameters.values.minDailyLiquidity).toBe('500000');
+      expect(snapshot.companies).toEqual(first.companies);
+    });
+
     it('SNP-05 answers 200 with the same id and hash when nothing changed, without a new row', async () => {
       await seedAll();
       const first = await calculate({ asOf: LAST_SESSION });
