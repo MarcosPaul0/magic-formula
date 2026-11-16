@@ -9,6 +9,7 @@ import { appRoutes } from '../router';
 
 import { aProblem } from '@/test/data-import-api';
 import { server } from '@/test/msw-server';
+import { portfolioPlanHandler } from '@/test/portfolio-api';
 import { aUniverse, rankingUrls, screeningUrls, someParameters } from '@/test/screening-api';
 
 function renderAt(path: string) {
@@ -112,6 +113,21 @@ describe('RF-RNK-02 AppShell ranking item', () => {
     await user.click(link);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Ranking' })).toBeVisible();
+    expect(link).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+describe('RF-CAR-01 AppShell portfolio item', () => {
+  it('WEB-01 shows "Carteira" in the sidebar and opens /carteira when clicked', async () => {
+    server.use(portfolioPlanHandler());
+    const user = userEvent.setup();
+    renderAt('/');
+    const link = await screen.findByRole('link', { name: 'Carteira' });
+    expect(link).toHaveAttribute('href', '/carteira');
+
+    await user.click(link);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Carteira' })).toBeVisible();
     expect(link).toHaveAttribute('aria-current', 'page');
   });
 });

@@ -51,6 +51,20 @@ export const appRoutes: RouteObject[] = [
         },
       },
       {
+        path: 'carteira',
+        lazy: async () => {
+          const { PortfolioPage } = await import('@/features/portfolio-plan');
+          return { Component: PortfolioPage };
+        },
+      },
+      {
+        path: 'carteira/novo-plano',
+        lazy: async () => {
+          const { NewPlanPage } = await import('@/features/portfolio-plan');
+          return { Component: NewPlanPage };
+        },
+      },
+      {
         path: 'configuracoes',
         lazy: async () => {
           const { SettingsPage } = await import('@/features/settings');
