@@ -40,7 +40,7 @@ async function firstTicker(page: Page): Promise<string> {
   return ticker?.trim() ?? '';
 }
 
-// Os testes leem o ranking que o primeiro calcula, sobre os dados que o beforeAll importou.
+// Os testes dividem os dados e o snapshot que o beforeAll importa e calcula.
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
@@ -53,6 +53,9 @@ test.beforeAll(async ({ browser }) => {
   await expect(page.getByText('Importação concluída', { exact: true })).toBeVisible({
     timeout: 60_000,
   });
+  // Cada teste roda sozinho (`-g`): o snapshot existe antes de qualquer um deles.
+  await page.goto('/ranking');
+  await calculateRanking(page);
   await page.close();
 });
 
