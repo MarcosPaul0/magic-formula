@@ -75,4 +75,8 @@ export class RecommendationItem extends ValueObject<RecommendationItemProps> {
   withStatus(status: RecommendationItemStatus): RecommendationItem {
     return new RecommendationItem({ ...this.props, status });
   }
+
+  withSubstituteFor(skippedTicker: string): RecommendationItem {
+    return new RecommendationItem({ ...this.props, substituteFor: skippedTicker });
+  }
 }

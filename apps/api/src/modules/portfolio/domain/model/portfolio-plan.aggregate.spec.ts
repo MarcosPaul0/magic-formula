@@ -21,10 +21,12 @@ import {
   aRecommendationItem,
   aTrancheRecommendation,
 } from '../../../../../test/builders/tranche-recommendation.builder.js';
+import { DeviationRegistered } from '../events/deviation-registered.event.js';
 import { PurchaseConfirmed } from '../events/purchase-confirmed.event.js';
 import type { PurchaseProps } from '../value-objects/purchase.vo.js';
 import type { RankingForSelection } from '../value-objects/ranking-for-selection.vo.js';
 import {
+  type AddOffListPurchaseInput,
   type ConfirmPurchaseInput,
   PortfolioPlan,
   type RecommendTrancheInput,
@@ -697,5 +699,251 @@ describe('RF-CAR-04 PortfolioPlan purchases', () => {
     expect(pending.ok || pending.error.code).toBe('PORTFOLIO_RECOMMENDATION_NOT_FOUND');
     expect(plan.activePositions).toEqual([]);
     expect(plan.pullEvents()).toEqual([]);
+  });
+});
+
+const SKIPPED_AT = new Date('2027-01-05T15:00:00.000Z');
+
+function offListPurchase(
+  overrides: Partial<AddOffListPurchaseInput> = {},
+): AddOffListPurchaseInput {
+  return {
+    ...confirmation({ ticker: 'HHHH3', positionId: 'position-off' }),
+    deviationId: 'deviation-off',
+    ranking: aRankingForSelection(),
+    now: SKIPPED_AT,
+    ...overrides,
+  };
+}
+
+function markNotBought(plan: PortfolioPlan, ticker: string, deviationId = 'deviation-1') {
+  return plan.markNotBought({
+    trancheNumber: 1,
+    ticker,
+    deviationId,
+    ranking: aRankingForSelection(),
+    now: SKIPPED_AT,
+  });
+}
+
+describe('RF-CAR-07 PortfolioPlan deviations', () => {
+  it('DEV-01 records a skipped deviation when an item is marked not bought', () => {
+    const plan = aRecommendedPlan();
+
+    const result = markNotBought(plan, 'BBBB3');
+
+    expect(result.ok).toBe(true);
+    expect(plan.tranche(1)?.recommendation?.findItem('BBBB3')?.status).toBe('NOT_BOUGHT');
+    const [deviation] = plan.deviations;
+    expect(deviation?.id).toBe('deviation-1');
+    expect(deviation?.kind).toBe('SKIPPED');
+    expect(deviation?.ticker).toBe('BBBB3');
+    expect(deviation?.trancheNumber).toBe(1);
+    expect(deviation?.occurredAt.toISOString()).toBe('2027-01-05T15:00:00.000Z');
+  });
+
+  it('DEV-01 refuses an item that is not open', () => {
+    const plan = aRecommendedPlan();
+    markNotBought(plan, 'BBBB3');
+
+    const again = markNotBought(plan, 'BBBB3', 'deviation-2');
+    const unknown = markNotBought(plan, 'ZZZZ3', 'deviation-3');
+
+    expect(again.ok || again.error.code).toBe('PORTFOLIO_RECOMMENDATION_NOT_FOUND');
+    expect(unknown.ok || unknown.error.code).toBe('PORTFOLIO_RECOMMENDATION_NOT_FOUND');
+    expect(plan.deviationCount).toBe(1);
+  });
+
+  it('DEV-02 offers the next ranking company outside the tranche and the portfolio, sized like REC-03', () => {
+    const created = aPortfolioPlan();
+    const plan = aRestoredPortfolioPlan({
+      tranches: created.tranches,
+      positions: [aPosition({ id: 'position-9', ticker: 'GGGG3', trancheNumber: 2 })],
+    });
+    plan.recommendTranche(recommendation(1));
+
+    const result = markNotBought(plan, 'CCCC3');
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const offer = result.value;
+    expect(offer?.ticker).toBe('HHHH3');
+    expect(offer?.finalPosition).toBe(8);
+    expect(offer?.suggestedQuantity).toBe(333);
+    expect(offer?.referencePrice.toString()).toBe('10');
+    expect(offer?.status).toBe('OPEN');
+  });
+
+  it('DEV-02 offers round lots when fractional shares are off', () => {
+    const plan = aPortfolioPlan(aPlanSettings({ allowFractionalShares: false }));
+    plan.recommendTranche(recommendation(1));
+
+    const result = markNotBought(plan, 'AAAA3');
+
+    expect(result.ok && result.value?.suggestedQuantity).toBe(300);
+  });
+
+  it('DEV-02 offers no substitute when the ranking has no other eligible company', () => {
+    const plan = aPortfolioPlan();
+    const ranking = aRankingForSelection({ rows: rankingRows('AAAA3', 'BBBB3') });
+    plan.recommendTranche(recommendation(1, ranking));
+
+    const result = plan.markNotBought({
+      trancheNumber: 1,
+      ticker: 'AAAA3',
+      deviationId: 'deviation-1',
+      ranking,
+      now: SKIPPED_AT,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.ok && result.value).toBeUndefined();
+  });
+
+  it('DEV-03 adds the substitute to the recommendation, open for confirmation', () => {
+    const plan = aRecommendedPlan();
+    markNotBought(plan, 'BBBB3');
+
+    const result = plan.useSubstitute({
+      trancheNumber: 1,
+      skippedTicker: 'BBBB3',
+      ranking: aRankingForSelection(),
+    });
+
+    expect(result.ok).toBe(true);
+    const items = plan.tranche(1)?.recommendation?.items ?? [];
+    expect(items.map((item) => item.ticker)).toEqual([
+      'AAAA3',
+      'BBBB3',
+      'CCCC3',
+      'DDDD3',
+      'EEEE3',
+      'FFFF3',
+      'GGGG3',
+    ]);
+    const substitute = items[6];
+    expect(substitute?.status).toBe('OPEN');
+    expect(substitute?.substituteFor).toBe('BBBB3');
+    expect(substitute?.suggestedQuantity).toBe(333);
+    expect(plan.tranche(1)?.status).toBe('RECOMMENDED');
+    expect(plan.confirmPurchase(confirmation({ ticker: 'GGGG3' })).ok).toBe(true);
+  });
+
+  it('DEV-03 refuses a substitute for an item that was not skipped or is already replaced', () => {
+    const plan = aRecommendedPlan();
+    const input = { trancheNumber: 1, skippedTicker: 'BBBB3', ranking: aRankingForSelection() };
+
+    const notSkipped = plan.useSubstitute(input);
+    markNotBought(plan, 'BBBB3');
+    plan.useSubstitute(input);
+    const twice = plan.useSubstitute(input);
+    const pending = plan.useSubstitute({ ...input, trancheNumber: 2 });
+
+    expect(notSkipped.ok || notSkipped.error.message).toBe(
+      'Não há substituta para BBBB3 no ranking do lote 1',
+    );
+    expect(twice.ok || twice.error.code).toBe('PORTFOLIO_RECOMMENDATION_NOT_FOUND');
+    expect(pending.ok || pending.error.code).toBe('PORTFOLIO_RECOMMENDATION_NOT_FOUND');
+    expect(plan.tranche(1)?.recommendation?.items).toHaveLength(7);
+  });
+
+  it('DEV-04 creates the off-list position and records an off-list deviation', () => {
+    const plan = aRecommendedPlan();
+
+    const result = plan.addOffListPurchase(offListPurchase());
+
+    expect(result.ok).toBe(true);
+    const [position] = plan.activePositions;
+    expect(position?.id).toBe('position-off');
+    expect(position?.ticker).toBe('HHHH3');
+    expect(position?.cnpj).toBe('cnpj-HHHH3');
+    expect(position?.isOffList).toBe(true);
+    expect(position?.quantity).toBe(330);
+    expect(position?.plannedSaleDate.toString()).toBe('2028-01-05');
+    const [deviation] = plan.deviations;
+    expect(deviation?.kind).toBe('OFF_LIST');
+    expect(deviation?.ticker).toBe('HHHH3');
+    expect(plan.tranche(1)?.recommendation?.items).toHaveLength(6);
+  });
+
+  it('DEV-04 confirms a recommended ticker as a normal purchase, without a deviation', () => {
+    const plan = aRecommendedPlan();
+
+    const result = plan.addOffListPurchase(offListPurchase({ ticker: 'AAAA3' }));
+
+    expect(result.ok).toBe(true);
+    expect(plan.activePositions[0]?.isOffList).toBe(false);
+    expect(plan.deviationCount).toBe(0);
+  });
+
+  it('DEV-04 refuses an off-list company already held or an invalid purchase', () => {
+    const created = aPortfolioPlan();
+    const plan = aRestoredPortfolioPlan({
+      tranches: withRecommendationOnFirst(created),
+      positions: [aPosition({ id: 'position-9', ticker: 'HHHH3', trancheNumber: 2 })],
+    });
+
+    const held = plan.addOffListPurchase(offListPurchase());
+    const invalid = plan.addOffListPurchase(
+      offListPurchase({ ticker: 'IIII3', purchase: aPurchase({ costs: decimal('-1') }) }),
+    );
+    const pending = plan.addOffListPurchase(offListPurchase({ trancheNumber: 2 }));
+
+    expect(held.ok || held.error.message).toBe('HHHH3 já está na carteira');
+    expect(invalid.ok || invalid.error.code).toBe('PORTFOLIO_INVALID_PURCHASE');
+    expect(pending.ok || pending.error.code).toBe('PORTFOLIO_RECOMMENDATION_NOT_FOUND');
+    expect(plan.deviationCount).toBe(0);
+  });
+
+  it('DEV-05 refuses a ticker that is not in the tranche ranking', () => {
+    const plan = aRecommendedPlan();
+
+    const result = plan.addOffListPurchase(offListPurchase({ ticker: 'XPTO3' }));
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('PORTFOLIO_TICKER_NOT_IN_RANKING');
+    expect(result.error.message).toBe('XPTO3 não está no ranking deste lote');
+    expect(plan.activePositions).toEqual([]);
+  });
+
+  it('DEV-06 counts every registered deviation', () => {
+    const plan = aRecommendedPlan();
+
+    markNotBought(plan, 'BBBB3', 'deviation-1');
+    markNotBought(plan, 'CCCC3', 'deviation-2');
+    plan.addOffListPurchase(offListPurchase({ deviationId: 'deviation-3' }));
+
+    expect(plan.deviationCount).toBe(3);
+  });
+
+  it('DEV-07 records portfolio.deviation-registered with plan, deviation, kind, ticker and tranche', () => {
+    const plan = aRecommendedPlan();
+    plan.pullEvents();
+
+    markNotBought(plan, 'BBBB3');
+    plan.addOffListPurchase(offListPurchase());
+
+    expect(plan.pullEvents()).toEqual([
+      new DeviationRegistered('plan-1', 'deviation-1', 'SKIPPED', 'BBBB3', 1),
+      new PurchaseConfirmed('plan-1', 'position-off', 'HHHH3', '2027-01-05', '2028-01-05'),
+      new DeviationRegistered('plan-1', 'deviation-off', 'OFF_LIST', 'HHHH3', 1),
+    ]);
+    expect(new DeviationRegistered('p', 'd', 'SKIPPED', 'T', 1).eventName).toBe(
+      'portfolio.deviation-registered',
+    );
+  });
+
+  it('restores deviations without recording events', () => {
+    const plan = aRecommendedPlan();
+    markNotBought(plan, 'BBBB3');
+
+    const restored = aRestoredPortfolioPlan({
+      tranches: plan.tranches,
+      deviations: plan.deviations,
+    });
+
+    expect(restored.deviationCount).toBe(1);
+    expect(restored.pullEvents()).toEqual([]);
   });
 });

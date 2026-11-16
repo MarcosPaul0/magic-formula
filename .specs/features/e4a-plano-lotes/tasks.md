@@ -426,10 +426,10 @@ T45 → T46
 
 **Done when**:
 
-- [ ] DEV-02 coberto por teste nomeado com o ID
-- [ ] DEV-03 coberto por teste nomeado com o ID
-- [ ] DEV-04 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] DEV-02 coberto por teste nomeado com o ID
+- [x] DEV-03 coberto por teste nomeado com o ID
+- [x] DEV-04 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick

@@ -19,4 +19,11 @@ export class RecommendationNotFoundError extends DomainError {
       trancheNumber,
     );
   }
+
+  static forSubstitute(trancheNumber: number, ticker: string): RecommendationNotFoundError {
+    return new RecommendationNotFoundError(
+      `Não há substituta para ${ticker} no ranking do lote ${String(trancheNumber)}`,
+      trancheNumber,
+    );
+  }
 }

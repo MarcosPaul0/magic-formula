@@ -6,8 +6,10 @@ import type { InvalidPurchaseError } from '../errors/invalid-purchase.error.js';
 import { PositionNotFoundError } from '../errors/position-not-found.error.js';
 import { RecommendationLockedConflictError } from '../errors/recommendation-locked-conflict.error.js';
 import { RecommendationNotFoundError } from '../errors/recommendation-not-found.error.js';
+import { TickerNotInRankingError } from '../errors/ticker-not-in-ranking.error.js';
 import { TrancheNotFoundError } from '../errors/tranche-not-found.error.js';
 import { TrancheOutOfOrderConflictError } from '../errors/tranche-out-of-order-conflict.error.js';
+import { DeviationRegistered } from '../events/deviation-registered.event.js';
 import { PurchaseConfirmed } from '../events/purchase-confirmed.event.js';
 import { EqualWeightQuantitySizer } from '../services/equal-weight-quantity.sizer.js';
 import { TrancheScheduleFactory } from '../services/tranche-schedule.factory.js';
@@ -24,6 +26,7 @@ import {
   type RecommendationItemStatus,
 } from '../value-objects/recommendation-item.vo.js';
 import { TrancheRecommendation } from '../value-objects/tranche-recommendation.vo.js';
+import { Deviation, type DeviationKind } from './deviation.entity.js';
 import { Position } from './position.entity.js';
 import { Tranche, type TrancheStatus } from './tranche.entity.js';
 
@@ -43,6 +46,7 @@ export interface PortfolioPlanProps {
   readonly createdAt: Date;
   readonly tranches: readonly Tranche[];
   readonly positions: readonly Position[];
+  readonly deviations: readonly Deviation[];
 }
 
 export interface RecommendTrancheInput {
@@ -88,6 +92,31 @@ export type ConfirmPurchaseError =
   | InvalidPurchaseError
   | AlreadyHeldConflictError;
 
+export interface MarkNotBoughtInput {
+  readonly trancheNumber: number;
+  readonly ticker: string;
+  readonly deviationId: string;
+  /** Ranking do snapshot da recomendação do lote. */
+  readonly ranking: RankingForSelection;
+  readonly now: Date;
+}
+
+export interface UseSubstituteInput {
+  readonly trancheNumber: number;
+  readonly skippedTicker: string;
+  /** Ranking do snapshot da recomendação do lote. */
+  readonly ranking: RankingForSelection;
+}
+
+export interface AddOffListPurchaseInput extends ConfirmPurchaseInput {
+  readonly deviationId: string;
+  /** Ranking do snapshot da recomendação do lote. */
+  readonly ranking: RankingForSelection;
+  readonly now: Date;
+}
+
+export type AddOffListPurchaseError = ConfirmPurchaseError | TickerNotInRankingError;
+
 interface RecommendedTranche {
   readonly tranche: Tranche;
   readonly recommendation: TrancheRecommendation;
@@ -127,6 +156,7 @@ export class PortfolioPlan extends AggregateRoot<string> {
         createdAt: input.now,
         tranches,
         positions: [],
+        deviations: [],
       }),
     );
   }
@@ -413,5 +443,129 @@ export class PortfolioPlan extends AggregateRoot<string> {
 
   private purchaseWindow(today: LocalDate): { startDate: LocalDate; today: LocalDate } {
     return { startDate: this.props.settings.startDate, today };
+  }
+
+  get deviations(): readonly Deviation[] {
+    return this.props.deviations;
+  }
+
+  /** DEV-06. */
+  get deviationCount(): number {
+    return this.props.deviations.length;
+  }
+
+  /**
+   * DEV-01, DEV-02: marca "Não comprei", registra o desvio e devolve a substituta oferecida
+   * (ou `undefined` quando o ranking não tem outra apta).
+   */
+  markNotBought(
+    input: MarkNotBoughtInput,
+  ): Result<RecommendationItem | undefined, TrancheNotFoundError | RecommendationNotFoundError> {
+    const found = this.recommendedTranche(input.trancheNumber);
+    if (!found.ok) return found;
+    if (!found.value.recommendation.findItem(input.ticker)?.isOpen) {
+      return err(RecommendationNotFoundError.forItem(input.trancheNumber, input.ticker));
+    }
+    this.markItem(input.trancheNumber, input.ticker, 'NOT_BOUGHT');
+    this.registerDeviation({
+      id: input.deviationId,
+      trancheNumber: input.trancheNumber,
+      kind: 'SKIPPED',
+      ticker: input.ticker,
+      occurredAt: input.now,
+    });
+    return this.substituteOffer(input.trancheNumber, input.ranking);
+  }
+
+  /** DEV-02: próxima do ranking pelas regras de REC-02, fora as já recomendadas no lote. */
+  substituteOffer(
+    trancheNumber: number,
+    ranking: RankingForSelection,
+  ): Result<RecommendationItem | undefined, TrancheNotFoundError | RecommendationNotFoundError> {
+    const found = this.recommendedTranche(trancheNumber);
+    if (!found.ok) return found;
+    const { tranche, recommendation } = found.value;
+    const [row] = TrancheSelectionPolicy.select({
+      ranking,
+      heldCnpjs: this.heldCnpjs(),
+      excludedCnpjs: recommendation.items.map((item) => item.cnpj),
+      size: 1,
+    });
+    return ok(row && this.recommendationItem(tranche, row, undefined));
+  }
+
+  /** DEV-03: acrescenta a substituta da ação pulada, aberta para confirmação. */
+  useSubstitute(
+    input: UseSubstituteInput,
+  ): Result<RecommendationItem, TrancheNotFoundError | RecommendationNotFoundError> {
+    const found = this.recommendedTranche(input.trancheNumber);
+    if (!found.ok) return found;
+    const { recommendation } = found.value;
+    const isSkipped = recommendation.findItem(input.skippedTicker)?.status === 'NOT_BOUGHT';
+    const isReplaced = recommendation.items.some(
+      (item) => item.substituteFor === input.skippedTicker,
+    );
+    const offer = this.substituteOffer(input.trancheNumber, input.ranking);
+    if (!offer.ok) return offer;
+    if (!isSkipped || isReplaced || !offer.value) {
+      return err(
+        RecommendationNotFoundError.forSubstitute(input.trancheNumber, input.skippedTicker),
+      );
+    }
+    const substitute = offer.value.withSubstituteFor(input.skippedTicker);
+    this.replaceTranche(
+      found.value.tranche.withRecommendation(recommendation.withAddedItem(substitute)),
+    );
+    return ok(substitute);
+  }
+
+  /**
+   * DEV-04, DEV-05: compra de um ticker do snapshot do lote que não está na recomendação.
+   * Um ticker recomendado é confirmado como compra normal, sem desvio.
+   */
+  addOffListPurchase(input: AddOffListPurchaseInput): Result<Position, AddOffListPurchaseError> {
+    const found = this.recommendedTranche(input.trancheNumber);
+    if (!found.ok) return found;
+    if (found.value.recommendation.findItem(input.ticker)) return this.confirmPurchase(input);
+    const row = input.ranking.findByTicker(input.ticker);
+    if (!row) return err(new TickerNotInRankingError(input.ticker));
+    if (this.isHeld(row.cnpj)) return err(new AlreadyHeldConflictError(row.ticker));
+    const purchase = Purchase.create(input.purchase, this.purchaseWindow(input.today));
+    if (!purchase.ok) return purchase;
+    const position = Position.open(
+      {
+        id: input.positionId,
+        trancheNumber: input.trancheNumber,
+        ticker: row.ticker,
+        cnpj: row.cnpj,
+        purchase: purchase.value,
+        isOffList: true,
+      },
+      input.calendar,
+    );
+    this.addPosition(position);
+    this.registerDeviation({
+      id: input.deviationId,
+      trancheNumber: input.trancheNumber,
+      kind: 'OFF_LIST',
+      ticker: row.ticker,
+      occurredAt: input.now,
+    });
+    return ok(position);
+  }
+
+  /** DEV-07: o caso de uso publica o evento depois do commit. */
+  private registerDeviation(props: {
+    readonly id: string;
+    readonly trancheNumber: number;
+    readonly kind: DeviationKind;
+    readonly ticker: string;
+    readonly occurredAt: Date;
+  }): void {
+    const deviation = Deviation.restore(props);
+    this.props = { ...this.props, deviations: [...this.props.deviations, deviation] };
+    this.addEvent(
+      new DeviationRegistered(this.id, deviation.id, props.kind, props.ticker, props.trancheNumber),
+    );
   }
 }

@@ -55,6 +55,7 @@ export function aRestoredPortfolioPlan(overrides: Partial<PortfolioPlanProps> = 
     createdAt: created.createdAt,
     tranches: created.tranches,
     positions: created.activePositions,
+    deviations: created.deviations,
     ...overrides,
   });
 }
