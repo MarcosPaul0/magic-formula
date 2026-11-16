@@ -131,7 +131,7 @@ flowchart LR
   - `model/portfolio-plan.aggregate.ts` - `create`, `restore`, `scheduledTranches(calendar)`, `recommendTranche`, `regenerateTranche`, `confirmPurchase`, `confirmTrancheAsSuggested`, `editPurchase`, `markNotBought`, `useSubstitute`, `addOffListPurchase`, `canBeDeleted`, `deviationCount`
   - `model/tranche.entity.ts`, `model/position.entity.ts`, `model/deviation.entity.ts`, `value-objects/tranche-recommendation.vo.ts`, `value-objects/recommendation-item.vo.ts`
   - `events/purchase-confirmed.event.ts`, `events/deviation-registered.event.ts`
-  - `errors/` - um erro por `code` (`PORTFOLIO_INVALID_SIZE`, `PORTFOLIO_INVALID_COMBINATION`, `PORTFOLIO_PLAN_EXISTS`, `PORTFOLIO_PLAN_NOT_FOUND`, `PORTFOLIO_PLAN_HAS_PURCHASES`, `PORTFOLIO_TRANCHE_OUT_OF_ORDER`, `PORTFOLIO_ALREADY_HELD`, `PORTFOLIO_TICKER_NOT_IN_RANKING`, `PORTFOLIO_INVALID_PURCHASE`, `PORTFOLIO_ACKNOWLEDGEMENT_REQUIRED`, `PORTFOLIO_RECOMMENDATION_LOCKED`)
+  - `errors/` - um erro por `code` (`PORTFOLIO_INVALID_SIZE`, `PORTFOLIO_INVALID_COMBINATION`, `PORTFOLIO_PLAN_EXISTS_CONFLICT`, `PORTFOLIO_PLAN_NOT_FOUND`, `PORTFOLIO_PLAN_HAS_PURCHASES_CONFLICT`, `PORTFOLIO_TRANCHE_OUT_OF_ORDER_CONFLICT`, `PORTFOLIO_ALREADY_HELD_CONFLICT`, `PORTFOLIO_TICKER_NOT_IN_RANKING`, `PORTFOLIO_INVALID_PURCHASE`, `PORTFOLIO_ACKNOWLEDGEMENT_REQUIRED`, `PORTFOLIO_RECOMMENDATION_LOCKED_CONFLICT`, `PORTFOLIO_TRANCHE_NOT_FOUND`, `PORTFOLIO_RECOMMENDATION_NOT_FOUND`). `result-to-http.ts` dá 404 a `_NOT_FOUND`, 409 a `_CONFLICT` e 422 ao resto
 - **Dependencies**: `@mf/shared-kernel`
 - **Reuses**: `LocalDate`, `Decimal`, `Money`
 
