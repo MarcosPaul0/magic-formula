@@ -90,6 +90,14 @@
 - **Date**: 2026-10-31
 - **Status**: active
 
+### AD-012
+- **Decision**: E4 é dividida em dois specs: `e4a-plano-lotes` (RF-CAR-01 a 04, RF-CAR-07, RF-EDU-02, RF-EXP-02) e `e4b-revisao-calendario` (RF-CAR-05, RF-CAR-06, RF-REV-01 a 06, RF-CFG-02, RF-EXP-03, simulação de 24 meses e E2E do DoD). As notificações da E4 ficam só no aplicativo, com exportação `.ics`; o e-mail por SMTP é adiado. O PDF da RF-EXP-02 é gerado na API com `pdfkit`, nova dependência de runtime. A E4 só começa depois de fechar a verificação da E3. User: perguntas "One spec or two?", "What goes into E4?" (e-mail), "How should the PDF be made?" e "How do we proceed?" (E3); opções escolhidas "Two specs (Recommended)", "In-app + .ics only (Recommended)", "pdfkit on the API (Recommended)" e "Close E3 first (Recommended)".
+- **Reason**: A E4 inteira passaria de 50 tarefas; a divisão dá duas aprovações e dois Verifiers menores. RF-REV-04 é prioridade S e o e-mail é opcional nele.
+- **Trade-off**: O e-mail fica para depois; `pdfkit` entra como dependência.
+- **Scope**: E4 (`portfolio`, `review-calendar`, `notifications`, web).
+- **Date**: 2026-11-16
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `e2-universo-indicadores`, branch `feat/screening-universo`, só local.
