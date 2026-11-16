@@ -65,6 +65,13 @@ export const appRoutes: RouteObject[] = [
         },
       },
       {
+        path: 'carteira/lotes/:n',
+        lazy: async () => {
+          const { TranchePage } = await import('@/features/tranche');
+          return { Component: TranchePage };
+        },
+      },
+      {
         path: 'configuracoes',
         lazy: async () => {
           const { SettingsPage } = await import('@/features/settings');
