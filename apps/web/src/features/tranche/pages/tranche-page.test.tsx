@@ -306,4 +306,135 @@ describe('RF-CAR-03 TranchePage', () => {
       costs: '0',
     });
   });
+
+  it('DEV-01 shows the p. 110 alert and the substitute after "Não comprei"', async () => {
+    const recommended = aTrancheDto({
+      status: 'RECOMMENDED',
+      recommendation: aTrancheRecommendation({ items: [aRecommendationItem({ ticker: 'WEGE3' })] }),
+    });
+    let current = recommended;
+    let skipped: unknown;
+    server.use(
+      http.get(portfolioUrls.tranche, () => HttpResponse.json(current)),
+      http.post(portfolioUrls.notBought, ({ params }) => {
+        skipped = params.ticker;
+        current = {
+          ...recommended,
+          recommendation: aTrancheRecommendation({
+            items: [aRecommendationItem({ ticker: 'WEGE3', status: 'NOT_BOUGHT' })],
+          }),
+          substituteOffer: aRecommendationItem({
+            ticker: 'VALE3',
+            finalPosition: 7,
+            substituteFor: 'WEGE3',
+          }),
+        };
+        return HttpResponse.json({ substitute: aRecommendationItem({ ticker: 'VALE3' }) });
+      }),
+    );
+    const user = await openTranche();
+
+    await user.click(await screen.findByRole('button', { name: 'Não comprei WEGE3' }));
+
+    expect(
+      await screen.findByText(
+        'O livro desaconselha escolher a dedo entre as ações da lista: a maioria parece desfavorecida no momento da compra, e é isso que cria a oportunidade (p. 109–110).',
+      ),
+    ).toBeVisible();
+    expect(skipped).toBe('WEGE3');
+    expect(await screen.findByRole('heading', { name: 'Substituta de WEGE3' })).toBeVisible();
+    expect(screen.getByText('VALE3')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Usar substituta' })).toBeVisible();
+  });
+
+  it('DEV-03 adds the substitute of the skipped ticker with "Usar substituta"', async () => {
+    let replaced: unknown;
+    server.use(
+      http.get(portfolioUrls.tranche, () =>
+        HttpResponse.json(
+          aTrancheDto({
+            recommendation: aTrancheRecommendation({
+              items: [aRecommendationItem({ ticker: 'WEGE3', status: 'NOT_BOUGHT' })],
+            }),
+            substituteOffer: aRecommendationItem({ ticker: 'VALE3', substituteFor: 'WEGE3' }),
+          }),
+        ),
+      ),
+      http.post(portfolioUrls.substitute, ({ params }) => {
+        replaced = params.ticker;
+        return HttpResponse.json(aRecommendationItem({ ticker: 'VALE3', substituteFor: 'WEGE3' }), {
+          status: 201,
+        });
+      }),
+    );
+    const user = await openTranche();
+
+    await user.click(await screen.findByRole('button', { name: 'Usar substituta' }));
+
+    await waitFor(() => {
+      expect(replaced).toBe('WEGE3');
+    });
+  });
+
+  it('DEV-04 adds an off-list purchase and shows the p. 110 alert', async () => {
+    let sentBody: unknown;
+    server.use(
+      http.get(portfolioUrls.tranche, () =>
+        HttpResponse.json(aTrancheDto({ recommendation: aTrancheRecommendation() })),
+      ),
+      http.post(portfolioUrls.purchases, async ({ request }) => {
+        sentBody = await request.json();
+        return HttpResponse.json(aPosition({ ticker: 'VALE3', isOffList: true }), {
+          status: 201,
+        });
+      }),
+    );
+    const user = await openTranche();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Adicionar compra fora da recomendação' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Compra fora da recomendação' });
+    await user.type(within(dialog).getByLabelText('Ticker'), 'vale3');
+    await user.type(within(dialog).getByLabelText('Quantidade'), '50');
+    await user.type(within(dialog).getByLabelText('Preço médio (R$)'), '61.50');
+    await user.click(within(dialog).getByRole('button', { name: 'Adicionar compra' }));
+
+    expect(await screen.findByText(/^O livro desaconselha escolher a dedo/)).toBeVisible();
+    expect(sentBody).toMatchObject({
+      ticker: 'VALE3',
+      quantity: 50,
+      averagePrice: '61.50',
+      costs: '0',
+      isOffList: true,
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('DEV-05 shows "<TICKER> não está no ranking deste lote" in the off-list dialog', async () => {
+    const detail = 'PETR4 não está no ranking deste lote';
+    server.use(
+      http.get(portfolioUrls.tranche, () =>
+        HttpResponse.json(aTrancheDto({ recommendation: aTrancheRecommendation() })),
+      ),
+      http.post(portfolioUrls.purchases, () =>
+        HttpResponse.json(aProblem(422, 'PORTFOLIO_TICKER_NOT_IN_RANKING', detail), {
+          status: 422,
+        }),
+      ),
+    );
+    const user = await openTranche();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Adicionar compra fora da recomendação' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Ticker'), 'PETR4');
+    await user.type(within(dialog).getByLabelText('Quantidade'), '10');
+    await user.type(within(dialog).getByLabelText('Preço médio (R$)'), '30');
+    await user.click(within(dialog).getByRole('button', { name: 'Adicionar compra' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(detail);
+    expect(screen.queryByText(/^O livro desaconselha/)).not.toBeInTheDocument();
+  });
 });
