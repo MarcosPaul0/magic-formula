@@ -152,8 +152,8 @@ T45 → T46
 
 **Done when**:
 
-- [ ] HOL-05 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] HOL-05 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
