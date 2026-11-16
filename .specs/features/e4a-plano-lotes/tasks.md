@@ -133,7 +133,7 @@ T45 → T46
 
 **Done when**:
 
-- [ ] Gate passa: `pnpm verify`
+- [x] Gate passa: `pnpm verify`
 
 **Tests**: none
 **Gate**: build

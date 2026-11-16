@@ -58,10 +58,10 @@ Specification [03](../../docs/requisitos/03-especificacao-dos-calculos.md) uses 
 
 | Context | Type | Responsibility | Requirements |
 |---|---|---|---|
-| `market-data` | Supporting | CVM/B3/BCB ingestion and normalization, companies, tickers, statements, quotes, benchmarks, import history. Provides **point-in-time fundamentals** | RF-ING-*, RNF-CON-*, RNF-PRE-03 |
+| `market-data` | Supporting | CVM/B3/BCB ingestion and normalization, companies, tickers, statements, quotes, benchmarks, import history, B3 holidays ([ADR-0002](../../docs/adr/0002-feriados-b3-no-market-data.md)). Provides **point-in-time fundamentals** and **B3 business days** | RF-ING-*, RF-CFG-02, RNF-CON-*, RNF-PRE-03 |
 | `screening` | **Core** | Universe, indicators (ROC, EY), ranking, snapshots, screening parameters | RF-UNI-*, RF-IND-*, RF-RNK-*, RF-ALT-* |
 | `portfolio` | **Core** | Plan, tranche schedule, recommendations, confirmed purchases and sales, positions, deviations, tax exemption | RF-CAR-* |
-| `review-calendar` | Supporting | Review events, next action, B3 business days and holidays, refresh windows | RF-REV-*, RF-CFG-02 |
+| `review-calendar` | Supporting | Review events, next action, refresh windows. Reads B3 business days from `market-data` | RF-REV-* |
 | `performance` | Supporting | TWR, XIRR, benchmarks with the same cash flow, adherence | RF-ACO-*, RF-EDU-03 |
 | `backtesting` | Supporting | Historical simulation and decile study | RF-BKT-* |
 | `notifications` | Generic | In-app and e-mail notifications, `.ics` export | RF-REV-04, RF-EXP-03 |
@@ -86,6 +86,7 @@ Specification [03](../../docs/requisitos/03-especificacao-dos-calculos.md) uses 
    │notifications │ ◄──────────────────────────────────────────── │review-calendar │
    └──────────────┘                                               └────────────────┘
    backtesting ──► screening (facade: calculateRanking without persisting) + market-data (prices)
+   market-data ──► portfolio, review-calendar (HolidayCalendarProvider: B3 business days, ADR-0002)
 ```
 
 - **Upstream/downstream:** `market-data` is upstream of everything. `screening` is upstream of `portfolio` and `backtesting`.
