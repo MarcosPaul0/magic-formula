@@ -18,6 +18,8 @@ describe('RF-CFG-02 AddB3HolidayUseCase', () => {
     const result = await useCase.execute({ date: '2028-01-03', description: 'Feriado local' });
 
     expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value).toEqual({ date: '2028-01-03', description: 'Feriado local' });
     const stored = await holidays.findByDate(localDate('2028-01-03'));
     expect(stored?.description).toBe('Feriado local');
   });

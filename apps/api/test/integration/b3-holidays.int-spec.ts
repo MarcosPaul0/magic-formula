@@ -1,10 +1,19 @@
+import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { B3HolidayListSchema, B3HolidaySchema, ProblemDetailsSchema } from '@mf/contracts';
+
 import { B3Holiday } from '../../src/modules/market-data/domain/model/b3-holiday.entity.js';
+import { MarketDataFacade, MarketDataModule } from '../../src/modules/market-data/index.js';
 import { PrismaB3HolidayRepository } from '../../src/modules/market-data/infrastructure/persistence/prisma-b3-holiday.repository.js';
 import { PrismaService } from '../../src/shared/infrastructure/prisma/prisma.service.js';
 import { localDate } from '../builders/dates.js';
-import { createTestDatabase, type TestDatabase } from './support/create-test-app.js';
+import {
+  createTestApp,
+  createTestDatabase,
+  type TestApp,
+  type TestDatabase,
+} from './support/create-test-app.js';
 
 /** Spec da E4a, Assumptions: "Lista de feriados 2026–2027". */
 const HOLIDAYS_2026 = [
@@ -140,6 +149,118 @@ describe('RF-CFG-02 B3 holidays', () => {
 
       expect(await repository.findByDate(localDate('2028-01-03'))).toBeUndefined();
       expect(await repository.findByDate(localDate('2028-01-04'))).toBeDefined();
+    });
+  });
+
+  describe('/api/v1/b3-holidays', () => {
+    const ENDPOINT = '/api/v1/b3-holidays';
+    let testApp: TestApp;
+
+    const list = (year: number) => request(testApp.baseUrl).get(`${ENDPOINT}?year=${String(year)}`);
+    const add = (body: object) => request(testApp.baseUrl).post(ENDPOINT).send(body);
+    const remove = (date: string) => request(testApp.baseUrl).delete(`${ENDPOINT}/${date}`);
+    const datesOf = async (year: number) =>
+      B3HolidayListSchema.parse((await list(year)).body).map(({ date }) => date);
+
+    beforeAll(async () => {
+      testApp = await createTestApp();
+    });
+
+    beforeEach(async () => {
+      await testApp.app.get(PrismaService).b3Holiday.deleteMany({
+        where: { date: { gte: '2028-01-01' } },
+      });
+    });
+
+    afterAll(async () => {
+      await testApp.close();
+    });
+
+    it('HOL-01 lists the preloaded holidays of 2027 in date order', async () => {
+      const response = await list(2027);
+
+      expect(response.status).toBe(200);
+      expect(B3HolidayListSchema.parse(response.body).map(({ date }) => date)).toEqual(
+        HOLIDAYS_2027,
+      );
+    });
+
+    it('HOL-02 stores an added holiday and shows it in the list of the year, in date order', async () => {
+      await add({ date: '2028-03-01', description: 'Feriado C' });
+
+      const response = await add({ date: '2028-01-03', description: 'Feriado A' });
+
+      expect(response.status).toBe(201);
+      expect(B3HolidaySchema.parse(response.body)).toEqual({
+        date: '2028-01-03',
+        description: 'Feriado A',
+      });
+      expect(B3HolidayListSchema.parse((await list(2028)).body)).toEqual([
+        { date: '2028-01-03', description: 'Feriado A' },
+        { date: '2028-03-01', description: 'Feriado C' },
+      ]);
+    });
+
+    it('HOL-02 rejects a request without description as invalid input (400)', async () => {
+      const response = await add({ date: '2028-01-03', description: ' ' });
+
+      expect(response.status).toBe(400);
+      expect(await datesOf(2028)).toEqual([]);
+    });
+
+    it('HOL-03 deletes a holiday from the list of the year', async () => {
+      await add({ date: '2028-01-03', description: 'Feriado A' });
+      await add({ date: '2028-03-01', description: 'Feriado C' });
+
+      const response = await remove('2028-01-03');
+
+      expect(response.status).toBe(204);
+      expect(await datesOf(2028)).toEqual(['2028-03-01']);
+    });
+
+    it('HOL-03 answers 404 for a date that is not a holiday', async () => {
+      const response = await remove('2028-01-04');
+
+      const problem = ProblemDetailsSchema.parse(response.body);
+      expect(response.status).toBe(404);
+      expect(problem.code).toBe('MARKET_DATA_HOLIDAY_NOT_FOUND');
+    });
+
+    it('HOL-04 rejects a date that is already a holiday with 409 and "DD/MM/AAAA já é feriado"', async () => {
+      const response = await add({ date: '2027-12-24', description: 'Outra descrição' });
+
+      const problem = ProblemDetailsSchema.parse(response.body);
+      expect(response.status).toBe(409);
+      expect(response.headers['content-type']).toContain('application/problem+json');
+      expect(problem.code).toBe('MARKET_DATA_HOLIDAY_CONFLICT');
+      expect(problem.detail).toBe('24/12/2027 já é feriado');
+      expect(B3HolidayListSchema.parse((await list(2027)).body)).toContainEqual({
+        date: '2027-12-24',
+        description: 'Véspera de Natal (sem pregão)',
+      });
+    });
+
+    it('HOL-05 rejects a weekend date with 422 and "DD/MM/AAAA é fim de semana; não precisa ser cadastrado"', async () => {
+      const response = await add({ date: '2028-01-01', description: 'Confraternização Universal' });
+
+      const problem = ProblemDetailsSchema.parse(response.body);
+      expect(response.status).toBe(422);
+      expect(response.headers['content-type']).toContain('application/problem+json');
+      expect(problem.code).toBe('MARKET_DATA_HOLIDAY_ON_WEEKEND');
+      expect(problem.detail).toBe('01/01/2028 é fim de semana; não precisa ser cadastrado');
+      expect(await datesOf(2028)).toEqual([]);
+    });
+
+    it('MarketDataFacade.holidaysBetween returns the dates and the years with holidays', async () => {
+      await add({ date: '2028-12-25', description: 'Natal' });
+      const facade = testApp.app.select(MarketDataModule).get(MarketDataFacade);
+
+      const result = await facade.holidaysBetween('2027-12-01', '2029-06-30');
+
+      expect(result).toEqual({
+        dates: ['2027-12-24', '2027-12-31', '2028-12-25'],
+        yearsWithHolidays: [2027, 2028],
+      });
     });
   });
 });

@@ -7,6 +7,16 @@ export {
   ValidationIssueSchema,
 } from './common/problem-details.js';
 export {
+  type AddB3HolidayRequest,
+  AddB3HolidayRequestSchema,
+  B3HolidayDateParamSchema,
+  type B3HolidayDto,
+  B3HolidayListSchema,
+  B3HolidaySchema,
+  type B3HolidaysQuery,
+  B3HolidaysQuerySchema,
+} from './market-data/b3-holiday.dto.js';
+export {
   type ConfirmUploadsRequest,
   ConfirmUploadsRequestSchema,
   type DataImportHistoryItem,

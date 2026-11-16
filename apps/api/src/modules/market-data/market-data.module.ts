@@ -21,10 +21,13 @@ import type { IdGenerator } from './application/ports/id-generator.port.js';
 import type { ImportLogger } from './application/ports/import-logger.port.js';
 import type { SourceFileProvider } from './application/ports/source-file-provider.port.js';
 import type { UploadFileStore } from './application/ports/upload-file-store.port.js';
+import { GetB3HolidaysBetweenHandler } from './application/queries/get-b3-holidays-between/get-b3-holidays-between.handler.js';
 import { GetDataStatusHandler } from './application/queries/get-data-status/get-data-status.handler.js';
 import { GetFundamentalsAsOfHandler } from './application/queries/get-fundamentals-as-of/get-fundamentals-as-of.handler.js';
 import { GetImportRunHandler } from './application/queries/get-import-run/get-import-run.handler.js';
+import { ListB3HolidaysHandler } from './application/queries/list-b3-holidays/list-b3-holidays.handler.js';
 import { ListDataImportsHandler } from './application/queries/list-data-imports/list-data-imports.handler.js';
+import { AddB3HolidayUseCase } from './application/use-cases/add-b3-holiday/add-b3-holiday.use-case.js';
 import { DiscardUploadUseCase } from './application/use-cases/discard-upload/discard-upload.use-case.js';
 import { ImportFileUseCase } from './application/use-cases/import-file/import-file.use-case.js';
 import {
@@ -36,8 +39,10 @@ import { PreviewUploadUseCase } from './application/use-cases/preview-upload/pre
 import { ProcessImportRunUseCase } from './application/use-cases/process-import-run/process-import-run.use-case.js';
 import { PurgeExpiredPreviewsUseCase } from './application/use-cases/purge-expired-previews/purge-expired-previews.use-case.js';
 import { RecoverInterruptedRunsUseCase } from './application/use-cases/recover-interrupted-runs/recover-interrupted-runs.use-case.js';
+import { RemoveB3HolidayUseCase } from './application/use-cases/remove-b3-holiday/remove-b3-holiday.use-case.js';
 import { RunScheduledUpdateUseCase } from './application/use-cases/run-scheduled-update/run-scheduled-update.use-case.js';
 import { StartImportRunUseCase } from './application/use-cases/start-import-run/start-import-run.use-case.js';
+import type { B3HolidayRepository } from './domain/repositories/b3-holiday.repository.js';
 import type { DataImportRepository } from './domain/repositories/data-import.repository.js';
 import type { DownloadValidatorRepository } from './domain/repositories/download-validator.repository.js';
 import type { FinancialStatementRepository } from './domain/repositories/financial-statement.repository.js';
@@ -62,6 +67,7 @@ import {
   OfficialSourceFileProvider,
   type SourceBaseUrls,
 } from './infrastructure/gateways/source-file.provider.js';
+import { PrismaB3HolidayRepository } from './infrastructure/persistence/prisma-b3-holiday.repository.js';
 import { PrismaDataImportRepository } from './infrastructure/persistence/prisma-data-import.repository.js';
 import { PrismaDataImportHistoryReader } from './infrastructure/persistence/prisma-data-import-history.reader.js';
 import { PrismaDataStatusReader } from './infrastructure/persistence/prisma-data-status.reader.js';
@@ -73,6 +79,7 @@ import { PrismaMarketRecordsRepository } from './infrastructure/persistence/pris
 import { PrismaUploadPreviewRepository } from './infrastructure/persistence/prisma-upload-preview.repository.js';
 import { MarketDataFacade } from './market-data.facade.js';
 import {
+  B3_HOLIDAY_REPOSITORY,
   DATA_IMPORT_HISTORY_READER,
   DATA_IMPORT_REPOSITORY,
   DATA_STATUS_READER,
@@ -91,6 +98,7 @@ import {
   UPLOAD_FILE_STORE,
   UPLOAD_PREVIEW_REPOSITORY,
 } from './market-data.tokens.js';
+import { B3HolidaysController } from './presentation/http/b3-holidays.controller.js';
 import { DataImportUpdatesController } from './presentation/http/data-import-updates.controller.js';
 import { DataImportUploadsController } from './presentation/http/data-import-uploads.controller.js';
 import { DataImportsController } from './presentation/http/data-imports.controller.js';
@@ -106,6 +114,7 @@ const repositoryProviders = [
   [IMPORT_RUN_REPOSITORY, PrismaImportRunRepository],
   [DOWNLOAD_VALIDATOR_REPOSITORY, PrismaDownloadValidatorRepository],
   [UPLOAD_PREVIEW_REPOSITORY, PrismaUploadPreviewRepository],
+  [B3_HOLIDAY_REPOSITORY, PrismaB3HolidayRepository],
   [DATA_STATUS_READER, PrismaDataStatusReader],
   [DATA_IMPORT_HISTORY_READER, PrismaDataImportHistoryReader],
   [FUNDAMENTALS_READER, PrismaFundamentalsReader],
@@ -127,7 +136,12 @@ const repositoryProviders = [
       }),
     }),
   ],
-  controllers: [DataImportUpdatesController, DataImportUploadsController, DataImportsController],
+  controllers: [
+    DataImportUpdatesController,
+    DataImportUploadsController,
+    DataImportsController,
+    B3HolidaysController,
+  ],
   providers: [
     ...repositoryProviders.map(([provide, Repository]) => ({
       provide,
@@ -276,10 +290,35 @@ const repositoryProviders = [
       inject: [FUNDAMENTALS_READER],
     },
     {
+      provide: ListB3HolidaysHandler,
+      useFactory: (holidays: B3HolidayRepository) => new ListB3HolidaysHandler(holidays),
+      inject: [B3_HOLIDAY_REPOSITORY],
+    },
+    {
+      provide: GetB3HolidaysBetweenHandler,
+      useFactory: (holidays: B3HolidayRepository) => new GetB3HolidaysBetweenHandler(holidays),
+      inject: [B3_HOLIDAY_REPOSITORY],
+    },
+    {
+      provide: AddB3HolidayUseCase,
+      useFactory: (holidays: B3HolidayRepository, unitOfWork: UnitOfWork) =>
+        new AddB3HolidayUseCase(holidays, unitOfWork),
+      inject: [B3_HOLIDAY_REPOSITORY, UNIT_OF_WORK],
+    },
+    {
+      provide: RemoveB3HolidayUseCase,
+      useFactory: (holidays: B3HolidayRepository, unitOfWork: UnitOfWork) =>
+        new RemoveB3HolidayUseCase(holidays, unitOfWork),
+      inject: [B3_HOLIDAY_REPOSITORY, UNIT_OF_WORK],
+    },
+    {
       provide: MarketDataFacade,
-      useFactory: (fundamentals: GetFundamentalsAsOfHandler, reader: FundamentalsReader) =>
-        new MarketDataFacade(fundamentals, reader),
-      inject: [GetFundamentalsAsOfHandler, FUNDAMENTALS_READER],
+      useFactory: (
+        fundamentals: GetFundamentalsAsOfHandler,
+        reader: FundamentalsReader,
+        holidays: GetB3HolidaysBetweenHandler,
+      ) => new MarketDataFacade(fundamentals, reader, holidays),
+      inject: [GetFundamentalsAsOfHandler, FUNDAMENTALS_READER, GetB3HolidaysBetweenHandler],
     },
     {
       provide: RecoverInterruptedRunsUseCase,
