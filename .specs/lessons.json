@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 9,
+  "next_id": 14,
   "lessons": [
     {
       "id": "L-001",
@@ -148,6 +148,96 @@
       ],
       "created": "2026-10-31T03:19:11Z",
       "last_seen": "2026-10-31T03:19:11Z"
+    },
+    {
+      "id": "L-009",
+      "key": "surviving_mutant::when a hash covers several inputs test a change to each input alone while the others stay identical",
+      "text": "When a hash covers several inputs, test a change to each input alone while the others stay identical",
+      "signal": "surviving_mutant",
+      "scope": "hashing",
+      "status": "candidate",
+      "features": [
+        "e3-ranking"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C18 ranking-content.serializer.ts:68 (hashing)"
+      ],
+      "created": "2026-11-16T14:08:57Z",
+      "last_seen": "2026-11-16T14:08:57Z"
+    },
+    {
+      "id": "L-010",
+      "key": "surviving_mutant::each check s proof must select a test that asserts the exact value its criterion names not a sibling test under another requirement id",
+      "text": "Each check's proof must select a test that asserts the exact value its criterion names, not a sibling test under another requirement ID",
+      "signal": "surviving_mutant",
+      "scope": "exporters",
+      "status": "candidate",
+      "features": [
+        "e3-ranking"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C63 csv-ranking.exporter.ts:40 (exporters)"
+      ],
+      "created": "2026-11-16T14:08:57Z",
+      "last_seen": "2026-11-16T14:08:57Z"
+    },
+    {
+      "id": "L-011",
+      "key": "spec_precision_gap::assert the value of a stored decimal against its formula never only its sign",
+      "text": "Assert the value of a stored Decimal against its formula, never only its sign",
+      "signal": "spec_precision_gap",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "e3-ranking"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C14 calculate-ranking.use-case.spec.ts:118 (tests)"
+      ],
+      "created": "2026-11-16T14:08:57Z",
+      "last_seen": "2026-11-16T14:08:57Z"
+    },
+    {
+      "id": "L-012",
+      "key": "spec_precision_gap::a formatting criterion is proven for every format it lists date decimal with cents percent money each with an asserted rendered string",
+      "text": "A formatting criterion is proven for every format it lists (date, decimal with cents, percent, money), each with an asserted rendered string",
+      "signal": "spec_precision_gap",
+      "scope": "web",
+      "status": "candidate",
+      "features": [
+        "e3-ranking"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C46 ranking-table.test.tsx:274 (web)"
+      ],
+      "created": "2026-11-16T14:08:57Z",
+      "last_seen": "2026-11-16T14:08:57Z"
+    },
+    {
+      "id": "L-013",
+      "key": "spec_precision_gap::write the adaptation marker verbatim as adaptacao b3 never the short adaptacao",
+      "text": "Write the adaptation marker verbatim as [Adaptação B3], never the short [Adaptação]",
+      "signal": "spec_precision_gap",
+      "scope": "comments",
+      "status": "candidate",
+      "features": [
+        "e3-ranking"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "magic-formula.ranker.ts:67 (comments)"
+      ],
+      "created": "2026-11-16T14:08:57Z",
+      "last_seen": "2026-11-16T14:08:57Z"
     }
   ]
 }

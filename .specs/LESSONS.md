@@ -62,6 +62,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: spec.md FCA-04 / ef75b3c (external-data)
 - last seen: 2026-10-31T03:19:11Z
 
+### L-009 - When a hash covers several inputs, test a change to each input alone while the others stay identical
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `hashing` · harmful: 0
+- features: e3-ranking
+- evidence: C18 ranking-content.serializer.ts:68 (hashing)
+- last seen: 2026-11-16T14:08:57Z
+
+### L-010 - Each check's proof must select a test that asserts the exact value its criterion names, not a sibling test under another requirement ID
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `exporters` · harmful: 0
+- features: e3-ranking
+- evidence: C63 csv-ranking.exporter.ts:40 (exporters)
+- last seen: 2026-11-16T14:08:57Z
+
+### L-011 - Assert the value of a stored Decimal against its formula, never only its sign
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: e3-ranking
+- evidence: C14 calculate-ranking.use-case.spec.ts:118 (tests)
+- last seen: 2026-11-16T14:08:57Z
+
+### L-012 - A formatting criterion is proven for every format it lists (date, decimal with cents, percent, money), each with an asserted rendered string
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `web` · harmful: 0
+- features: e3-ranking
+- evidence: C46 ranking-table.test.tsx:274 (web)
+- last seen: 2026-11-16T14:08:57Z
+
+### L-013 - Write the adaptation marker verbatim as [Adaptação B3], never the short [Adaptação]
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `comments` · harmful: 0
+- features: e3-ranking
+- evidence: magic-formula.ranker.ts:67 (comments)
+- last seen: 2026-11-16T14:08:57Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
