@@ -106,10 +106,18 @@
 - **Date**: 2026-11-16
 - **Status**: active
 
+### AD-014
+- **Decision**: O calendário de feriados da B3 (RF-CFG-02) pertence ao `market-data`, não ao `review-calendar`. `portfolio` (E4a) e `review-calendar` (E4b) leem dias úteis pela facade do `market-data`. Registrado no ADR-0002, com `ddd.md` e `AGENTS.md` atualizados. User: pergunta "Where should the B3 holiday calendar live?", opção escolhida "market-data owns it (Recommended)".
+- **Reason**: Com os feriados no `review-calendar`, o `portfolio` dependeria dele e o `review-calendar` reagiria a eventos do `portfolio`, o que `ddd.md` proíbe. O `market-data` já é upstream de todos.
+- **Trade-off**: Diverge do mapa de contextos original; o `review-calendar` fica só com eventos, próxima ação e janelas.
+- **Scope**: `market-data`, `portfolio`, `review-calendar`, docs de arquitetura.
+- **Date**: 2026-11-16
+- **Status**: active
+
 ## Handoff
 
 - **E3** (`e3-ranking`, branch `feat/screening-ranking`): fechada em 2026-11-16. Proofs 91/91 e 7 mutações mortas em 04ba1c3; `validate_verification.py e3-ranking` com 0 erros.
 - **E2** (`e2-universo-indicadores`): ainda depende do usuário preencher `.specs/features/e2-universo-indicadores/conferencia-10-empresas.md` (C88) e reenviar `cad_cia_aberta.csv` em `/dados`; depois rodar `conferencia/calcula-diferencas.py`, `check_proofs.py ... --mutations`, `validate_verification.py` e marcar RNF-PRE-04.
-- **Próximo passo**: `e4a-plano-lotes` (AD-012, AD-013) em `feat/portfolio-plano-lotes`: spec escrita e validada, aguardando aprovação do usuário; depois Design e Tasks.
+- **Próximo passo**: `e4a-plano-lotes` em `feat/portfolio-plano-lotes`: spec aprovada; design e 46 tarefas escritas e validadas, aguardando aprovação das tarefas e da execução por subagentes.
 - **Stash**: `stash@{0}` guarda linhas em branco do usuário em dois use cases de `market-data` (fora da E3).
 - **Em aberto**: AD-004(a) pendente; intermitências `WEB-05 renders Inter` no E2E e em `data-import` da web sob carga.

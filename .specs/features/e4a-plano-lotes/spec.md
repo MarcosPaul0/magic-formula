@@ -1,6 +1,6 @@
 # E4a — Plano de carteira e lotes Specification
 
-**Approved**: pending
+**Approved**: 2026-11-16 - user: "approved"
 
 ## Problem Statement
 
@@ -39,24 +39,24 @@ A E3 entrega o ranking, mas o usuário ainda não sabe **o que comprar, quanto e
 | Gerar antes da data | Só o próximo lote pendente, a qualquer momento; antes da data prevista a tela avisa | Pergunta "Can the user generate the recommendation for the next tranche before its scheduled date?" | y - user: "Yes, with a warning (Recommended)" |
 | Excluir o plano | "Excluir plano", com confirmação, só enquanto nenhuma compra foi confirmada | Pergunta "Can the user delete the plan?" | y - user: "Only with no purchases (Recommended)" |
 | Feriados | RF-CFG-02 entra na E4a, com feriados de 2026 e 2027 pré-carregados e editáveis | AD-013 | y - user: "Move RF-CFG-02 to E4a (Recommended)" |
-| Preço de referência | O preço que o snapshot usou para a classe do ticker representativo, com o pregão dele | O snapshot já guarda preço e pregão por ticker (memória da E3); prende a recomendação ao snapshot (RF-CAR-03 CA3) | n |
-| Ticker recomendado | O ticker representativo da linha do ranking | É o ticker que a E3 mostra e desempata | n |
-| Um plano só | Criar um segundo plano com um já existente responde 409 | RF-CAR-08 (múltiplos planos) é E5 | n |
-| Data de início | `startDate` ≥ hoje; padrão hoje | O plano olha para a frente; quem já tem ações não as registra pela E4a | n |
-| Soma de meses | `startDate + i × k meses` com o dia limitado ao último dia do mês (31/01 + 1 mês = 28/02), depois o próximo dia útil | Regra usual de calendário; o doc 03 não trata fim de mês | n |
-| Ano sem feriados | Num ano sem nenhum feriado cadastrado só fins de semana são pulados, e a tela de plano avisa | Datas da E4a chegam a `startDate` + 10 meses e podem passar de 2027 | n |
-| Edição de feriado | Incluir ou remover um feriado recalcula as datas dos lotes ainda sem recomendação; os demais ficam | A data de um lote já recomendado ou comprado é fato registrado | n |
-| Quantidade | Sempre número inteiro de ações. Com `allowFractionalShares` desligado, múltiplo de 100 (03 §4.4) | Mercado fracionário da B3 negocia de 1 a 99 ações inteiras | n |
-| Capital não usado | A sobra de caixa de um lote não passa para o próximo; o capital de cada lote é sempre `capital_total × tamanho / N` | 03 §4.2 fixa a fórmula | n |
-| Gerar de novo | Enquanto nenhuma compra do lote foi confirmada nem marcada "Não comprei", "Gerar novamente" troca a recomendação | Permite usar um ranking mais novo antes de comprar | n |
-| Compra fora da recomendação | O ticker precisa estar no snapshot do lote; o desvio é registrado e o alerta da p. 110 aparece | RF-CAR-07; só o snapshot tem preço e posição para a compra | n |
-| Data da compra | Entre a data de início do plano e hoje | Compra futura não existe; compra antes do plano não pertence a ele | n |
-| Rotas | `/carteira` (plano, cronograma, posições, desvios), `/carteira/novo-plano`, `/carteira/lotes/:n` (recomendação e confirmação); menu "Carteira" | Rotas de `frontend-react.md` | n |
-| Feriados na tela | Seção "Feriados B3" em `/configuracoes` | RF-CFG-02 é configuração | n |
-| Arquivos exportados | `lote-<n>-<AAAA-MM-DD>.csv` e `.pdf`, com a data do pregão de referência; CSV no formato da E3 (UTF-8 com BOM, `;`, vírgula decimal, aviso legal na primeira linha) | Mesmo formato do ranking (RF-EXP-01) | n |
+| Preço de referência | O preço que o snapshot usou para a classe do ticker representativo, com o pregão dele | O snapshot já guarda preço e pregão por ticker (memória da E3); prende a recomendação ao snapshot (RF-CAR-03 CA3) | y - user: "approved" (spec) |
+| Ticker recomendado | O ticker representativo da linha do ranking | É o ticker que a E3 mostra e desempata | y - user: "approved" (spec) |
+| Um plano só | Criar um segundo plano com um já existente responde 409 | RF-CAR-08 (múltiplos planos) é E5 | y - user: "approved" (spec) |
+| Data de início | `startDate` ≥ hoje; padrão hoje | O plano olha para a frente; quem já tem ações não as registra pela E4a | y - user: "approved" (spec) |
+| Soma de meses | `startDate + i × k meses` com o dia limitado ao último dia do mês (31/01 + 1 mês = 28/02), depois o próximo dia útil | Regra usual de calendário; o doc 03 não trata fim de mês | y - user: "approved" (spec) |
+| Ano sem feriados | Num ano sem nenhum feriado cadastrado só fins de semana são pulados, e a tela de plano avisa | Datas da E4a chegam a `startDate` + 10 meses e podem passar de 2027 | y - user: "approved" (spec) |
+| Edição de feriado | Incluir ou remover um feriado recalcula as datas dos lotes ainda sem recomendação; os demais ficam | A data de um lote já recomendado ou comprado é fato registrado | y - user: "approved" (spec) |
+| Quantidade | Sempre número inteiro de ações. Com `allowFractionalShares` desligado, múltiplo de 100 (03 §4.4) | Mercado fracionário da B3 negocia de 1 a 99 ações inteiras | y - user: "approved" (spec) |
+| Capital não usado | A sobra de caixa de um lote não passa para o próximo; o capital de cada lote é sempre `capital_total × tamanho / N` | 03 §4.2 fixa a fórmula | y - user: "approved" (spec) |
+| Gerar de novo | Enquanto nenhuma compra do lote foi confirmada nem marcada "Não comprei", "Gerar novamente" troca a recomendação | Permite usar um ranking mais novo antes de comprar | y - user: "approved" (spec) |
+| Compra fora da recomendação | O ticker precisa estar no snapshot do lote; o desvio é registrado e o alerta da p. 110 aparece | RF-CAR-07; só o snapshot tem preço e posição para a compra | y - user: "approved" (spec) |
+| Data da compra | Entre a data de início do plano e hoje | Compra futura não existe; compra antes do plano não pertence a ele | y - user: "approved" (spec) |
+| Rotas | `/carteira` (plano, cronograma, posições, desvios), `/carteira/novo-plano`, `/carteira/lotes/:n` (recomendação e confirmação); menu "Carteira" | Rotas de `frontend-react.md` | y - user: "approved" (spec) |
+| Feriados na tela | Seção "Feriados B3" em `/configuracoes` | RF-CFG-02 é configuração | y - user: "approved" (spec) |
+| Arquivos exportados | `lote-<n>-<AAAA-MM-DD>.csv` e `.pdf`, com a data do pregão de referência; CSV no formato da E3 (UTF-8 com BOM, `;`, vírgula decimal, aviso legal na primeira linha) | Mesmo formato do ranking (RF-EXP-01) | y - user: "approved" (spec) |
 | PDF | Gerado na API com `pdfkit` | AD-012 | y - user: "pdfkit on the API (Recommended)" |
-| Lista de feriados 2026–2027 | 2026: 01/01, 16/02, 17/02, 03/04, 21/04, 01/05, 04/06, 07/09, 12/10, 02/11, 20/11, 24/12, 25/12, 31/12. 2027: 01/01, 08/02, 09/02, 26/03, 21/04, 27/05, 07/09, 12/10, 02/11, 15/11, 24/12, 31/12 (feriados em fim de semana omitidos) | Feriados nacionais + Carnaval, Corpus Christi, 24/12 e 31/12 sem pregão. O usuário confere com o calendário oficial da B3, que pode mudar por ano | n |
-| Branch | `feat/portfolio-plano-lotes`, a partir de `feat/screening-ranking` | A E3 ainda não está em `main` e o repositório não tem remote | n |
+| Lista de feriados 2026–2027 | 2026: 01/01, 16/02, 17/02, 03/04, 21/04, 01/05, 04/06, 07/09, 12/10, 02/11, 20/11, 24/12, 25/12, 31/12. 2027: 01/01, 08/02, 09/02, 26/03, 21/04, 27/05, 07/09, 12/10, 02/11, 15/11, 24/12, 31/12 (feriados em fim de semana omitidos) | Feriados nacionais + Carnaval, Corpus Christi, 24/12 e 31/12 sem pregão. O usuário confere com o calendário oficial da B3, que pode mudar por ano | y - user: "approved" (spec) |
+| Branch | `feat/portfolio-plano-lotes`, a partir de `feat/screening-ranking` | A E3 ainda não está em `main` e o repositório não tem remote | y - user: "approved" (spec) |
 
 **Open questions:** none - all resolved or logged above (required before the spec is confirmed).
 
