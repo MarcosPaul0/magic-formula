@@ -66,7 +66,7 @@ interface Scored<T> {
 
 /**
  * 03 §3, passo 4: pontuação crescente; desempates (a) maior EY, (b) maior ROC, (c) ticker.
- * [Adaptação] Os desempates não estão no livro; existem para o resultado ser determinístico.
+ * [Adaptação B3] Os desempates não estão no livro; existem para o resultado ser determinístico.
  */
 function byMagicFormulaOrder<T extends RankableCompany>(left: Scored<T>, right: Scored<T>): number {
   return (
