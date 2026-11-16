@@ -1,7 +1,7 @@
 # E4a — Plano de carteira e lotes Design
 
 **Spec**: `.specs/features/e4a-plano-lotes/spec.md`
-**Status**: Draft
+**Status**: Approved - 2026-11-16 - user: "approved"
 
 ---
 

@@ -9,8 +9,8 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/e4a-plano-lotes/design.md`
-**Status**: Draft
-**Approved**: pending
+**Status**: Approved
+**Approved**: 2026-11-16 - user: "approved"
 **Mutations**: 5
 **Build**: `pnpm build; pnpm typecheck; pnpm lint; pnpm depcruise`
 
@@ -1286,8 +1286,8 @@ Proof: `cd apps/e2e && pnpm exec playwright test tests/portfolio.e2e.ts -g "WEB-
 
 The feature's live state, written as it happens - a compaction gives no warning.
 
-**Settled mid-build:** none
-**Dispatched:** none
+**Settled mid-build:** Execução por lotes de subagentes, proposta na pergunta de aprovação ("Reply \"approved\" ... start building with sub-agents") - user: "approved"
+**Dispatched:** Lote 1 (Phase 1, T1-T7) sent at HEAD 7413cb6
 **Walked:** none
 
 ---
