@@ -693,9 +693,9 @@ T45 → T46
 
 **Done when**:
 
-- [ ] REC-10 coberto por teste nomeado com o ID
-- [ ] REC-11 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] REC-10 coberto por teste nomeado com o ID
+- [x] REC-11 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
