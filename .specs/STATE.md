@@ -114,6 +114,14 @@
 - **Date**: 2026-11-16
 - **Status**: active
 
+### AD-015
+- **Decision**: O WEB-07 da E4a fica como está (6 posições ativas no E2E). As fixtures do E2E crescem com um recorte real reduzido de `data/raw` (pelo menos 6 empresas aptas com os parâmetros padrão), em vez de emendar o critério. User: pergunta sobre como fechar o WEB-07, opção escolhida "Richer E2E fixtures (Recommended)".
+- **Reason**: O Verifier da E4a apontou que o E2E prova 1 posição (só WEGE3 no universo, com `blockRecentResults` desligado). O E2E da E4b (card da home → lote 2 → confirmar) precisa dos mesmos dados.
+- **Trade-off**: Fixtures maiores no repositório e um E2E mais lento; o recorte tem de continuar pequeno (RNF-QUA-03).
+- **Scope**: `apps/api/test/fixtures`, `apps/e2e`.
+- **Date**: 2026-11-16
+- **Status**: active
+
 ## Handoff
 
 - **E3** (`e3-ranking`, branch `feat/screening-ranking`): fechada em 2026-11-16. Proofs 91/91 e 7 mutações mortas em 04ba1c3; `validate_verification.py e3-ranking` com 0 erros.
