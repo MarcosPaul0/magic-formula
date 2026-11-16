@@ -38,6 +38,50 @@ export {
   UploadPreviewResponseSchema,
 } from './market-data/data-imports.dto.js';
 export {
+  type CreatePortfolioPlanRequest,
+  CreatePortfolioPlanRequestSchema,
+  type TaxRegimeDto,
+  TaxRegimeSchema,
+} from './portfolio/create-portfolio-plan.dto.js';
+export {
+  type EditPurchaseRequest,
+  EditPurchaseRequestSchema,
+} from './portfolio/edit-purchase.dto.js';
+export { type NotBoughtResponse, NotBoughtResponseSchema } from './portfolio/not-bought.dto.js';
+export {
+  type OffListPurchaseRequest,
+  OffListPurchaseRequestSchema,
+} from './portfolio/off-list-purchase.dto.js';
+export {
+  type PlanSettingsDto,
+  PlanSettingsSchema,
+  type PortfolioPlanDto,
+  PortfolioPlanSchema,
+  type TrancheStatusDto,
+  TrancheStatusSchema,
+  type TrancheSummaryDto,
+  TrancheSummarySchema,
+} from './portfolio/portfolio-plan.dto.js';
+export { type PositionDto, PositionListSchema, PositionSchema } from './portfolio/position.dto.js';
+export { type PurchaseRequest, PurchaseRequestSchema } from './portfolio/purchase.dto.js';
+export {
+  type RecommendationItemDto,
+  RecommendationItemSchema,
+  type RecommendationItemStatusDto,
+  RecommendationItemStatusSchema,
+} from './portfolio/recommendation-item.dto.js';
+export {
+  type TrancheDto,
+  TrancheNumberParamSchema,
+  type TrancheRecommendationDto,
+  TrancheRecommendationSchema,
+  TrancheSchema,
+} from './portfolio/tranche.dto.js';
+export {
+  type TranchePurchaseRequest,
+  TranchePurchaseRequestSchema,
+} from './portfolio/tranche-purchase.dto.js';
+export {
   type CompanyCalculationDto,
   CompanyCalculationSchema,
 } from './screening/company-calculation.dto.js';
