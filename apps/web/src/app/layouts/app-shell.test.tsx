@@ -9,7 +9,7 @@ import { appRoutes } from '../router';
 
 import { aProblem } from '@/test/data-import-api';
 import { server } from '@/test/msw-server';
-import { portfolioPlanHandler } from '@/test/portfolio-api';
+import { b3HolidaysHandler, portfolioPlanHandler } from '@/test/portfolio-api';
 import { aUniverse, rankingUrls, screeningUrls, someParameters } from '@/test/screening-api';
 
 function renderAt(path: string) {
@@ -55,6 +55,7 @@ describe('WEB-02 AppShell', () => {
 });
 
 const screeningHandlers = () => [
+  b3HolidaysHandler(),
   http.get(screeningUrls.universe, () => HttpResponse.json(aUniverse())),
   http.get(screeningUrls.parameters, () => HttpResponse.json(someParameters())),
 ];

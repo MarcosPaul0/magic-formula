@@ -1,4 +1,5 @@
 import { useScreeningParameters } from '../api/queries';
+import { B3HolidaysSection } from '../components/b3-holidays-section';
 import { ScreeningParametersForm } from '../components/screening-parameters-form';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -37,7 +38,7 @@ function ScreeningParametersSection() {
   return <ScreeningParametersForm parameters={parameters.data} />;
 }
 
-/** RF-CFG-01: `/configuracoes`. */
+/** RF-CFG-01 e RF-CFG-02: `/configuracoes`. */
 export function SettingsPage() {
   return (
     <section data-testid="settings-page" className="flex min-w-0 flex-col gap-6 p-4 md:p-8">
@@ -46,6 +47,7 @@ export function SettingsPage() {
         <h2 className="text-title-md">Parâmetros de triagem</h2>
         <ScreeningParametersSection />
       </section>
+      <B3HolidaysSection />
     </section>
   );
 }

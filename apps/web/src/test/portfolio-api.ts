@@ -163,3 +163,7 @@ export const trancheHandler = (tranche: TrancheDto = aTrancheDto()) =>
 export function aB3Holiday(overrides: Partial<B3HolidayDto> = {}): B3HolidayDto {
   return { date: '2026-12-25', description: 'Natal', ...overrides };
 }
+
+/** `GET /b3-holidays?year=AAAA` com a lista dada; `/configuracoes` sempre lê os feriados. */
+export const b3HolidaysHandler = (holidays: readonly B3HolidayDto[] = []) =>
+  http.get(portfolioUrls.holidays, () => HttpResponse.json(holidays));

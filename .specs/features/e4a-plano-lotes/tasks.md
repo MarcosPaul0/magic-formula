@@ -1003,7 +1003,7 @@ T45 → T46
 
 **Done when**:
 
-- [ ] Gate passa: `pnpm test`
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick

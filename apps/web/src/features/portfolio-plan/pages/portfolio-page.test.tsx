@@ -11,6 +11,7 @@ import { server } from '@/test/msw-server';
 import {
   aPortfolioPlanDto,
   aPosition,
+  b3HolidaysHandler,
   portfolioPlanHandler,
   portfolioUrls,
 } from '@/test/portfolio-api';
@@ -52,7 +53,10 @@ describe('RF-CAR-01 PortfolioPage', () => {
   });
 
   it('HOL-07 warns about each year without holidays and links to /configuracoes', async () => {
-    server.use(http.get(screeningUrls.parameters, () => HttpResponse.json(someParameters())));
+    server.use(
+      b3HolidaysHandler(),
+      http.get(screeningUrls.parameters, () => HttpResponse.json(someParameters())),
+    );
     const user = await openPortfolio(aPortfolioPlanDto({ yearsWithoutHolidays: [2027, 2028] }));
 
     const warnings = await screen.findAllByText(/^Feriados de \d{4} não cadastrados/);

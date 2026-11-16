@@ -11,6 +11,7 @@ import { SettingsPage } from '../pages/settings-page';
 import { AppProviders } from '@/app/providers';
 import { aProblem } from '@/test/data-import-api';
 import { server } from '@/test/msw-server';
+import { b3HolidaysHandler } from '@/test/portfolio-api';
 import { screeningUrls, someParameters } from '@/test/screening-api';
 
 const PRESET = 'Preset de valor de mercado';
@@ -22,6 +23,7 @@ function parametersApi(initial: ScreeningParametersResponse = someParameters()) 
   const saved: UpdateScreeningParametersRequest[] = [];
   let current = initial;
   const handlers = [
+    b3HolidaysHandler(),
     http.get(screeningUrls.parameters, () => HttpResponse.json(current)),
     http.put(screeningUrls.parameters, async ({ request }) => {
       const body = (await request.json()) as ScreeningParametersResponse['values'];
@@ -307,6 +309,7 @@ describe('RF-CFG-01 ScreeningParametersForm', () => {
 
   it('WEB-11 shows a skeleton while the parameters load', async () => {
     server.use(
+      b3HolidaysHandler(),
       http.get(screeningUrls.parameters, async () => {
         await delay(50);
         return HttpResponse.json(someParameters());
@@ -326,6 +329,7 @@ describe('RF-CFG-01 ScreeningParametersForm', () => {
     const detail = 'Falha ao ler os parâmetros.';
     let isApiDown = true;
     server.use(
+      b3HolidaysHandler(),
       http.get(screeningUrls.parameters, () =>
         isApiDown
           ? HttpResponse.json(aProblem(500, 'INTERNAL', detail), { status: 500 })
