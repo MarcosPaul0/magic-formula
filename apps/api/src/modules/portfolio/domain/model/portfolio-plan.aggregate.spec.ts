@@ -16,12 +16,19 @@ import {
   aRankingRow,
   rankingRows,
 } from '../../../../../test/builders/ranking-for-selection.builder.js';
+import { decimal } from '../../../../../test/builders/statement-facts.builder.js';
 import {
   aRecommendationItem,
   aTrancheRecommendation,
 } from '../../../../../test/builders/tranche-recommendation.builder.js';
+import { PurchaseConfirmed } from '../events/purchase-confirmed.event.js';
+import type { PurchaseProps } from '../value-objects/purchase.vo.js';
 import type { RankingForSelection } from '../value-objects/ranking-for-selection.vo.js';
-import { PortfolioPlan, type RecommendTrancheInput } from './portfolio-plan.aggregate.js';
+import {
+  type ConfirmPurchaseInput,
+  PortfolioPlan,
+  type RecommendTrancheInput,
+} from './portfolio-plan.aggregate.js';
 import type { Tranche } from './tranche.entity.js';
 
 const calendar = aBusinessDayCalendar();
@@ -328,5 +335,367 @@ describe('RF-CAR-03 PortfolioPlan recommendation', () => {
 
     expect(recommendedTickers(plan, 1)).toEqual(['AAAA3']);
     expect(plan.tranche(1)?.size).toBe(6);
+  });
+});
+
+const TODAY = localDate('2027-03-10');
+
+function aPurchase(overrides: Partial<PurchaseProps> = {}): PurchaseProps {
+  return {
+    purchaseDate: localDate('2027-01-05'),
+    quantity: 330,
+    averagePrice: decimal('10.05'),
+    costs: decimal('4.90'),
+    ...overrides,
+  };
+}
+
+function confirmation(overrides: Partial<ConfirmPurchaseInput> = {}): ConfirmPurchaseInput {
+  return {
+    trancheNumber: 1,
+    ticker: 'AAAA3',
+    positionId: 'position-1',
+    purchase: aPurchase(),
+    calendar,
+    today: TODAY,
+    ...overrides,
+  };
+}
+
+/** Plano com o lote 1 recomendado sobre `aRankingForSelection()` (AAAA3..FFFF3). */
+function aRecommendedPlan(): PortfolioPlan {
+  const plan = aPortfolioPlan();
+  plan.recommendTranche(recommendation(1));
+  return plan;
+}
+
+function sequentialIds(): () => string {
+  let counter = 0;
+  return () => {
+    counter += 1;
+    return `position-${String(counter)}`;
+  };
+}
+
+describe('RF-CAR-04 PortfolioPlan purchases', () => {
+  it('BUY-01 creates the active position with the confirmed values', () => {
+    const plan = aRecommendedPlan();
+
+    const result = plan.confirmPurchase(confirmation());
+
+    expect(result.ok).toBe(true);
+    const [position] = plan.activePositions;
+    expect(position?.id).toBe('position-1');
+    expect(position?.trancheNumber).toBe(1);
+    expect(position?.ticker).toBe('AAAA3');
+    expect(position?.cnpj).toBe('cnpj-AAAA3');
+    expect(position?.purchaseDate.toString()).toBe('2027-01-05');
+    expect(position?.quantity).toBe(330);
+    expect(position?.averagePrice.toString()).toBe('10.05');
+    expect(position?.costs.toString()).toBe('4.9');
+    expect(position?.isOffList).toBe(false);
+    expect(plan.tranche(1)?.recommendation?.findItem('AAAA3')?.status).toBe('CONFIRMED');
+  });
+
+  it('BUY-02 plans the sale 12 months after the purchase, on the next business day', () => {
+    const plan = aRecommendedPlan();
+    const withHoliday = aBusinessDayCalendar(['2028-03-06']);
+
+    plan.confirmPurchase(confirmation({ ticker: 'AAAA3', positionId: 'position-1' }));
+    plan.confirmPurchase(
+      confirmation({
+        ticker: 'BBBB3',
+        positionId: 'position-2',
+        purchase: aPurchase({ purchaseDate: localDate('2027-03-04') }),
+        calendar: withHoliday,
+      }),
+    );
+
+    expect(plan.activePositions.map((position) => position.plannedSaleDate.toString())).toEqual([
+      '2028-01-05',
+      '2028-03-07',
+    ]);
+  });
+
+  it('BUY-02 keeps the month end when the purchase is on February 29', () => {
+    const plan = aPortfolioPlan(aPlanSettings({ startDate: localDate('2028-02-01') }));
+    plan.recommendTranche(recommendation(1));
+
+    plan.confirmPurchase(
+      confirmation({
+        purchase: aPurchase({ purchaseDate: localDate('2028-02-29') }),
+        today: localDate('2028-03-01'),
+      }),
+    );
+
+    expect(plan.activePositions[0]?.plannedSaleDate.toString()).toBe('2029-02-28');
+  });
+
+  it('BUY-04 keeps the edited values and recomputes the planned sale date', () => {
+    const plan = aRecommendedPlan();
+    plan.confirmPurchase(confirmation());
+
+    const result = plan.editPurchase({
+      positionId: 'position-1',
+      purchase: aPurchase({
+        purchaseDate: localDate('2027-03-04'),
+        quantity: 300,
+        averagePrice: decimal('11'),
+        costs: decimal('0'),
+      }),
+      calendar,
+      today: TODAY,
+    });
+
+    expect(result.ok).toBe(true);
+    const [position] = plan.activePositions;
+    expect(position?.purchaseDate.toString()).toBe('2027-03-04');
+    expect(position?.quantity).toBe(300);
+    expect(position?.averagePrice.toString()).toBe('11');
+    expect(position?.costs.toString()).toBe('0');
+    expect(position?.plannedSaleDate.toString()).toBe('2028-03-06');
+    expect(plan.activePositions).toHaveLength(1);
+  });
+
+  it('BUY-04 refuses to edit a position the plan does not have', () => {
+    const plan = aRecommendedPlan();
+
+    const result = plan.editPurchase({
+      positionId: 'missing',
+      purchase: aPurchase(),
+      calendar,
+      today: TODAY,
+    });
+
+    expect(result.ok || result.error.code).toBe('PORTFOLIO_POSITION_NOT_FOUND');
+  });
+
+  it('BUY-04 refuses an invalid edit', () => {
+    const plan = aRecommendedPlan();
+    plan.confirmPurchase(confirmation());
+
+    const result = plan.editPurchase({
+      positionId: 'position-1',
+      purchase: aPurchase({ quantity: 0 }),
+      calendar,
+      today: TODAY,
+    });
+
+    expect(result.ok || result.error.code).toBe('PORTFOLIO_INVALID_PURCHASE');
+    expect(plan.activePositions[0]?.quantity).toBe(330);
+  });
+
+  it('BUY-05 refuses a non-integer or zero quantity, a price not above zero, negative costs and a date out of range', () => {
+    const cases: readonly [Partial<PurchaseProps>, string, string][] = [
+      [{ quantity: 0 }, 'quantity', 'A quantidade deve ser um número inteiro maior que zero'],
+      [{ quantity: 1.5 }, 'quantity', 'A quantidade deve ser um número inteiro maior que zero'],
+      [{ averagePrice: decimal('0') }, 'averagePrice', 'O preço médio deve ser maior que zero'],
+      [{ costs: decimal('-0.01') }, 'costs', 'Os custos não podem ser negativos'],
+      [
+        { purchaseDate: localDate('2027-01-03') },
+        'purchaseDate',
+        'A data da compra deve estar entre o início do plano (04/01/2027) e hoje',
+      ],
+      [
+        { purchaseDate: localDate('2027-03-11') },
+        'purchaseDate',
+        'A data da compra deve estar entre o início do plano (04/01/2027) e hoje',
+      ],
+    ];
+    for (const [overrides, field, message] of cases) {
+      const plan = aRecommendedPlan();
+
+      const result = plan.confirmPurchase(confirmation({ purchase: aPurchase(overrides) }));
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.error.code).toBe('PORTFOLIO_INVALID_PURCHASE');
+      expect(result.error.details).toEqual({ field });
+      expect(result.error.message).toBe(message);
+      expect(plan.activePositions).toEqual([]);
+    }
+  });
+
+  it('BUY-06 keeps a recommendation without confirmation out of the active positions', () => {
+    const plan = aRecommendedPlan();
+
+    expect(plan.activePositions).toEqual([]);
+    expect(plan.canBeDeleted).toBe(true);
+
+    plan.confirmPurchase(confirmation());
+
+    expect(plan.activePositions.map((position) => position.ticker)).toEqual(['AAAA3']);
+    expect(plan.canBeDeleted).toBe(false);
+  });
+
+  it('BUY-07 marks the tranche Comprado once every item is confirmed', () => {
+    const plan = aRecommendedPlan();
+    const tickers = ['AAAA3', 'BBBB3', 'CCCC3', 'DDDD3', 'EEEE3'];
+    tickers.forEach((ticker, index) =>
+      plan.confirmPurchase(confirmation({ ticker, positionId: `position-${String(index)}` })),
+    );
+
+    expect(plan.tranche(1)?.status).toBe('RECOMMENDED');
+
+    plan.confirmPurchase(confirmation({ ticker: 'FFFF3', positionId: 'position-6' }));
+
+    expect(plan.tranche(1)?.status).toBe('PURCHASED');
+  });
+
+  it('BUY-07 marks the tranche Comprado with items confirmed or marked not bought', () => {
+    const created = aPortfolioPlan();
+    const plan = aRestoredPortfolioPlan({
+      tranches: withRecommendationOnFirst(
+        created,
+        aTrancheRecommendation({
+          items: [
+            aRecommendationItem({ ticker: 'WEGE3' }),
+            aRecommendationItem({ ticker: 'VALE3', status: 'NOT_BOUGHT' }),
+          ],
+        }),
+      ),
+    });
+
+    plan.confirmPurchase(confirmation({ ticker: 'WEGE3' }));
+
+    expect(plan.tranche(1)?.status).toBe('PURCHASED');
+  });
+
+  it('BUY-08 refuses a company already held with "<TICKER> já está na carteira"', () => {
+    const created = aPortfolioPlan();
+    const plan = aRestoredPortfolioPlan({
+      tranches: withRecommendationOnFirst(created),
+      positions: [aPosition({ id: 'position-9', ticker: 'WEGE3', trancheNumber: 2 })],
+    });
+
+    const result = plan.confirmPurchase(confirmation({ ticker: 'WEGE3' }));
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('PORTFOLIO_ALREADY_HELD_CONFLICT');
+    expect(result.error.message).toBe('WEGE3 já está na carteira');
+    expect(plan.activePositions).toHaveLength(1);
+  });
+
+  it('BUY-08 refuses to confirm the same item twice', () => {
+    const plan = aRecommendedPlan();
+    plan.confirmPurchase(confirmation());
+
+    const result = plan.confirmPurchase(confirmation({ positionId: 'position-2' }));
+
+    expect(result.ok || result.error.message).toBe('AAAA3 já está na carteira');
+    expect(plan.activePositions).toHaveLength(1);
+  });
+
+  it('refuses a ticker that is not open in the recommendation, or a tranche without one', () => {
+    const plan = aRecommendedPlan();
+
+    const notRecommended = plan.confirmPurchase(confirmation({ ticker: 'ZZZZ3' }));
+    const pending = plan.confirmPurchase(confirmation({ trancheNumber: 2 }));
+    const missing = plan.confirmPurchase(confirmation({ trancheNumber: 9 }));
+
+    expect(notRecommended.ok || notRecommended.error.message).toBe(
+      'ZZZZ3 não está aberta na recomendação do lote 1',
+    );
+    expect(pending.ok || pending.error.message).toBe(
+      'O lote 2 ainda não tem recomendação. Gere a recomendação primeiro',
+    );
+    expect(missing.ok || missing.error.code).toBe('PORTFOLIO_TRANCHE_NOT_FOUND');
+  });
+
+  it('BUY-10 records portfolio.purchase-confirmed with plan, position, ticker and dates', () => {
+    const plan = aRecommendedPlan();
+
+    plan.confirmPurchase(confirmation());
+
+    expect(plan.pullEvents()).toEqual([
+      new PurchaseConfirmed('plan-1', 'position-1', 'AAAA3', '2027-01-05', '2028-01-05'),
+    ]);
+    expect(new PurchaseConfirmed('p', 'q', 'T', 'a', 'b').eventName).toBe(
+      'portfolio.purchase-confirmed',
+    );
+  });
+
+  it('BUY-03 confirms every open item with today, the suggested quantity, the reference price and zero costs', () => {
+    const plan = aRecommendedPlan();
+    plan.confirmPurchase(confirmation({ ticker: 'AAAA3', positionId: 'manual' }));
+
+    const result = plan.confirmTrancheAsSuggested({
+      trancheNumber: 1,
+      newPositionId: sequentialIds(),
+      calendar,
+      today: TODAY,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(
+      plan.activePositions.map((position) => [
+        position.id,
+        position.ticker,
+        position.purchaseDate.toString(),
+        position.quantity,
+        position.averagePrice.toString(),
+        position.costs.toString(),
+      ]),
+    ).toEqual([
+      ['manual', 'AAAA3', '2027-01-05', 330, '10.05', '4.9'],
+      ['position-1', 'BBBB3', '2027-03-10', 333, '10', '0'],
+      ['position-2', 'CCCC3', '2027-03-10', 333, '10', '0'],
+      ['position-3', 'DDDD3', '2027-03-10', 333, '10', '0'],
+      ['position-4', 'EEEE3', '2027-03-10', 333, '10', '0'],
+      ['position-5', 'FFFF3', '2027-03-10', 333, '10', '0'],
+    ]);
+    expect(plan.tranche(1)?.status).toBe('PURCHASED');
+  });
+
+  it('BUY-03 leaves an item with suggested quantity 0 open', () => {
+    const plan = aPortfolioPlan(aPlanSettings({ allowFractionalShares: false }));
+    plan.recommendTranche(
+      recommendation(
+        1,
+        aRankingForSelection({
+          rows: [
+            aRankingRow({
+              ticker: 'CARO3',
+              finalPosition: 1,
+              quote: { price: decimal('40'), date: localDate('2026-12-30') },
+            }),
+            aRankingRow({ ticker: 'BARA3', finalPosition: 2 }),
+          ],
+        }),
+      ),
+    );
+
+    plan.confirmTrancheAsSuggested({
+      trancheNumber: 1,
+      newPositionId: sequentialIds(),
+      calendar,
+      today: TODAY,
+    });
+
+    expect(plan.activePositions.map((position) => position.ticker)).toEqual(['BARA3']);
+    expect(plan.tranche(1)?.recommendation?.findItem('CARO3')?.status).toBe('OPEN');
+  });
+
+  it('BUY-03 refuses when today is before the plan start and confirms nothing', () => {
+    const plan = aRecommendedPlan();
+
+    const result = plan.confirmTrancheAsSuggested({
+      trancheNumber: 1,
+      newPositionId: sequentialIds(),
+      calendar,
+      today: localDate('2027-01-03'),
+    });
+    const pending = plan.confirmTrancheAsSuggested({
+      trancheNumber: 2,
+      newPositionId: sequentialIds(),
+      calendar,
+      today: TODAY,
+    });
+
+    expect(result.ok || result.error.code).toBe('PORTFOLIO_INVALID_PURCHASE');
+    expect(pending.ok || pending.error.code).toBe('PORTFOLIO_RECOMMENDATION_NOT_FOUND');
+    expect(plan.activePositions).toEqual([]);
+    expect(plan.pullEvents()).toEqual([]);
   });
 });
