@@ -714,10 +714,10 @@ T45 → T46
 
 **Done when**:
 
-- [ ] BUY-05 coberto por teste nomeado com o ID
-- [ ] BUY-08 coberto por teste nomeado com o ID
-- [ ] DEV-05 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] BUY-05 coberto por teste nomeado com o ID
+- [x] BUY-08 coberto por teste nomeado com o ID
+- [x] DEV-05 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

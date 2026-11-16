@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 
-import type { Clock, UnitOfWork } from '@mf/shared-kernel';
+import type { Clock, DomainEventPublisher, UnitOfWork } from '@mf/shared-kernel';
 
 import { PrismaService } from '../../shared/infrastructure/prisma/prisma.service.js';
-import { CLOCK, UNIT_OF_WORK } from '../../shared/shared.tokens.js';
+import { CLOCK, DOMAIN_EVENT_PUBLISHER, UNIT_OF_WORK } from '../../shared/shared.tokens.js';
 import { MarketDataFacade, MarketDataModule } from '../market-data/index.js';
 import { ScreeningFacade, ScreeningModule } from '../screening/index.js';
 import type { HolidayCalendarProvider } from './application/ports/holiday-calendar-provider.port.js';
@@ -11,9 +11,15 @@ import type { IdGenerator } from './application/ports/id-generator.port.js';
 import type { RankingProvider } from './application/ports/ranking-provider.port.js';
 import { GetPortfolioPlanHandler } from './application/queries/get-portfolio-plan/get-portfolio-plan.handler.js';
 import { GetTrancheHandler } from './application/queries/get-tranche/get-tranche.handler.js';
+import { AddOffListPurchaseUseCase } from './application/use-cases/add-off-list-purchase/add-off-list-purchase.use-case.js';
+import { ConfirmPurchaseUseCase } from './application/use-cases/confirm-purchase/confirm-purchase.use-case.js';
+import { ConfirmTrancheAsSuggestedUseCase } from './application/use-cases/confirm-tranche-as-suggested/confirm-tranche-as-suggested.use-case.js';
 import { CreatePortfolioPlanUseCase } from './application/use-cases/create-portfolio-plan/create-portfolio-plan.use-case.js';
 import { DeletePortfolioPlanUseCase } from './application/use-cases/delete-portfolio-plan/delete-portfolio-plan.use-case.js';
+import { EditPurchaseUseCase } from './application/use-cases/edit-purchase/edit-purchase.use-case.js';
 import { GenerateTrancheRecommendationUseCase } from './application/use-cases/generate-tranche-recommendation/generate-tranche-recommendation.use-case.js';
+import { MarkNotBoughtUseCase } from './application/use-cases/mark-not-bought/mark-not-bought.use-case.js';
+import { UseSubstituteUseCase } from './application/use-cases/use-substitute/use-substitute.use-case.js';
 import type { PortfolioPlanRepository } from './domain/repositories/portfolio-plan.repository.js';
 import { MarketDataHolidayCalendarAdapter } from './infrastructure/adapters/market-data-holiday-calendar.adapter.js';
 import { ScreeningRankingProviderAdapter } from './infrastructure/adapters/screening-ranking-provider.adapter.js';
@@ -26,12 +32,13 @@ import {
   RANKING_PROVIDER,
 } from './portfolio.tokens.js';
 import { PortfolioPlanController } from './presentation/http/portfolio-plan.controller.js';
+import { PurchasesController } from './presentation/http/purchases.controller.js';
 import { TranchesController } from './presentation/http/tranches.controller.js';
 
 /** Composição do contexto: a application não conhece o Nest (architecture.md). */
 @Module({
   imports: [MarketDataModule, ScreeningModule],
-  controllers: [PortfolioPlanController, TranchesController],
+  controllers: [PortfolioPlanController, TranchesController, PurchasesController],
   providers: [
     {
       provide: PORTFOLIO_PLAN_REPOSITORY,
@@ -101,6 +108,113 @@ import { TranchesController } from './presentation/http/tranches.controller.js';
         clock: Clock,
       ) => new GetTrancheHandler({ plans, holidays, rankings, clock }),
       inject: [PORTFOLIO_PLAN_REPOSITORY, HOLIDAY_CALENDAR_PROVIDER, RANKING_PROVIDER, CLOCK],
+    },
+    {
+      provide: ConfirmPurchaseUseCase,
+      useFactory: (
+        plans: PortfolioPlanRepository,
+        holidays: HolidayCalendarProvider,
+        ids: IdGenerator,
+        clock: Clock,
+        unitOfWork: UnitOfWork,
+        events: DomainEventPublisher,
+      ) => new ConfirmPurchaseUseCase({ plans, holidays, ids, clock, unitOfWork, events }),
+      inject: [
+        PORTFOLIO_PLAN_REPOSITORY,
+        HOLIDAY_CALENDAR_PROVIDER,
+        PORTFOLIO_ID_GENERATOR,
+        CLOCK,
+        UNIT_OF_WORK,
+        DOMAIN_EVENT_PUBLISHER,
+      ],
+    },
+    {
+      provide: ConfirmTrancheAsSuggestedUseCase,
+      useFactory: (
+        plans: PortfolioPlanRepository,
+        holidays: HolidayCalendarProvider,
+        ids: IdGenerator,
+        clock: Clock,
+        unitOfWork: UnitOfWork,
+        events: DomainEventPublisher,
+      ) =>
+        new ConfirmTrancheAsSuggestedUseCase({ plans, holidays, ids, clock, unitOfWork, events }),
+      inject: [
+        PORTFOLIO_PLAN_REPOSITORY,
+        HOLIDAY_CALENDAR_PROVIDER,
+        PORTFOLIO_ID_GENERATOR,
+        CLOCK,
+        UNIT_OF_WORK,
+        DOMAIN_EVENT_PUBLISHER,
+      ],
+    },
+    {
+      provide: AddOffListPurchaseUseCase,
+      useFactory: (
+        plans: PortfolioPlanRepository,
+        holidays: HolidayCalendarProvider,
+        rankings: RankingProvider,
+        ids: IdGenerator,
+        clock: Clock,
+        unitOfWork: UnitOfWork,
+        events: DomainEventPublisher,
+      ) =>
+        new AddOffListPurchaseUseCase({
+          plans,
+          holidays,
+          rankings,
+          ids,
+          clock,
+          unitOfWork,
+          events,
+        }),
+      inject: [
+        PORTFOLIO_PLAN_REPOSITORY,
+        HOLIDAY_CALENDAR_PROVIDER,
+        RANKING_PROVIDER,
+        PORTFOLIO_ID_GENERATOR,
+        CLOCK,
+        UNIT_OF_WORK,
+        DOMAIN_EVENT_PUBLISHER,
+      ],
+    },
+    {
+      provide: EditPurchaseUseCase,
+      useFactory: (
+        plans: PortfolioPlanRepository,
+        holidays: HolidayCalendarProvider,
+        clock: Clock,
+        unitOfWork: UnitOfWork,
+      ) => new EditPurchaseUseCase({ plans, holidays, clock, unitOfWork }),
+      inject: [PORTFOLIO_PLAN_REPOSITORY, HOLIDAY_CALENDAR_PROVIDER, CLOCK, UNIT_OF_WORK],
+    },
+    {
+      provide: MarkNotBoughtUseCase,
+      useFactory: (
+        plans: PortfolioPlanRepository,
+        rankings: RankingProvider,
+        ids: IdGenerator,
+        clock: Clock,
+        unitOfWork: UnitOfWork,
+        events: DomainEventPublisher,
+      ) => new MarkNotBoughtUseCase({ plans, rankings, ids, clock, unitOfWork, events }),
+      inject: [
+        PORTFOLIO_PLAN_REPOSITORY,
+        RANKING_PROVIDER,
+        PORTFOLIO_ID_GENERATOR,
+        CLOCK,
+        UNIT_OF_WORK,
+        DOMAIN_EVENT_PUBLISHER,
+      ],
+    },
+    {
+      provide: UseSubstituteUseCase,
+      useFactory: (
+        plans: PortfolioPlanRepository,
+        rankings: RankingProvider,
+        unitOfWork: UnitOfWork,
+      ) => new UseSubstituteUseCase({ plans, rankings, unitOfWork }),
+      inject: [PORTFOLIO_PLAN_REPOSITORY, RANKING_PROVIDER, UNIT_OF_WORK],
     },
   ],
 })
