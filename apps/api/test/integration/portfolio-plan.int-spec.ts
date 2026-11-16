@@ -106,6 +106,14 @@ describe('RF-CAR-01 /api/v1/portfolio-plan', () => {
     );
   });
 
+  it('PLN-04 accepts 28 shares every 3 months with 201, the last tranche in month 9', async () => {
+    const response = await create({ targetPortfolioSize: 28, trancheIntervalMonths: 3 });
+
+    expect(response.status).toBe(201);
+    const plan = PortfolioPlanSchema.parse(response.body);
+    expect(plan.tranches.map(({ size }) => size)).toEqual([7, 7, 7, 7]);
+  });
+
   it.each([
     ['a zero capital', { totalCapital: '0' }, 'O capital total deve ser maior que zero'],
     ['a negative capital', { totalCapital: '-1' }, 'O capital total deve ser maior que zero'],
