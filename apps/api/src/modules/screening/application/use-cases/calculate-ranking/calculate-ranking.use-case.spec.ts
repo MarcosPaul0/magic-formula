@@ -115,7 +115,6 @@ describe('RF-RNK-03 CalculateRankingUseCase', () => {
     expect(first?.name).toBe('Empresa WEGE3');
     expect(first?.sector).toBe('Bens Industriais');
     expect(first?.returnOnCapital.toString()).toBe('0.6');
-    expect(first?.earningsYield.isPositive()).toBe(true);
     expect(first?.positions).toEqual({
       rocPosition: 1,
       eyPosition: 1,
@@ -131,6 +130,12 @@ describe('RF-RNK-03 CalculateRankingUseCase', () => {
     expect(
       first?.memory.steps.find(({ name }) => name === 'returnOnCapital')?.value.toString(),
     ).toBe('0.6');
+    const enterpriseValue = first?.memory.steps.find(({ name }) => name === 'enterpriseValue');
+    const expectedYield = enterpriseValue && decimal('600').dividedBy(enterpriseValue.value);
+    expect(expectedYield?.ok && first?.earningsYield.equals(expectedYield.value)).toBe(true);
+    expect(first?.memory.steps.find(({ name }) => name === 'earningsYield')?.value.toString()).toBe(
+      first?.earningsYield.toString(),
+    );
     expect(last?.ticker).toBe('PERD3');
     expect(last?.markers).toEqual(['ebit_negativo']);
     expect(last?.isTopRanked).toBe(false);
