@@ -31,6 +31,18 @@ describe('RF-RNK-02 RankingHeader', () => {
     expect(valueOf('Tamanho do universo')).toBe('112');
   });
 
+  it('WEB-19 formats the as-of date as DD/MM/AAAA and an amount with cents as 1.234,56', () => {
+    renderHeader(
+      aRankingSnapshot({
+        asOf: '2026-03-05',
+        parameters: someParameters({ minDailyLiquidity: '1234567.89' }),
+      }),
+    );
+
+    expect(valueOf('Data-base')).toBe('05/03/2026');
+    expect(valueOf('Liquidez mínima diária')).toBe('R$ 1.234.567,89/dia');
+  });
+
   it('WEB-06 shows every parameter used in the snapshot, in pt-BR', () => {
     renderHeader(
       aRankingSnapshot({

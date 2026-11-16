@@ -1209,7 +1209,7 @@ Proof: `cd apps/web && pnpm exec vitest run src/features/ranking/pages/ranking-p
 Proof: `cd apps/web && pnpm exec vitest run src/features/ranking/components/ranking-table.test.tsx -t "WEB-18"`
 
 **C46** - The system SHALL formatar números como `1.234,56`, percentuais como `16,67%`, datas como `DD/MM/AAAA` e dinheiro com `R$` (RNF-USA-01). (WEB-19, AC 1)
-Proof: `cd apps/web && pnpm exec vitest run src/features/ranking/components/ranking-table.test.tsx -t "WEB-19"`
+Proof: `cd apps/web && pnpm exec vitest run src/features/ranking/components/ranking-table.test.tsx src/features/ranking/components/ranking-header.test.tsx -t "WEB-19"`
 
 **C47** - WHILE a janela tem 360 px de largura the system SHALL não rolar a página na horizontal; a tabela rola dentro do próprio contêiner. (WEB-20, AC 1)
 Proof: `cd apps/e2e && pnpm exec playwright test tests/ranking.e2e.ts -g "WEB-20"`
@@ -1341,8 +1341,8 @@ Proof: `grep -q '/ranking/comparacao' .claude/rules/frontend-react.md`
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes, proposta na pergunta de aprovação - user: "yes"
-**Dispatched:** Lote 1 (Phase 1, T1-T5) sent at HEAD 64a369d; returned, HEAD 0c8d34b; Lote 2 (Phase 2, T6-T11) sent at HEAD 0c8d34b; returned, HEAD 0f9108b; Lote 3 (Phase 3, T12-T18) sent at HEAD 0f9108b; returned, HEAD 618278c; Lote 4 (Phase 4, T19-T24) sent at HEAD 618278c; returned, HEAD 8c340e1; Lote 5 (Phase 5, T25-T29) sent at HEAD 8c340e1; returned, HEAD 7d4adaa; Lote 6 (Phase 6, T30-T37) sent at HEAD 7d4adaa; returned, HEAD 2d113e1; Lote 7 (Phases 7-8, T38-T44) sent at HEAD 2d113e1
-**Walked:** none
+**Dispatched:** Lote 1 (Phase 1, T1-T5) sent at HEAD 64a369d; returned, HEAD 0c8d34b; Lote 2 (Phase 2, T6-T11) sent at HEAD 0c8d34b; returned, HEAD 0f9108b; Lote 3 (Phase 3, T12-T18) sent at HEAD 0f9108b; returned, HEAD 618278c; Lote 4 (Phase 4, T19-T24) sent at HEAD 618278c; returned, HEAD 8c340e1; Lote 5 (Phase 5, T25-T29) sent at HEAD 8c340e1; returned, HEAD 7d4adaa; Lote 6 (Phase 6, T30-T37) sent at HEAD 7d4adaa; returned, HEAD 2d113e1; Lote 7 (Phases 7-8, T38-T44) sent at HEAD 2d113e1; returned with T44 uncommitted, closed by the orchestrator at cd4416b; Verifier sent at HEAD bb3ef05
+**Walked:** 2026-11-16, HEAD bb3ef05, `pnpm dev` on `data/app.db` (snapshot 13/11/2026, universe 110), Playwright at 1280×900 and 360×800. Ranking: Início → menu "Ranking" shows 50 rows, Top 30 badges, parameters card, Exportar CSV/XLSX. Detail: first ticker link (TEND3) opens `/ranking/TEND3?snapshot=…` with "Passos do cálculo", positions, CVM accounts, prices and history. Comparison: `/ranking/comparacao` with one snapshot shows "É preciso ter dois rankings calculados para comparar". No page errors; `scrollWidth` ≤ viewport on all three routes at 360 px. Seen: the snapshot select truncates its label ("…10:5") at 1280 px
 
 ---
 
