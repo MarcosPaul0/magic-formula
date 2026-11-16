@@ -1,0 +1,51 @@
+[
+  {
+    "file": "apps/api/src/modules/screening/domain/services/magic-formula.ranker.ts",
+    "old": "    if (!previous?.equals(value)) position = index + 1;",
+    "new": "    position = index + 1;",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/magic-formula.ranker.spec.ts -t \"RNK-01\"",
+    "label": "C1 ties: method min -> ordinal (1,2,3,4)"
+  },
+  {
+    "file": "apps/api/src/modules/screening/domain/services/magic-formula.ranker.ts",
+    "old": "    right.company.earningsYield.compareTo(left.company.earningsYield) ||\n    right.company.returnOnCapital.compareTo(left.company.returnOnCapital) ||",
+    "new": "    right.company.returnOnCapital.compareTo(left.company.returnOnCapital) ||\n    right.company.earningsYield.compareTo(left.company.earningsYield) ||",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/magic-formula.ranker.spec.ts -t \"RNK-04\"",
+    "label": "C4 tiebreak order EY,ROC -> ROC,EY"
+  },
+  {
+    "file": "apps/api/src/modules/screening/domain/services/magic-formula.ranker.ts",
+    "old": "  return Math.floor((DECILE_COUNT * finalPosition + size - 1) / size);",
+    "new": "  return Math.max(1, Math.round((DECILE_COUNT * finalPosition) / size));",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/magic-formula.ranker.spec.ts -t \"RNK-05\"",
+    "label": "C5 decile ceil -> round (min 1)"
+  },
+  {
+    "file": "apps/api/src/modules/screening/domain/services/magic-formula.ranker.ts",
+    "old": "      if (isTopRanked) topRankedCount += 1;",
+    "new": "      topRankedCount += 1;",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/magic-formula.ranker.spec.ts -t \"RNK-09\"",
+    "label": "C9 ebit_negativo row still consumes a Top 30 seat"
+  },
+  {
+    "file": "apps/api/src/modules/screening/domain/services/ranking-snapshot.comparator.ts",
+    "old": "    (company) => company.isTopRanked && other.get(company.cnpj)?.isTopRanked !== true,",
+    "new": "    (company) => company.isTopRanked && !other.has(company.cnpj),",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/screening/domain/services/ranking-snapshot.comparator.spec.ts -t \"CMP-01\"",
+    "label": "C68 entered/left Top 30 -> only companies absent from the other snapshot"
+  },
+  {
+    "file": "apps/api/src/modules/screening/domain/services/ranking-content.serializer.ts",
+    "old": "        ['parameters', parametersOf(content.parameters)],\n",
+    "new": "        ['parameters', 'ignored'],\n",
+    "proof": "cd apps/api && pnpm exec vitest run --project int test/integration/ranking-snapshots.int-spec.ts -t \"SNP-06\"",
+    "label": "C18 content hash ignores parameters"
+  },
+  {
+    "file": "apps/api/src/modules/screening/infrastructure/exporters/csv-ranking.exporter.ts",
+    "old": "  percent: (value) => decimalText(storedDecimal(value).times(ONE_HUNDRED), PERCENT_PLACES),",
+    "new": "  percent: (value) => decimalText(storedDecimal(value).times(ONE_HUNDRED), 1),",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/screening/infrastructure/exporters/csv-ranking.exporter.spec.ts -t \"EXP-04\"",
+    "label": "C63 CSV percent 2 places -> 1 place"
+  }
+]
