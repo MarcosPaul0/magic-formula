@@ -79,6 +79,11 @@ export class Decimal extends ValueObject<{ value: DecimalJs }> {
     return new Decimal(value);
   }
 
+  /** 03 §4.4: arredonda para baixo (em direção a −∞), como o `floor` das quantidades. */
+  floor(): Decimal {
+    return new Decimal(this.props.value.floor());
+  }
+
   compareTo(other: Decimal): DecimalComparison {
     const comparison = this.props.value.comparedTo(other.props.value);
     if (comparison < 0) return -1;
