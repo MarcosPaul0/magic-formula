@@ -664,17 +664,17 @@ T45 → T46
 
 **Done when**:
 
-- [ ] PLN-03 coberto por teste nomeado com o ID
-- [ ] PLN-04 coberto por teste nomeado com o ID
-- [ ] PLN-05 coberto por teste nomeado com o ID
-- [ ] PLN-06 coberto por teste nomeado com o ID
-- [ ] PLN-09 coberto por teste nomeado com o ID
-- [ ] PLN-10 coberto por teste nomeado com o ID
-- [ ] PLN-11 coberto por teste nomeado com o ID
-- [ ] PLN-12 coberto por teste nomeado com o ID
-- [ ] PLN-13 coberto por teste nomeado com o ID
-- [ ] PLN-15 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] PLN-03 coberto por teste nomeado com o ID
+- [x] PLN-04 coberto por teste nomeado com o ID
+- [x] PLN-05 coberto por teste nomeado com o ID
+- [x] PLN-06 coberto por teste nomeado com o ID
+- [x] PLN-09 coberto por teste nomeado com o ID
+- [x] PLN-10 coberto por teste nomeado com o ID
+- [x] PLN-11 coberto por teste nomeado com o ID
+- [x] PLN-12 coberto por teste nomeado com o ID
+- [x] PLN-13 coberto por teste nomeado com o ID
+- [x] PLN-15 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full

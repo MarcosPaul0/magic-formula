@@ -11,6 +11,7 @@ import type { DestinationStream } from 'pino';
 
 import type { Env } from './config/env.schema.js';
 import { MarketDataModule } from './modules/market-data/index.js';
+import { PortfolioModule } from './modules/portfolio/index.js';
 import { ScreeningModule } from './modules/screening/index.js';
 import { SharedModule } from './shared/shared.module.js';
 
@@ -74,6 +75,7 @@ export class AppModule {
         SharedModule,
         MarketDataModule,
         ScreeningModule,
+        PortfolioModule,
       ],
     };
   }
