@@ -942,10 +942,10 @@ T45 → T46
 
 **Done when**:
 
-- [ ] REC-12 coberto por teste nomeado com o ID
-- [ ] WEB-02 coberto por teste nomeado com o ID
-- [ ] WEB-05 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] REC-12 coberto por teste nomeado com o ID
+- [x] WEB-02 coberto por teste nomeado com o ID
+- [x] WEB-05 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
