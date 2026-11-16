@@ -1022,10 +1022,10 @@ T45 → T46
 
 **Done when**:
 
-- [ ] WEB-03 coberto por teste nomeado com o ID
-- [ ] WEB-04 coberto por teste nomeado com o ID
-- [ ] WEB-07 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int && pnpm --filter e2e test`
+- [x] WEB-03 coberto por teste nomeado com o ID
+- [x] WEB-04 coberto por teste nomeado com o ID
+- [x] WEB-07 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int && pnpm --filter e2e test`
 
 **Tests**: e2e
 **Gate**: full
