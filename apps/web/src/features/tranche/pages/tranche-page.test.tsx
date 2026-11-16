@@ -10,6 +10,7 @@ import { aProblem } from '@/test/data-import-api';
 import { server } from '@/test/msw-server';
 import {
   aPortfolioPlanDto,
+  aPosition,
   aRecommendationItem,
   aTrancheDto,
   aTrancheRecommendation,
@@ -211,5 +212,98 @@ describe('RF-CAR-03 TranchePage', () => {
       expect(document.querySelector('[data-sonner-toast]')).toHaveTextContent(detail);
     });
     expect(screen.getByRole('button', { name: 'Gerar recomendação' })).toBeEnabled();
+  });
+
+  it('WEB-02 confirms the tranche with the suggested values on the same page (BUY-03)', async () => {
+    const purchased = aTrancheDto({
+      status: 'PURCHASED',
+      recommendation: aTrancheRecommendation({
+        isLocked: true,
+        items: [aRecommendationItem({ status: 'CONFIRMED' })],
+      }),
+      positions: [aPosition()],
+    });
+    let current = aTrancheDto({
+      status: 'RECOMMENDED',
+      recommendation: aTrancheRecommendation(),
+    });
+    let confirmations = 0;
+    server.use(
+      http.get(portfolioUrls.tranche, () => HttpResponse.json(current)),
+      http.post(portfolioUrls.confirmSuggested, () => {
+        confirmations += 1;
+        current = purchased;
+        return HttpResponse.json([aPosition()], { status: 201 });
+      }),
+    );
+    const user = await openTranche();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Confirmar lote com os valores sugeridos' }),
+    );
+
+    const positions = await screen.findByRole('table', { name: 'Compras confirmadas' });
+    expect(within(positions).getByText('WEGE3')).toBeVisible();
+    expect(confirmations).toBe(1);
+    expect(
+      screen.queryByRole('button', { name: 'Confirmar lote com os valores sugeridos' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('BUY-01 confirms one recommended stock with the values typed in the dialog', async () => {
+    let sentBody: unknown;
+    server.use(
+      http.get(portfolioUrls.tranche, () =>
+        HttpResponse.json(aTrancheDto({ recommendation: aTrancheRecommendation() })),
+      ),
+      http.post(portfolioUrls.purchases, async ({ request }) => {
+        sentBody = await request.json();
+        return HttpResponse.json(aPosition(), { status: 201 });
+      }),
+    );
+    const user = await openTranche();
+
+    await user.click(await screen.findByRole('button', { name: 'Confirmar compra de WEGE3' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Confirmar compra de WEGE3' });
+    await user.clear(within(dialog).getByLabelText('Preço médio (R$)'));
+    await user.type(within(dialog).getByLabelText('Preço médio (R$)'), '46.20');
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar compra' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(sentBody).toMatchObject({ ticker: 'WEGE3', quantity: 72, averagePrice: '46.20' });
+  });
+
+  it('BUY-04 edits a confirmed purchase with PUT, using the same dialog', async () => {
+    let editedId: unknown;
+    let sentBody: unknown;
+    server.use(
+      http.get(portfolioUrls.tranche, () =>
+        HttpResponse.json(aTrancheDto({ positions: [aPosition({ id: 'pos-9', quantity: 72 })] })),
+      ),
+      http.put(portfolioUrls.position, async ({ params, request }) => {
+        editedId = params.id;
+        sentBody = await request.json();
+        return HttpResponse.json(aPosition({ id: 'pos-9', quantity: 70 }));
+      }),
+    );
+    const user = await openTranche();
+
+    await user.click(await screen.findByRole('button', { name: 'Editar compra de WEGE3' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Editar compra de WEGE3' });
+    await user.clear(within(dialog).getByLabelText('Quantidade'));
+    await user.type(within(dialog).getByLabelText('Quantidade'), '70');
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar compra' }));
+
+    await waitFor(() => {
+      expect(editedId).toBe('pos-9');
+    });
+    expect(sentBody).toEqual({
+      purchaseDate: '2027-01-04',
+      quantity: 70,
+      averagePrice: '46.16',
+      costs: '0',
+    });
   });
 });
