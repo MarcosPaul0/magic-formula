@@ -1287,7 +1287,7 @@ Proof: `cd apps/e2e && pnpm exec playwright test tests/portfolio.e2e.ts -g "WEB-
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** Execução por lotes de subagentes, proposta na pergunta de aprovação ("Reply \"approved\" ... start building with sub-agents") - user: "approved"
-**Dispatched:** Lote 1 (Phase 1, T1-T7) sent at HEAD 7413cb6; returned, HEAD fc7eec0; Lote 2 (Phases 2-3, T8-T16) sent at HEAD fc7eec0; returned, HEAD d81f747; Lote 3 (Phase 4, T17-T21) sent at HEAD d81f747
+**Dispatched:** Lote 1 (Phase 1, T1-T7) sent at HEAD 7413cb6; returned, HEAD fc7eec0; Lote 2 (Phases 2-3, T8-T16) sent at HEAD fc7eec0; returned, HEAD d81f747; Lote 3 (Phase 4, T17-T21) sent at HEAD 05a0183; returned, HEAD fbad054; Lote 4 (Phase 5, T22-T26) sent at HEAD fbad054
 **Walked:** none
 
 ---
