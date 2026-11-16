@@ -29,6 +29,18 @@ describe('RF-CAR-03 EqualWeightQuantitySizer', () => {
     expect(suggestion.value.toString()).toBe('3300');
   });
 
+  it('REC-04 floors 1.515 round lots to 100 shares instead of rounding them to 200', () => {
+    const suggestion = EqualWeightQuantitySizer.size({
+      capital: TRANCHE_CAPITAL,
+      count: 6,
+      price: decimal('22.00'),
+      allowFractionalShares: false,
+    });
+
+    expect(suggestion.quantity).toBe(100);
+    expect(suggestion.value.toString()).toBe('2200');
+  });
+
   it('REC-05 values each stock at quantity × price and leaves capital − Σ value', () => {
     const first = EqualWeightQuantitySizer.size({
       capital: TRANCHE_CAPITAL,
