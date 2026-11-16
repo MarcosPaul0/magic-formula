@@ -98,10 +98,18 @@
 - **Date**: 2026-11-16
 - **Status**: active
 
+### AD-013
+- **Decision**: RF-CFG-02 (feriados B3) sai da E4b e entra na E4a, porque as datas dos lotes já precisam pular feriados. User: pergunta "Tranche dates must be 'adjusted to the next business day' (03 §4.2), but the B3 holiday calendar (RF-CFG-02) is in E4b under AD-012. What should E4a do?", opção escolhida "Move RF-CFG-02 to E4a (Recommended)".
+- **Reason**: Sem feriados, uma data de lote poderia cair num dia sem pregão.
+- **Trade-off**: A E4a cresce; a E4b usa o calendário pronto.
+- **Scope**: E4a, E4b (altera AD-012).
+- **Date**: 2026-11-16
+- **Status**: active
+
 ## Handoff
 
 - **E3** (`e3-ranking`, branch `feat/screening-ranking`): fechada em 2026-11-16. Proofs 91/91 e 7 mutações mortas em 04ba1c3; `validate_verification.py e3-ranking` com 0 erros.
 - **E2** (`e2-universo-indicadores`): ainda depende do usuário preencher `.specs/features/e2-universo-indicadores/conferencia-10-empresas.md` (C88) e reenviar `cad_cia_aberta.csv` em `/dados`; depois rodar `conferencia/calcula-diferencas.py`, `check_proofs.py ... --mutations`, `validate_verification.py` e marcar RNF-PRE-04.
-- **Próximo passo**: Specify de `e4a-plano-lotes` (AD-012) em `feat/portfolio-plano-lotes`, criada a partir de `feat/screening-ranking`.
+- **Próximo passo**: `e4a-plano-lotes` (AD-012, AD-013) em `feat/portfolio-plano-lotes`: spec escrita e validada, aguardando aprovação do usuário; depois Design e Tasks.
 - **Stash**: `stash@{0}` guarda linhas em branco do usuário em dois use cases de `market-data` (fora da E3).
 - **Em aberto**: AD-004(a) pendente; intermitências `WEB-05 renders Inter` no E2E e em `data-import` da web sob carga.
