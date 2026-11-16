@@ -1243,6 +1243,7 @@ Proof: `cd apps/api && pnpm exec vitest run --project int test/integration/portf
 
 **C63** - WHEN o usuário abre `/carteira` THEN o sistema SHALL mostrar "Desvios do plano: N", com N = número de desvios registrados. (DEV-06, AC 1)
 Proof: `cd apps/web && pnpm exec vitest run src/features/portfolio-plan/pages/portfolio-page.test.tsx -t "DEV-06"`
+Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/portfolio/domain/model/portfolio-plan.aggregate.spec.ts -t "DEV-06"`
 
 **C64** - WHEN um desvio é registrado THEN o sistema SHALL publicar o evento `portfolio.deviation-registered` depois do commit. (DEV-07, AC 1)
 Proof: `cd apps/api && pnpm exec vitest run --project unit src/modules/portfolio/application/use-cases/mark-not-bought/mark-not-bought.use-case.spec.ts -t "DEV-07"`
