@@ -1,4 +1,5 @@
 /** API pública do contexto: outros contextos só importam daqui (architecture.md). */
+export { NoQuotesError } from './domain/errors/no-quotes.error.js';
 export {
   type PublicRankedCompany,
   type PublicRanking,
