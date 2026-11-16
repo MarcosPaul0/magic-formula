@@ -29,6 +29,26 @@ O rodapé `99` do COTAHIST ficou como no original: informa 18.168 registros, emb
 
 **Fora do doc 02.** `ibov2025.csv` e `ClassifSetorial.zip` vieram de uma busca feita uma única vez, à mão, para criar estas fixtures. O doc 02 define upload como modo padrão desses dois dados, e o sistema não baixa esses arquivos.
 
+## `e2e/`: o percurso da carteira no E2E
+
+Recorte das mesmas fontes oficiais, com nove empresas aptas no universo, para o E2E da carteira (`apps/e2e/tests/portfolio.e2e.ts`, WEB-07) ver um lote inteiro de 6 ações com os parâmetros padrão. Só o E2E usa estes arquivos; os testes de parser continuam em `cvm/` e `b3/`. As linhas são cópias byte a byte do original (Latin-1, CRLF, cabeçalho e todas as colunas), sem nenhuma linha alterada. Os zips têm as mesmas entradas internas, com os mesmos nomes, a mesma ordem e a mesma data do original.
+
+As empresas: Localiza (`16.670.085/0001-55`, `RENT3` e `RENT4`), PRIO (`10.629.105/0001-68`), Ultrapar (`33.256.439/0001-39`), Suzano (`16.404.287/0001-55`), Rede D'Or (`06.047.087/0001-39`), Rumo (`02.387.241/0001-60`), Raia Drogasil (`61.585.865/0001-51`), TOTVS (`53.113.791/0001-22`) e Cury (`08.797.760/0001-83`).
+
+| Arquivo                       | Origem                                                        | Download   | Conteúdo                                                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cvm/cad_cia_aberta.csv`      | `dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv`               | 2026-11-16 | Cabeçalho e todas as linhas das nove empresas (algumas têm duas)                                                                                                                          |
+| `cvm/fca_cia_aberta_2026.zip` | `dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_2026.zip`      | 2026-11-16 | Só `fca_cia_aberta_valor_mobiliario_2026.csv`, com todas as linhas das nove empresas (ações e debêntures)                                                                                 |
+| `cvm/itr_cia_aberta_2026.zip` | `dados/CIA_ABERTA/DOC/ITR/DADOS/itr_cia_aberta_2026.zip`      | 2026-11-16 | Índice, DRE, BPA e BPP (`con` e `ind`) e `composicao_capital`, com todas as linhas das nove empresas: 1º, 2º e 3º trimestres; o índice traz as 2 versões do 2º trimestre da Raia Drogasil |
+| `cvm/dfp_cia_aberta_2025.zip` | `dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2025.zip`      | 2026-11-16 | Os mesmos arquivos internos, com todas as linhas das nove empresas                                                                                                                        |
+| `b3/COTAHIST_A2026.ZIP`       | `bvmf.bmfbovespa.com.br/InstDados/SerHist/COTAHIST_A2026.ZIP` | 2026-10-31 | Registros `00` e `99`; as linhas dos 47 pregões de 25/08/2026 a 30/10/2026 com os códigos do FCA das nove empresas, no lote padrão e no fracionário (`F`)                                 |
+
+A classificação setorial é a de `b3/ClassifSetorial.zip`, que o E2E importa junto.
+
+**Data-base.** O último pregão do recorte é 30/10/2026, e os 47 pregões cobrem a janela de liquidez padrão (42). Os ITRs do 3º trimestre chegaram à CVM entre 03/11 e 13/11/2026, depois da data-base: o cálculo os ignora (RNF-PRE-03) e usa o 2º trimestre, entregue em agosto. Nenhuma das nove empresas tem resultado recente em 30/10, então todas ficam aptas com os parâmetros padrão.
+
+O rodapé `99` do COTAHIST ficou como no original e informa o total de registros do ano inteiro.
+
 ## `bcb/`: Banco Central (`api.bcb.gov.br`)
 
 | Arquivo               | Origem                                                                                                                            | Conteúdo                       |
