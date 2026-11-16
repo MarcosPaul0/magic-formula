@@ -9,6 +9,8 @@ import { ScreeningFacade, ScreeningModule } from '../screening/index.js';
 import type { HolidayCalendarProvider } from './application/ports/holiday-calendar-provider.port.js';
 import type { IdGenerator } from './application/ports/id-generator.port.js';
 import type { RankingProvider } from './application/ports/ranking-provider.port.js';
+import type { TranchePurchasesExporter } from './application/ports/tranche-purchases-exporter.port.js';
+import { ExportTranchePurchasesHandler } from './application/queries/export-tranche-purchases/export-tranche-purchases.handler.js';
 import { GetPortfolioPlanHandler } from './application/queries/get-portfolio-plan/get-portfolio-plan.handler.js';
 import { GetTrancheHandler } from './application/queries/get-tranche/get-tranche.handler.js';
 import { AddOffListPurchaseUseCase } from './application/use-cases/add-off-list-purchase/add-off-list-purchase.use-case.js';
@@ -24,21 +26,31 @@ import type { PortfolioPlanRepository } from './domain/repositories/portfolio-pl
 import { MarketDataHolidayCalendarAdapter } from './infrastructure/adapters/market-data-holiday-calendar.adapter.js';
 import { ScreeningRankingProviderAdapter } from './infrastructure/adapters/screening-ranking-provider.adapter.js';
 import { UuidIdGenerator } from './infrastructure/adapters/uuid-id-generator.adapter.js';
+import { CsvTranchePurchasesExporter } from './infrastructure/exporters/csv-tranche-purchases.exporter.js';
+import { PdfTranchePurchasesExporter } from './infrastructure/exporters/pdf-tranche-purchases.exporter.js';
 import { PrismaPortfolioPlanRepository } from './infrastructure/persistence/prisma-portfolio-plan.repository.js';
 import {
+  CSV_TRANCHE_PURCHASES_EXPORTER,
   HOLIDAY_CALENDAR_PROVIDER,
+  PDF_TRANCHE_PURCHASES_EXPORTER,
   PORTFOLIO_ID_GENERATOR,
   PORTFOLIO_PLAN_REPOSITORY,
   RANKING_PROVIDER,
 } from './portfolio.tokens.js';
 import { PortfolioPlanController } from './presentation/http/portfolio-plan.controller.js';
 import { PurchasesController } from './presentation/http/purchases.controller.js';
+import { TrancheExportsController } from './presentation/http/tranche-exports.controller.js';
 import { TranchesController } from './presentation/http/tranches.controller.js';
 
 /** Composição do contexto: a application não conhece o Nest (architecture.md). */
 @Module({
   imports: [MarketDataModule, ScreeningModule],
-  controllers: [PortfolioPlanController, TranchesController, PurchasesController],
+  controllers: [
+    PortfolioPlanController,
+    TranchesController,
+    PurchasesController,
+    TrancheExportsController,
+  ],
   providers: [
     {
       provide: PORTFOLIO_PLAN_REPOSITORY,
@@ -215,6 +227,27 @@ import { TranchesController } from './presentation/http/tranches.controller.js';
         unitOfWork: UnitOfWork,
       ) => new UseSubstituteUseCase({ plans, rankings, unitOfWork }),
       inject: [PORTFOLIO_PLAN_REPOSITORY, RANKING_PROVIDER, UNIT_OF_WORK],
+    },
+    {
+      provide: CSV_TRANCHE_PURCHASES_EXPORTER,
+      useFactory: () => new CsvTranchePurchasesExporter(),
+    },
+    {
+      provide: PDF_TRANCHE_PURCHASES_EXPORTER,
+      useFactory: () => new PdfTranchePurchasesExporter(),
+    },
+    {
+      provide: ExportTranchePurchasesHandler,
+      useFactory: (
+        plans: PortfolioPlanRepository,
+        csv: TranchePurchasesExporter,
+        pdf: TranchePurchasesExporter,
+      ) => new ExportTranchePurchasesHandler(plans, { csv, pdf }),
+      inject: [
+        PORTFOLIO_PLAN_REPOSITORY,
+        CSV_TRANCHE_PURCHASES_EXPORTER,
+        PDF_TRANCHE_PURCHASES_EXPORTER,
+      ],
     },
   ],
 })

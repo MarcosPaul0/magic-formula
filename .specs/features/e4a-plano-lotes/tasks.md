@@ -736,9 +736,9 @@ T45 → T46
 
 **Done when**:
 
-- [ ] EXP-01 coberto por teste nomeado com o ID
-- [ ] EXP-04 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test && pnpm --filter api test:int`
+- [x] EXP-01 coberto por teste nomeado com o ID
+- [x] EXP-04 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test && pnpm --filter api test:int`
 
 **Tests**: integration
 **Gate**: full
