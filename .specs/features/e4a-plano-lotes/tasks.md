@@ -271,8 +271,8 @@ T45 → T46
 
 **Done when**:
 
-- [ ] SCH-09 coberto por teste nomeado com o ID
-- [ ] Gate passa: `pnpm test`
+- [x] SCH-09 coberto por teste nomeado com o ID
+- [x] Gate passa: `pnpm test`
 
 **Tests**: unit
 **Gate**: quick
