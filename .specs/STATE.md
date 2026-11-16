@@ -120,4 +120,4 @@
 - **E2** (`e2-universo-indicadores`): ainda depende do usuário preencher `.specs/features/e2-universo-indicadores/conferencia-10-empresas.md` (C88) e reenviar `cad_cia_aberta.csv` em `/dados`; depois rodar `conferencia/calcula-diferencas.py`, `check_proofs.py ... --mutations`, `validate_verification.py` e marcar RNF-PRE-04.
 - **Próximo passo**: `e4a-plano-lotes` em `feat/portfolio-plano-lotes`: spec aprovada; design e 46 tarefas escritas e validadas, aguardando aprovação das tarefas e da execução por subagentes.
 - **Stash**: `stash@{0}` guarda linhas em branco do usuário em dois use cases de `market-data` (fora da E3).
-- **Em aberto**: AD-004(a) pendente; intermitências `WEB-05 renders Inter` no E2E e em `data-import` da web sob carga.
+- **Em aberto**: a chave única (planId, cnpj) em `portfolio_position` (E4a) precisa considerar posições vendidas na E4b, quando uma empresa pode ser recomprada; AD-004(a) pendente; intermitências `WEB-05 renders Inter` no E2E e em `data-import` da web sob carga.
