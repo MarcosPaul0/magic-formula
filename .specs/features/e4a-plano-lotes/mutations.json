@@ -1,0 +1,37 @@
+[
+  {
+    "file": "apps/api/src/modules/portfolio/domain/services/tranche-schedule.factory.ts",
+    "old": "index < largerCount ? smallest + 1 : smallest",
+    "new": "index < count - largerCount ? smallest : smallest + 1",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/portfolio/domain/services/tranche-schedule.factory.spec.ts -t \"SCH-02\"",
+    "label": "C17 tranche sizes smaller-first instead of larger-first"
+  },
+  {
+    "file": "apps/api/src/modules/portfolio/domain/value-objects/plan-settings.vo.ts",
+    "old": "* interval.value.value > MAX_BUILD_UP_MONTHS)",
+    "new": "* interval.value.value > MAX_BUILD_UP_MONTHS - 2)",
+    "proof": "cd apps/api && pnpm exec vitest run --project int test/integration/portfolio-plan.int-spec.ts -t \"PLN-04\"",
+    "label": "C4 (L-1)*k bound tightened from 10 to 8 (refuses N=28, k=3)"
+  },
+  {
+    "file": "apps/api/src/modules/portfolio/domain/services/equal-weight-quantity.sizer.ts",
+    "old": ": wholeShares(perStock, input.price.times(Decimal.fromInteger(ROUND_LOT))) * ROUND_LOT;",
+    "new": ": Math.round(Number(unwrap(perStock.dividedBy(input.price.times(Decimal.fromInteger(ROUND_LOT)))).toString())) * ROUND_LOT;",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/portfolio/domain/services/equal-weight-quantity.sizer.spec.ts -t \"REC-04\"",
+    "label": "C36 round-lot quantity rounds instead of floor"
+  },
+  {
+    "file": "apps/api/src/modules/portfolio/application/use-cases/generate-tranche-recommendation/generate-tranche-recommendation.use-case.ts",
+    "old": "return right.isBefore(left) ? right : left;",
+    "new": "return right.isBefore(left) ? left : right;",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/portfolio/application/use-cases/generate-tranche-recommendation/generate-tranche-recommendation.use-case.spec.ts -t \"REC-01\"",
+    "label": "C33 ranking date max(today, tranche date) instead of min"
+  },
+  {
+    "file": "apps/api/src/modules/portfolio/domain/model/portfolio-plan.aggregate.ts",
+    "old": "return this.props.deviations.length;",
+    "new": "return this.props.deviations.filter((deviation) => deviation.kind === 'SKIPPED').length;",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/portfolio/domain/model/portfolio-plan.aggregate.spec.ts -t \"DEV-06\"",
+    "label": "C63 deviation count ignores off-list deviations"
+  }
+]

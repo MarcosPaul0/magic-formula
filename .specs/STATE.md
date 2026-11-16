@@ -126,6 +126,7 @@
 
 - **E3** (`e3-ranking`, branch `feat/screening-ranking`): fechada em 2026-11-16. Proofs 91/91 e 7 mutações mortas em 04ba1c3; `validate_verification.py e3-ranking` com 0 erros.
 - **E2** (`e2-universo-indicadores`): ainda depende do usuário preencher `.specs/features/e2-universo-indicadores/conferencia-10-empresas.md` (C88) e reenviar `cad_cia_aberta.csv` em `/dados`; depois rodar `conferencia/calcula-diferencas.py`, `check_proofs.py ... --mutations`, `validate_verification.py` e marcar RNF-PRE-04.
-- **Próximo passo**: `e4a-plano-lotes` em `feat/portfolio-plano-lotes`: spec aprovada; design e 46 tarefas escritas e validadas, aguardando aprovação das tarefas e da execução por subagentes.
+- **E4a** (`e4a-plano-lotes`, branch `feat/portfolio-plano-lotes`): fechada em 2026-11-16. 46 tarefas em 7 lotes de subagentes; Verifier rodada 1 FAIL com 4 achados (3 de 5 mutações vivas e WEB-07 com 1 posição), todos fechados na rodada 2: proofs 80/80 e 5 mutações mortas em be96c71; `validate_verification.py e4a-plano-lotes` com 0 erros. Fixtures do E2E da carteira em `apps/api/test/fixtures/e2e/` (AD-015); `portfolio.e2e.ts` roda num projeto Playwright próprio, por último, porque a data-base 30/10/2026 conflita com os E2E de universo e ranking.
+- **Próximo passo**: push e PR da E4a só com o ok do usuário; depois a spec `e4b-revisao-calendario`.
 - **Stash**: `stash@{0}` guarda linhas em branco do usuário em dois use cases de `market-data` (fora da E3).
 - **Em aberto**: a chave única (planId, cnpj) em `portfolio_position` (E4a) precisa considerar posições vendidas na E4b, quando uma empresa pode ser recomprada; AD-004(a) pendente; intermitências `WEB-05 renders Inter` no E2E e em `data-import` da web sob carga.
