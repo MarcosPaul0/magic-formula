@@ -130,6 +130,20 @@ describe('RF-EXP-01 CsvRankingExporter', () => {
     expect(text).toContain('Posição final;Ticker;Nome');
   });
 
+  it('EXP-04 writes percentages and amounts with a decimal comma and two places, and dates as DD/MM/AAAA', async () => {
+    const snapshot = anExportedSnapshot(WEG);
+
+    const [, , row] = await exportedLines(snapshot);
+
+    const fields = row?.split(';') ?? [];
+    expect([fields[4], fields[5], fields[16], fields[20]]).toEqual([
+      '16,67',
+      '3,00',
+      '510,25',
+      '30/06/2026',
+    ]);
+  });
+
   it('EXP-04 quotes a field with a semicolon or quotes and doubles the inner quotes', async () => {
     const quoted = anExportedCompany({ name: 'Empresa "Alfa"; Holding' });
 
