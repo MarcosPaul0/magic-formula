@@ -26,3 +26,32 @@ export {
   type UploadPreviewResponse,
   UploadPreviewResponseSchema,
 } from './market-data/data-imports.dto.js';
+export {
+  type ExcludableSectorDto,
+  ExcludableSectorSchema,
+  type ScreeningParameterDescription,
+  ScreeningParameterDescriptionSchema,
+  type ScreeningParameterNameDto,
+  ScreeningParameterNameSchema,
+  type ScreeningParametersResponse,
+  ScreeningParametersResponseSchema,
+  type ScreeningParameterValues,
+  ScreeningParameterValuesSchema,
+  type UpdateScreeningParametersRequest,
+  UpdateScreeningParametersRequestSchema,
+} from './screening/screening-parameters.dto.js';
+export {
+  type EligibleCompanyDto,
+  EligibleCompanySchema,
+  type ExcludedCompanyDto,
+  ExcludedCompanySchema,
+  type ExclusionReasonDto,
+  type ExclusionReasonEntryDto,
+  ExclusionReasonEntrySchema,
+  ExclusionReasonSchema,
+  type UniverseMarkerDto,
+  UniverseMarkerSchema,
+  UniverseQuerySchema,
+  type UniverseResponse,
+  UniverseResponseSchema,
+} from './screening/universe.dto.js';

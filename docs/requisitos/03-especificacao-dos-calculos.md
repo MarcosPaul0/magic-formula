@@ -10,6 +10,8 @@ Notação: `C(x)` é o valor da conta CVM de código `x`, em reais (já multipli
 
 - **Data-base (`data_base`)** é a data em que o ranking é calculado. Por padrão, é o último pregão com cotação importada.
 - **Demonstração vigente** de uma empresa é o documento (ITR ou DFP) com o **maior `DT_REFER`** cujo `DT_RECEB ≤ data_base`. Entre versões, vale a **maior `VERSAO`** com `DT_RECEB ≤ data_base`. Essa regra garante o caráter *point-in-time* exigido no backtest (nota 10, p. 139).
+- **[Adaptação B3]** A CVM só publica linhas da maior versão, então uma versão anterior pode estar vigente na data-base e não ter linhas. Nesse caso, usa-se a demonstração anterior com linhas e `DT_RECEB ≤ data_base`, com a marcação `versao_vigente_sem_linhas`. `idade_max_balanco_dias` (U5) continua limitando a idade (AD-006).
+- **[Adaptação B3]** Só demonstrações e cotações são *point-in-time*. O cadastro da CVM, o FCA e a classificação setorial não têm `DT_RECEB` e valem como estão hoje em qualquer data-base, o que afeta U1, U2, U4 e U9: consultar uma data passada pode divergir do universo real da época. Essa limitação deve ser resolvida na E6, antes do backtest (AD-011).
 - **Preço vigente** é o `PREULT / FATCOT` do último pregão `≤ data_base`. Se o último negócio tiver mais de `max_dias_sem_negocio = 5` pregões de atraso, o ticker fica **sem preço**.
 - O lucro usa os **últimos 12 meses**, o balanço é o **mais recente** e o preço é o **fechamento mais recente** (nota 48, p. 148).
 
@@ -23,7 +25,7 @@ A elegibilidade é avaliada **por empresa** (CNPJ), não por ticker. Cada empres
 
 | # | Regra | Motivo da exclusão registrado | Ref. |
 |---|---|---|---|
-| U1 | `SIT = ATIVO` e `TP_MERC = BOLSA` no cadastro CVM | `nao_listada` | p. 51 |
+| U1 | `SIT = ATIVO` e **[Adaptação B3]** `TP_MERC = BOLSA` no cadastro CVM ou ação ativa com `Mercado = Bolsa` no FCA (AD-009) | `nao_listada` | p. 51 |
 | U2 | Possui ao menos um ticker de ação (ON, PN* ou UNIT) em `fca_valor_mobiliario` com `Mercado = Bolsa` e sem `Data_Fim_Negociacao` | `sem_ticker_acao` | p. 51 |
 | U3 | Não é BDR (`Valor_Mobiliario` contendo "BDR", ou `ESPECI` iniciando com `DR`) | `estrangeira_bdr` | p. 105; nota 47 |
 | U4 | Não pertence a setor excluído (§1.2) | `setor_financeiro` / `setor_utilidade_publica` | p. 105; nota 48 |
@@ -31,8 +33,15 @@ A elegibilidade é avaliada **por empresa** (CNPJ), não por ticker. Cada empres
 | U6 | Tem dados suficientes para o EBIT LTM (§2.1) e para todas as contas de §2.2–2.4 | `dados_incompletos` | nota 48 |
 | U7 | Liquidez (§1.3) ≥ `liquidez_minima` | `baixa_liquidez` | nota 48 |
 | U8 | Valor de mercado (§2.3) ≥ `valor_mercado_minimo` | `valor_mercado_abaixo_minimo` | p. 56, p. 104 |
-| U9 | **[Adaptação B3]** `SIT_EMISSOR` não indica recuperação judicial ou extrajudicial nem falência (`excluir_recuperacao_judicial = true`) | `recuperacao_judicial` | — (nota 48: dados não confiáveis) |
+| U9 | **[Adaptação B3]** `SIT_EMISSOR` não contém `RECUPERAÇÃO`, `FALIDA`, `FALÊNCIA` nem `LIQUIDAÇÃO` (`excluir_recuperacao_judicial = true`). `PARALISADA` e `FASE PRÉ-OPERACIONAL` ficam | `recuperacao_judicial` | — (nota 48: dados não confiáveis) |
 | U10 | Capital tangível > 0 e EV > 0 (§2.2, §2.4) | `capital_tangivel_nao_positivo` / `ev_nao_positivo` | — (indicador indefinido) |
+
+**[Adaptação B3] Notas a U1 e U2:**
+
+- Sem `TP_MERC = BOLSA` e sem ação ativa em Bolsa no FCA, a empresa não é do universo e fica fora das duas listas, sem motivo de exclusão (AD-009).
+- O FCA traz códigos inválidos, fim de negociação errado, mercado vazio e classes faltando. Os tickers de U2 são corrigidos na leitura, sem alterar as tabelas (AD-007):
+  - uma tabela versionada liga CNPJ a código do emissor: CSN `CSNA`, CSN Mineração `CMIN`, BTG `BPAC`, Marfrig `MBRF`, C&A `CEAB`, Brisanet `BRST`, OranjeBTC `OBTC`, Multilaser `MLAS`;
+  - toda empresa com ticker ativo recebe os tickers cotados de mesmo prefixo de 4 letras, final `3`, `4`, `5`, `6`, `7`, `8` ou `11` e `ESPECI` iniciando com `ON`, `PN` ou `UNT`, que também definem a classe.
 
 Toda empresa excluída deve ser registrada com **o primeiro motivo** que a excluiu (avaliados na ordem U1→U10), para exibição na tela "Empresas excluídas" (RF-UNI-04).
 
@@ -69,6 +78,17 @@ O livro usa faixas em dólar (p. 56, p. 103–104). O sistema oferece **presets 
 | Personalizado | qualquer valor ≥ 0 | — |
 
 **[Adaptação B3]** A escolha do padrão em R$ 1 bi compensa a liquidez menor da B3 em relação ao mercado americano.
+
+**[Adaptação B3]** Faixas aceitas para os parâmetros de triagem, que o livro não define:
+
+| Parâmetro | Faixa |
+|---|---|
+| `liquidez_minima` | ≥ 0 |
+| `janela_liquidez` | 1 a 252 pregões |
+| `valor_mercado_minimo` | ≥ 0 |
+| `idade_max_balanco_dias` | 1 a 730 dias |
+| `dias_resultado_recente` | 0 a 60 dias |
+| `max_dias_sem_negocio` | 0 a 42 pregões |
 
 ### 1.5 Resultado divulgado recentemente
 
@@ -141,6 +161,8 @@ VM       = Ações_ON × Preço_ON + Ações_PN × Preço_PN
 - Se uma classe com ações em circulação não tiver preço, usar o preço da outra classe e marcar `preco_estimado`.
 - Units (final `11`) **não** entram na soma, porque são compostas por ON e PN já contadas.
 - Se nenhuma classe tiver preço, a empresa sai com o motivo `dados_incompletos`.
+- **[Adaptação B3]** A `composicao_capital` não tem coluna de escala, e parte das empresas informa ações em milhares. Com patrimônio líquido (`C(2.03)`) positivo, se `VM / PL < 0,03`, as quantidades são multiplicadas por 1.000. Com PL ≤ 0, isso ocorre se a quantidade média diária negociada na janela de liquidez for maior que o total de ações. A empresa recebe a marcação `quantidade_acoes_inferida` (AD-005).
+- **[Adaptação B3]** Se o total de ações informado, antes da inferência acima, for ≥ 3 vezes ou ≤ 1/3 do total da demonstração imediatamente anterior que tenha composição e `DT_RECEB ≤ data_base`, a empresa recebe a marcação `quantidade_acoes_suspeita` e continua no universo com o valor informado. Total anterior zero não marca (AD-010).
 
 ### 2.4 Valor da empresa (EV) e Rendimento de Resultado (EY)
 

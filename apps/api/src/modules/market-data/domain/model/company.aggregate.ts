@@ -13,6 +13,8 @@ export interface CompanyProps {
   readonly sector: string | undefined;
   readonly status: string;
   readonly issuerStatus: string | undefined;
+  /** `TP_MERC` da CVM, cru: AD-009 guarda também quem está ativo em outros mercados. */
+  readonly market: string | undefined;
 }
 
 /** CAD-01: empresas canceladas também ficam na base, para o histórico point-in-time. */
@@ -61,5 +63,9 @@ export class Company extends AggregateRoot<string> {
 
   get issuerStatus(): string | undefined {
     return this.props.issuerStatus;
+  }
+
+  get market(): string | undefined {
+    return this.props.market;
   }
 }

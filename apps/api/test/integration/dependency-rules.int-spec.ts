@@ -131,8 +131,16 @@ describe('ARCH-04 layer direction', () => {
 });
 
 describe('ARCH-05 cross-context imports', () => {
+  it('ARCH-08 allows <context>.module.ts to import the index.ts of another context', async () => {
+    const outcome = await cruiseFixture('cross-context-index-from-module');
+
+    expect(outcome.violatedRules).toEqual([]);
+    expect(outcome.errorCount).toBe(0);
+  });
+
   it.each<ViolationCase>([
     { fixture: 'cross-context-internal', rules: ['cross-context-only-via-index'] },
+    { fixture: 'cross-context-internal-from-module', rules: ['cross-context-only-via-index'] },
     {
       fixture: 'cross-context-index-outside-adapters',
       rules: ['cross-context-only-from-adapters', 'application-only-domain-and-kernel'],

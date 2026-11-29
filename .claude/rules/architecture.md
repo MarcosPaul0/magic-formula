@@ -34,6 +34,7 @@ Each bounded context in `apps/api/src/modules/<context>` has **4 layers**. **Dep
 ### Between contexts
 - A context accesses another **only** through `modules/<other>/index.ts`, which is the public API: a *facade* and plain data types.
 - Consumption happens **only** in `infrastructure/adapters/*.adapter.ts`, which implements a **port** of the consumer's `application` (anti-corruption layer).
+- Composition is the one exception: `<context>.module.ts` may import `modules/<other>/index.ts` to wire the Nest module and the facade into the adapter, with no use of it beyond that.
 - Importing another context's `domain/` or reading another context's tables through Prisma is **forbidden**.
 - Asynchronous communication uses **domain events** (see [ddd.md](ddd.md)).
 

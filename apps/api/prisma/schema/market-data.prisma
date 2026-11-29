@@ -9,6 +9,7 @@ model Company {
   sector       String?
   status       String
   issuerStatus String? @map("issuer_status")
+  market       String?
 
   @@map("market_data_company")
 }

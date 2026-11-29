@@ -16,11 +16,13 @@ import type { DataImportHistoryReader } from './application/ports/data-import-hi
 import type { DataStatusReader } from './application/ports/data-status-reader.port.js';
 import type { FileHasher } from './application/ports/file-hasher.port.js';
 import type { FileTypeDetector } from './application/ports/file-type-detector.port.js';
+import type { FundamentalsReader } from './application/ports/fundamentals-reader.port.js';
 import type { IdGenerator } from './application/ports/id-generator.port.js';
 import type { ImportLogger } from './application/ports/import-logger.port.js';
 import type { SourceFileProvider } from './application/ports/source-file-provider.port.js';
 import type { UploadFileStore } from './application/ports/upload-file-store.port.js';
 import { GetDataStatusHandler } from './application/queries/get-data-status/get-data-status.handler.js';
+import { GetFundamentalsAsOfHandler } from './application/queries/get-fundamentals-as-of/get-fundamentals-as-of.handler.js';
 import { GetImportRunHandler } from './application/queries/get-import-run/get-import-run.handler.js';
 import { ListDataImportsHandler } from './application/queries/list-data-imports/list-data-imports.handler.js';
 import { DiscardUploadUseCase } from './application/use-cases/discard-upload/discard-upload.use-case.js';
@@ -53,6 +55,7 @@ import { SgsCdiTranslator } from './infrastructure/gateways/bcb/sgs-cdi.translat
 import { CvmCompanyParser } from './infrastructure/gateways/cvm/cvm-company.parser.js';
 import { CvmStatementParser } from './infrastructure/gateways/cvm/cvm-statement.parser.js';
 import { FcaTickerParser } from './infrastructure/gateways/cvm/fca-ticker.parser.js';
+import { FCA_TICKER_CORRECTIONS } from './infrastructure/gateways/cvm/fca-ticker-corrections.js';
 import { OfficialFileTypeDetector } from './infrastructure/gateways/file-type.detector.js';
 import {
   OFFICIAL_SOURCE_BASE_URLS,
@@ -64,9 +67,11 @@ import { PrismaDataImportHistoryReader } from './infrastructure/persistence/pris
 import { PrismaDataStatusReader } from './infrastructure/persistence/prisma-data-status.reader.js';
 import { PrismaDownloadValidatorRepository } from './infrastructure/persistence/prisma-download-validator.repository.js';
 import { PrismaFinancialStatementRepository } from './infrastructure/persistence/prisma-financial-statement.repository.js';
+import { PrismaFundamentalsReader } from './infrastructure/persistence/prisma-fundamentals.reader.js';
 import { PrismaImportRunRepository } from './infrastructure/persistence/prisma-import-run.repository.js';
 import { PrismaMarketRecordsRepository } from './infrastructure/persistence/prisma-market-records.repository.js';
 import { PrismaUploadPreviewRepository } from './infrastructure/persistence/prisma-upload-preview.repository.js';
+import { MarketDataFacade } from './market-data.facade.js';
 import {
   DATA_IMPORT_HISTORY_READER,
   DATA_IMPORT_REPOSITORY,
@@ -75,6 +80,7 @@ import {
   FILE_HASHER,
   FILE_TYPE_DETECTOR,
   FINANCIAL_STATEMENT_REPOSITORY,
+  FUNDAMENTALS_READER,
   ID_GENERATOR,
   IMPORT_LOGGER,
   IMPORT_PIPELINES,
@@ -102,6 +108,7 @@ const repositoryProviders = [
   [UPLOAD_PREVIEW_REPOSITORY, PrismaUploadPreviewRepository],
   [DATA_STATUS_READER, PrismaDataStatusReader],
   [DATA_IMPORT_HISTORY_READER, PrismaDataImportHistoryReader],
+  [FUNDAMENTALS_READER, PrismaFundamentalsReader],
 ] as const;
 
 /** Composição do contexto: a application não conhece o Nest (architecture.md). */
@@ -263,6 +270,18 @@ const repositoryProviders = [
       inject: [DATA_IMPORT_HISTORY_READER],
     },
     {
+      provide: GetFundamentalsAsOfHandler,
+      useFactory: (reader: FundamentalsReader) =>
+        new GetFundamentalsAsOfHandler(reader, FCA_TICKER_CORRECTIONS),
+      inject: [FUNDAMENTALS_READER],
+    },
+    {
+      provide: MarketDataFacade,
+      useFactory: (fundamentals: GetFundamentalsAsOfHandler, reader: FundamentalsReader) =>
+        new MarketDataFacade(fundamentals, reader),
+      inject: [GetFundamentalsAsOfHandler, FUNDAMENTALS_READER],
+    },
+    {
       provide: RecoverInterruptedRunsUseCase,
       useFactory: (runs: ImportRunRepository, clock: Clock) =>
         new RecoverInterruptedRunsUseCase(runs, clock),
@@ -332,5 +351,6 @@ const repositoryProviders = [
       inject: [RecoverInterruptedRunsUseCase],
     },
   ],
+  exports: [MarketDataFacade],
 })
 export class MarketDataModule {}

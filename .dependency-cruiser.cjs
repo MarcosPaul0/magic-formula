@@ -132,11 +132,12 @@ module.exports = {
     },
     {
       name: 'cross-context-only-from-adapters',
-      comment: 'O index.ts de outro contexto só é importado em infrastructure/adapters (ACL).',
+      comment:
+        'O index.ts de outro contexto só é importado em infrastructure/adapters (ACL) e no <context>.module.ts (composição do Nest).',
       severity: 'error',
       from: {
         path: `${MODULE}([^/]+)/`,
-        pathNot: `${MODULE}[^/]+/infrastructure/adapters/`,
+        pathNot: [`${MODULE}[^/]+/infrastructure/adapters/`, `${MODULE}[^/]+/[^/]+\\.module\\.ts$`],
       },
       to: { path: `${MODULE}[^/]+/index\\.ts$`, pathNot: `${MODULE}$1/` },
     },

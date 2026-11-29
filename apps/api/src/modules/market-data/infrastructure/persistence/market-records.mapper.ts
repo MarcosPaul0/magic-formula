@@ -7,7 +7,16 @@ import type { UpsertTarget } from './batched-upsert.js';
 
 export const COMPANY_TARGET: UpsertTarget<Company> = {
   table: 'market_data_company',
-  columns: ['cnpj', 'cvm_code', 'legal_name', 'trade_name', 'sector', 'status', 'issuer_status'],
+  columns: [
+    'cnpj',
+    'cvm_code',
+    'legal_name',
+    'trade_name',
+    'sector',
+    'status',
+    'issuer_status',
+    'market',
+  ],
   keyColumns: ['cnpj'],
   toValues: (company) => [
     company.cnpj.value,
@@ -17,6 +26,7 @@ export const COMPANY_TARGET: UpsertTarget<Company> = {
     company.sector ?? null,
     company.status,
     company.issuerStatus ?? null,
+    company.market ?? null,
   ],
 };
 

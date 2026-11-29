@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDateTime, formatInteger } from './format';
+import { formatDate, formatDateTime, formatInteger, formatMoney, formatPercent } from './format';
 
 describe('REG-02 format', () => {
   it('shows a business date as DD/MM/AAAA', () => {
@@ -13,5 +13,25 @@ describe('REG-02 format', () => {
 
   it('shows integers with the pt-BR separator', () => {
     expect(formatInteger(1234567)).toBe('1.234.567');
+  });
+});
+
+describe('WEB-02 decimal format', () => {
+  it('shows money in pt-BR, keeping every digit of the decimal string', () => {
+    expect(formatMoney('12345678901234567.25').replace(/\s/g, ' ')).toBe(
+      'R$ 12.345.678.901.234.567,25',
+    );
+  });
+
+  it('shows a negative money value', () => {
+    expect(formatMoney('-1000').replace(/\s/g, ' ')).toBe('-R$ 1.000,00');
+  });
+
+  it('shows a fraction as a percentage with two decimals', () => {
+    expect(formatPercent('0.16666')).toBe('16,67%');
+  });
+
+  it('shows a value that is not a decimal as it came', () => {
+    expect(formatMoney('sem valor')).toBe('sem valor');
   });
 });

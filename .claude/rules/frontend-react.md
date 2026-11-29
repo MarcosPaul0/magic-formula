@@ -63,4 +63,4 @@ Before any visual change, load the **design-system** skill (`.claude/skills/desi
 - Full keyboard navigation is verified in the E2E tests of the main screens.
 
 ## Routes
-URL paths are in pt-BR: `/` (home) · `/dados` · `/ranking` · `/ranking/:ticker` · `/carteira` · `/carteira/novo-plano` · `/carteira/lotes/:n` · `/calendario` · `/desempenho` · `/backtest` · `/configuracoes`
+URL paths are in pt-BR: `/` (home) · `/dados` · `/ranking` · `/ranking/:ticker` · `/universo` · `/carteira` · `/carteira/novo-plano` · `/carteira/lotes/:n` · `/calendario` · `/desempenho` · `/backtest` · `/configuracoes`

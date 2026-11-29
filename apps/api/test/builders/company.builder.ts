@@ -24,6 +24,7 @@ export function companyProps(overrides: Partial<CompanyProps> = {}): CompanyProp
     sector: 'Emp. Adm. Part. - Máqs., Equip., Veíc. e Peças',
     status: 'ATIVO',
     issuerStatus: 'FASE OPERACIONAL',
+    market: 'BOLSA',
     ...overrides,
   };
 }

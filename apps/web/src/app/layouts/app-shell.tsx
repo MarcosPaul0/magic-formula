@@ -1,4 +1,4 @@
-import { DatabaseIcon, HouseIcon } from 'lucide-react';
+import { DatabaseIcon, HouseIcon, ListFilterIcon, SettingsIcon } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 
 import { DisclaimerBanner } from '@/components/common/disclaimer-banner';
@@ -36,6 +36,22 @@ function AppSidebar() {
                 <NavLink to="/dados" className="aria-[current=page]:font-semibold">
                   <DatabaseIcon aria-hidden="true" />
                   <span>Dados</span>
+                </NavLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <NavLink to="/universo" className="aria-[current=page]:font-semibold">
+                  <ListFilterIcon aria-hidden="true" />
+                  <span>Universo</span>
+                </NavLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <NavLink to="/configuracoes" className="aria-[current=page]:font-semibold">
+                  <SettingsIcon aria-hidden="true" />
+                  <span>Configurações</span>
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>

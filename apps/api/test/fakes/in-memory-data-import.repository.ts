@@ -9,9 +9,12 @@ export class InMemoryDataImportRepository implements DataImportRepository {
     return Promise.resolve();
   }
 
-  hasSucceededWithHash(sha256: string): Promise<boolean> {
+  hasSucceededWithHash(sha256: string, parserVersion: string): Promise<boolean> {
     const found = [...this.imports.values()].some(
-      (dataImport) => dataImport.sha256 === sha256 && dataImport.result === 'SUCCEEDED',
+      (dataImport) =>
+        dataImport.sha256 === sha256 &&
+        dataImport.parserVersion === parserVersion &&
+        dataImport.result === 'SUCCEEDED',
     );
     return Promise.resolve(found);
   }

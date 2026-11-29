@@ -17,6 +17,20 @@ export default defineConfig({
     }),
   ],
   test: {
+    // RNF-QUA-01, DOC-03: só roda com `--coverage`; `pnpm test` continua igual.
+    coverage: {
+      provider: 'v8',
+      include: [
+        'src/modules/screening/domain/**/*.ts',
+        'src/modules/market-data/domain/services/trailing-twelve-months.calculator.ts',
+        'src/modules/market-data/domain/services/current-statement.selector.ts',
+        'src/modules/market-data/domain/policies/ticker-completion.policy.ts',
+        'src/modules/market-data/domain/value-objects/statement-facts.vo.ts',
+        'src/modules/market-data/domain/errors/missing-ebit-terms.error.ts',
+      ],
+      exclude: ['**/*.spec.ts'],
+      thresholds: { lines: 90, branches: 90 },
+    },
     projects: [
       {
         extends: true,

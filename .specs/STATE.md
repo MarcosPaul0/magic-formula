@@ -32,8 +32,69 @@
 - **Trade-off**: (a) acrescenta um alerta à prévia, sem bloquear o envio. (b) é escolha entre usar um dado entregue depois da data-base, o que pede cuidado com o ranking point-in-time, e perder a empresa naquela data.
 - **Scope**: `market-data` (prévia de upload), `screening` (E2).
 - **Date**: 2026-10-30
-- **Status**: pending user decision
+- **Status**: (b) decidido em AD-006; (a) pendente
+
+### AD-005
+- **Decision**: Quantidades de ações sem escala são inferidas: se VM/PL (conta 2.03) < 0,03, a quantidade é multiplicada por 1.000 e a empresa recebe `quantidade_acoes_inferida`; com PL ≤ 0, o teste é quantidade média diária negociada > total de ações. [Adaptação B3], acrescentada à §2.3 do doc 03. User: pergunta "Como tratar?", opção escolhida "Inferir por P/VP (Recomendado)".
+- **Reason**: `composicao_capital` não tem coluna de escala. Em 2026-10-30, cerca de 74 de 250 empresas informam em milhares (Ambev 15.763.665, Vale 4.255.763). As suspeitas ficam em VM/PL ≤ 0,019 e as demais em ≥ 0,041.
+- **Trade-off**: É inferência, não dado publicado; a marcação fica visível e a conferência da RNF-PRE-04 testa o resultado.
+- **Scope**: `screening` (§2.3).
+- **Date**: 2026-10-31
+- **Status**: active
+
+### AD-006
+- **Decision**: Numa data-base em que a versão vigente da demonstração não tem linhas, usa-se a demonstração anterior com linhas e `DT_RECEB ≤ data-base`, com a marcação `versao_vigente_sem_linhas`. User: pergunta "O que fazer nesse caso?", opção escolhida "Usar balanço anterior (Recomendado)".
+- **Reason**: A CVM só publica linhas da maior versão. A regra mantém a empresa sem vazar dado futuro (RNF-PRE-03).
+- **Trade-off**: A empresa pode ser avaliada com balanço um trimestre mais velho; U5 continua limitando a idade.
+- **Scope**: `market-data` (fundamentos point-in-time), `screening`.
+- **Date**: 2026-10-31
+- **Status**: active
+
+### AD-007
+- **Decision**: Tickers do FCA são corrigidos por uma tabela versionada CNPJ → código do emissor para os casos líquidos conhecidos, e as classes ON/PN/UNIT são completadas pelo prefixo e pelo `ESPECI` do COTAHIST. [Adaptação B3]. User: pergunta "Como resolver?", opção escolhida "Correções + prefixo (Recomendado)".
+- **Reason**: O FCA traz códigos inválidos (CSN `4030`, BTG `000000`, Marfrig `ADR`), data de fim errada (CEAB3 em 2019) e classes faltando (Klabin só com KLBN11). Sem correção, essas empresas saem do universo.
+- **Trade-off**: A tabela precisa de manutenção manual quando surgir caso novo.
+- **Scope**: `market-data` (ACL).
+- **Date**: 2026-10-31
+- **Status**: active
+
+### AD-008
+- **Decision**: RNF-PRE-04 é provada em duas partes: um script independente recalcula 10 empresas a partir dos arquivos oficiais em `data/raw`, e o usuário preenche o valor de mercado publicado pela B3 e confere 2 ou 3 documentos no ENET. A E2 só fecha com esse preenchimento. User: pergunta "Como fazer essa conferência?", opção escolhida "Script + você na B3 (Recomendado)".
+- **Reason**: O projeto proíbe scraping, e a RNF-PRE-04 pede comparação com número publicado.
+- **Trade-off**: O fechamento da E2 depende de uma ação manual do usuário.
+- **Scope**: E2.
+- **Date**: 2026-10-31
+- **Status**: active
+
+### AD-009
+- **Decision**: O importador guarda também as empresas `ATIVO` com `TP_MERC` diferente de `BOLSA`, com o mercado numa coluna nova. U1 aceita `TP_MERC = BOLSA` ou ação ativa em Bolsa no FCA. Empresa sem nenhum dos dois fica fora da lista de excluídas. [Adaptação B3] nos docs 02 e 03. User: pergunta "O que fazer?", opção escolhida "Aceitar FCA como prova (Recomendado)".
+- **Reason**: 31 empresas com ação ativa em Bolsa no FCA têm `TP_MERC` vazio ou de balcão no cadastro, 11 delas líquidas, como GGPS3 (R$ 103 mi/dia).
+- **Trade-off**: Altera o parser da E1 e exige reimportar o cadastro.
+- **Scope**: `market-data` (cadastro), `screening` (U1).
+- **Date**: 2026-10-31
+- **Status**: active
+
+### AD-010
+- **Decision**: Se o total de ações informado mudar 3 vezes ou mais em relação à demonstração anterior, a empresa recebe `quantidade_acoes_suspeita`, visível em `/universo`, e continua elegível com os números informados. [Adaptação B3]. User: pergunta "O que fazer na E2?", opção escolhida "Marcar e manter (Recomendado)".
+- **Reason**: Lavvi e Jalles informam ×10 sem queda de preço correspondente, e Bradsaúde ×5,4; pode ser erro de digitação ou evento societário real.
+- **Trade-off**: A empresa marcada ainda pode entrar no ranking da E3 com valor errado.
+- **Scope**: `screening`, web.
+- **Date**: 2026-10-31
+- **Status**: active
+
+### AD-011
+- **Decision**: Na E2, cadastro, FCA e classificação setorial valem como estão hoje em qualquer data-base; só demonstrações e cotações são point-in-time. Limitação registrada no doc 03, a resolver na E6 antes do backtest. Decisão do agente, que o usuário pode rever.
+- **Reason**: O Verifier mostrou que U1, U2, U4 e U9 usam o estado atual em data-base passada. Esses dados não têm `DT_RECEB`, e a E2 só usa a data atual como data-base de trabalho.
+- **Trade-off**: Consulta a data passada pode divergir do universo real da época.
+- **Scope**: `screening`, `market-data`, E6.
+- **Date**: 2026-10-31
+- **Status**: active
 
 ## Handoff
 
-_vazio_
+- **Feature**: `e2-universo-indicadores`, branch `feat/screening-universo`, só local.
+- **Fase**: Execute; tarefas, achados do Verifier e mutações fechados.
+- **Pendente do usuário**: preencher `.specs/features/e2-universo-indicadores/conferencia-10-empresas.md` (valor de mercado da B3 e 2 ou 3 documentos no ENET) e reenviar `cad_cia_aberta.csv` em `/dados`.
+- **Próximo passo**: rodar `conferencia/calcula-diferencas.py`, depois `check_proofs.py e2-universo-indicadores --mutations .specs/features/e2-universo-indicadores/mutations.json`, `validate_verification.py e2-universo-indicadores`, distill de lições, e marcar RNF-PRE-04 em `07-rastreabilidade.md`.
+- **Bloqueio**: só C88, que falha de propósito até o preenchimento.
+- **Em aberto**: AD-004(a) pendente; teste intermitente `WEB-05 renders Inter` no E2E e falhas intermitentes em `data-import` da web sob carga, sem causa confirmada.

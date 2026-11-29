@@ -23,9 +23,9 @@ export class PrismaDataImportRepository implements DataImportRepository {
     });
   }
 
-  async hasSucceededWithHash(sha256: string): Promise<boolean> {
+  async hasSucceededWithHash(sha256: string, parserVersion: string): Promise<boolean> {
     const found = await this.prisma.client().dataImport.findFirst({
-      where: { sha256, result: 'SUCCEEDED' },
+      where: { sha256, parserVersion, result: 'SUCCEEDED' },
       select: { id: true },
     });
     return found !== null;

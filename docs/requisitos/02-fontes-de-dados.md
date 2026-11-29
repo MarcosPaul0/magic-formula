@@ -39,7 +39,8 @@ Padrão comum a todos os arquivos da CVM:
 ### F1 — Cadastro de companhias
 - **Download:** https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv
 - **Página do conjunto:** https://dados.cvm.gov.br/dataset/cia_aberta-cad
-- **Campos usados:** `CNPJ_CIA`, `DENOM_SOCIAL`, `DENOM_COMERC`, `CD_CVM`, `SIT` (usar `ATIVO`), `SETOR_ATIV`, `TP_MERC` (usar `BOLSA`), `SIT_EMISSOR` (detecta recuperação judicial, por exemplo).
+- **Campos usados:** `CNPJ_CIA`, `DENOM_SOCIAL`, `DENOM_COMERC`, `CD_CVM`, `SIT` (usar `ATIVO`), `SETOR_ATIV`, `TP_MERC`, `SIT_EMISSOR` (detecta recuperação judicial, por exemplo).
+- **Uso de `TP_MERC` [Adaptação B3]:** guardam-se as linhas `BOLSA`, de qualquer situação, e as linhas `ATIVO` de outros mercados, uma por CNPJ, com a de `BOLSA` preferida. O cadastro traz `TP_MERC` vazio ou de balcão para empresas com ação em bolsa, como GGPS3 e TTEN3; por isso, o FCA também prova a listagem ([03 §1.1](03-especificacao-dos-calculos.md#11-filtros-básicos), AD-009).
 
 ### F2 — Formulário Cadastral (FCA): tickers
 - **Diretório:** https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/
@@ -47,6 +48,7 @@ Padrão comum a todos os arquivos da CVM:
 - **Exemplo:** https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_2026.zip
 - **Campos usados:** `CNPJ_Companhia`, `Valor_Mobiliario` (Ações Ordinárias / Preferenciais / Units / BDR…), `Codigo_Negociacao` (ticker, por exemplo `WEGE3`), `Mercado`, `Segmento` (Novo Mercado, N1, N2…), `Data_Fim_Negociacao` (vazio significa ativo).
 - **Uso:** liga CNPJ a ticker, identifica as classes (ON/PN/UNIT) e exclui BDRs.
+- **[Adaptação B3]** Códigos inválidos, datas de fim erradas e classes faltando são corrigidos na leitura ([03 §1.1](03-especificacao-dos-calculos.md#11-filtros-básicos), AD-007).
 
 ### F3 — Informações Trimestrais (ITR)
 - **Diretório:** https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/ITR/DADOS/
@@ -59,7 +61,7 @@ Padrão comum a todos os arquivos da CVM:
 | `itr_cia_aberta_DRE_con_<ANO>.csv` / `_ind_` | Demonstração do Resultado | `DT_INI_EXERC`, `DT_FIM_EXERC`, `CD_CONTA`, `DS_CONTA`, `VL_CONTA`, `ESCALA_MOEDA`, `ORDEM_EXERC` |
 | `itr_cia_aberta_BPA_con_<ANO>.csv` / `_ind_` | Balanço – Ativo | `DT_FIM_EXERC`, `CD_CONTA`, `VL_CONTA` |
 | `itr_cia_aberta_BPP_con_<ANO>.csv` / `_ind_` | Balanço – Passivo | `DT_FIM_EXERC`, `CD_CONTA`, `VL_CONTA` |
-| `itr_cia_aberta_composicao_capital_<ANO>.csv` | Quantidade de ações | `QT_ACAO_ORDIN_CAP_INTEGR`, `QT_ACAO_PREF_CAP_INTEGR`, `QT_ACAO_ORDIN_TESOURO`, `QT_ACAO_PREF_TESOURO` |
+| `itr_cia_aberta_composicao_capital_<ANO>.csv` | Quantidade de ações, sem coluna de escala ([03 §2.3](03-especificacao-dos-calculos.md#23-valor-de-mercado-vm)) | `QT_ACAO_ORDIN_CAP_INTEGR`, `QT_ACAO_PREF_CAP_INTEGR`, `QT_ACAO_ORDIN_TESOURO`, `QT_ACAO_PREF_TESOURO` |
 
 - `_con_` = consolidado e `_ind_` = individual. **Preferir consolidado** e usar o individual só quando a empresa não publica consolidado.
 - Na DRE do ITR existem duas linhas por conta: a do **trimestre isolado** (`DT_INI_EXERC` = início do trimestre) e a do **acumulado no ano** (`DT_INI_EXERC` = 1º de janeiro). Veja o cálculo do LTM em [03](03-especificacao-dos-calculos.md#21-ebit-ltm).

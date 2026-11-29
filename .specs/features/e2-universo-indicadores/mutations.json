@@ -1,0 +1,37 @@
+[
+  {
+    "file": "apps/api/src/modules/market-data/domain/services/trailing-twelve-months.calculator.ts",
+    "old": ".filter((statement) => !statement.receivedAt.isAfter(input.asOf) && isWantedDocument(statement))",
+    "new": ".filter((statement) => isWantedDocument(statement))",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/domain/services/trailing-twelve-months.calculator.spec.ts",
+    "label": "PIT-02/IND-04: DFP and prior ITR of ebitTtm stop filtering receivedAt <= asOf"
+  },
+  {
+    "file": "apps/api/src/modules/market-data/domain/services/current-statement.selector.ts",
+    "old": "previousShares: published.find(",
+    "new": "previousShares: [...statements].sort(compareNewestFirst).find(",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/market-data/domain/services/current-statement.selector.spec.ts",
+    "label": "IND-18: previous share count read from statements delivered after asOf"
+  },
+  {
+    "file": "apps/api/src/modules/market-data/infrastructure/persistence/prisma-fundamentals.reader.ts",
+    "old": "sumOf((quote) => quote.volume),\n      windowSessions.size,",
+    "new": "sumOf((quote) => quote.volume),\n      Math.max(windowQuotes.length, 1),",
+    "proof": "cd apps/api && pnpm exec vitest run --project int test/integration/fundamentals-reader.int-spec.ts",
+    "label": "UNI-11: sessions without a trade stop counting as zero in the liquidity average"
+  },
+  {
+    "file": "apps/api/src/modules/market-data/infrastructure/persistence/prisma-fundamentals.reader.ts",
+    "old": "preferredOutstanding: storedDecimal(row.preferredPaidIn).minus(\n      storedDecimal(row.preferredTreasury),\n    ),",
+    "new": "preferredOutstanding: storedDecimal(row.preferredPaidIn),",
+    "proof": "cd apps/api && pnpm exec vitest run --project int test/integration/fundamentals-reader.int-spec.ts",
+    "label": "IND-09: preferred treasury shares stop being subtracted from market cap"
+  },
+  {
+    "file": "apps/api/src/modules/screening/application/queries/get-universe/get-universe.handler.ts",
+    "old": "lookbackSessions: parameters.maxSessionsWithoutTrade + 1,",
+    "new": "lookbackSessions: parameters.maxSessionsWithoutTrade,",
+    "proof": "cd apps/api && pnpm exec vitest run --project unit src/modules/screening/application/queries/get-universe/get-universe.handler.spec.ts",
+    "label": "PIT-05 edge: lookback loses the session at exactly maxSessionsWithoutTrade"
+  }
+]

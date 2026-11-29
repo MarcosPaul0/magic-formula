@@ -14,7 +14,8 @@
     "test:int": "prisma generate && vitest run --project int",
     "prisma:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",
-    "proof:real": "tsc -p scripts/tsconfig.json && node dist/proof/scripts/real-import-proof.js full"
+    "proof:real": "tsc -p scripts/tsconfig.json && node dist/proof/scripts/real-import-proof.js full",
+    "proof:universe": "tsc -p scripts/tsconfig.json && cp package.json dist/proof/package.json && node dist/proof/scripts/real-universe-proof.js"
   },
   "dependencies": {
     "@mf/contracts": "workspace:*",
@@ -54,6 +55,7 @@
     "@types/multer": "2.3.0",
     "@types/node": "24.19.2",
     "@types/supertest": "7.2.1",
+    "@vitest/coverage-v8": "5.0.5",
     "@types/yauzl": "3.4.0",
     "dependency-cruiser": "18.7.0",
     "eslint": "9.39.5",
