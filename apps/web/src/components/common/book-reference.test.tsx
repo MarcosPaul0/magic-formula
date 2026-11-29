@@ -24,6 +24,12 @@ describe('RF-EDU-01 BookReference', () => {
     expect(screen.getByText('Livro, p. 45–46 e p. 123')).toBeVisible();
   });
 
+  it('EDU-02 shows "Livro, nota N" for a note of the book', () => {
+    renderWithTooltip(<BookReference note={24} />);
+
+    expect(screen.getByText('Livro, nota 24')).toBeVisible();
+  });
+
   it('EDU-02 names the book in a tooltip when the reference gets keyboard focus', async () => {
     const user = userEvent.setup();
     renderWithTooltip(<BookReference page={102} />);

@@ -98,10 +98,35 @@
 - **Date**: 2026-11-16
 - **Status**: active
 
+### AD-013
+- **Decision**: RF-CFG-02 (feriados B3) sai da E4b e entra na E4a, porque as datas dos lotes já precisam pular feriados. User: pergunta "Tranche dates must be 'adjusted to the next business day' (03 §4.2), but the B3 holiday calendar (RF-CFG-02) is in E4b under AD-012. What should E4a do?", opção escolhida "Move RF-CFG-02 to E4a (Recommended)".
+- **Reason**: Sem feriados, uma data de lote poderia cair num dia sem pregão.
+- **Trade-off**: A E4a cresce; a E4b usa o calendário pronto.
+- **Scope**: E4a, E4b (altera AD-012).
+- **Date**: 2026-11-16
+- **Status**: active
+
+### AD-014
+- **Decision**: O calendário de feriados da B3 (RF-CFG-02) pertence ao `market-data`, não ao `review-calendar`. `portfolio` (E4a) e `review-calendar` (E4b) leem dias úteis pela facade do `market-data`. Registrado no ADR-0002, com `ddd.md` e `AGENTS.md` atualizados. User: pergunta "Where should the B3 holiday calendar live?", opção escolhida "market-data owns it (Recommended)".
+- **Reason**: Com os feriados no `review-calendar`, o `portfolio` dependeria dele e o `review-calendar` reagiria a eventos do `portfolio`, o que `ddd.md` proíbe. O `market-data` já é upstream de todos.
+- **Trade-off**: Diverge do mapa de contextos original; o `review-calendar` fica só com eventos, próxima ação e janelas.
+- **Scope**: `market-data`, `portfolio`, `review-calendar`, docs de arquitetura.
+- **Date**: 2026-11-16
+- **Status**: active
+
+### AD-015
+- **Decision**: O WEB-07 da E4a fica como está (6 posições ativas no E2E). As fixtures do E2E crescem com um recorte real reduzido de `data/raw` (pelo menos 6 empresas aptas com os parâmetros padrão), em vez de emendar o critério. User: pergunta sobre como fechar o WEB-07, opção escolhida "Richer E2E fixtures (Recommended)".
+- **Reason**: O Verifier da E4a apontou que o E2E prova 1 posição (só WEGE3 no universo, com `blockRecentResults` desligado). O E2E da E4b (card da home → lote 2 → confirmar) precisa dos mesmos dados.
+- **Trade-off**: Fixtures maiores no repositório e um E2E mais lento; o recorte tem de continuar pequeno (RNF-QUA-03).
+- **Scope**: `apps/api/test/fixtures`, `apps/e2e`.
+- **Date**: 2026-11-16
+- **Status**: active
+
 ## Handoff
 
 - **E3** (`e3-ranking`, branch `feat/screening-ranking`): fechada em 2026-11-16. Proofs 91/91 e 7 mutações mortas em 04ba1c3; `validate_verification.py e3-ranking` com 0 erros.
 - **E2** (`e2-universo-indicadores`): ainda depende do usuário preencher `.specs/features/e2-universo-indicadores/conferencia-10-empresas.md` (C88) e reenviar `cad_cia_aberta.csv` em `/dados`; depois rodar `conferencia/calcula-diferencas.py`, `check_proofs.py ... --mutations`, `validate_verification.py` e marcar RNF-PRE-04.
-- **Próximo passo**: Specify de `e4a-plano-lotes` (AD-012) em `feat/portfolio-plano-lotes`, criada a partir de `feat/screening-ranking`.
+- **E4a** (`e4a-plano-lotes`, branch `feat/portfolio-plano-lotes`): fechada em 2026-11-16. 46 tarefas em 7 lotes de subagentes; Verifier rodada 1 FAIL com 4 achados (3 de 5 mutações vivas e WEB-07 com 1 posição), todos fechados na rodada 2: proofs 80/80 e 5 mutações mortas em be96c71; `validate_verification.py e4a-plano-lotes` com 0 erros. Fixtures do E2E da carteira em `apps/api/test/fixtures/e2e/` (AD-015); `portfolio.e2e.ts` roda num projeto Playwright próprio, por último, porque a data-base 30/10/2026 conflita com os E2E de universo e ranking.
+- **Próximo passo**: push e PR da E4a só com o ok do usuário; depois a spec `e4b-revisao-calendario`.
 - **Stash**: `stash@{0}` guarda linhas em branco do usuário em dois use cases de `market-data` (fora da E3).
-- **Em aberto**: AD-004(a) pendente; intermitências `WEB-05 renders Inter` no E2E e em `data-import` da web sob carga.
+- **Em aberto**: a chave única (planId, cnpj) em `portfolio_position` (E4a) precisa considerar posições vendidas na E4b, quando uma empresa pode ser recomprada; AD-004(a) pendente; intermitências `WEB-05 renders Inter` no E2E e em `data-import` da web sob carga.

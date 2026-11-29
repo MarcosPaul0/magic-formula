@@ -34,13 +34,13 @@ Liga cada requisito à regra da metodologia ([01](01-metodologia-do-livro.md)) e
 | RF-RNK-02 | E3 | Livro + Sistema | M-02, M-05 | p. 51–52; p. 102 (~30 ações) | Implementado |
 | RF-RNK-03 | E3 | Sistema | — | — | Implementado |
 | RF-RNK-04 | E3 | Sistema | — | — | Implementado |
-| RF-CAR-01 | E4 | Livro | M-05 | p. 102; p. 104 (Passos 4–5) | Pendente |
-| RF-CAR-02 | E4 | Livro | M-05 | p. 103–104 (5–7 ações a cada 2–3 meses; 20–33% do capital) | Pendente |
-| RF-CAR-03 | E4 | Livro | M-05 | p. 104 (Passo 4); p. 109–110 | Pendente |
-| RF-CAR-04 | E4 | Sistema | M-07 | p. 120 — "registros a serem mantidos" | Pendente |
+| RF-CAR-01 | E4 | Livro | M-05 | p. 102; p. 104 (Passos 4–5) | Implementado |
+| RF-CAR-02 | E4 | Livro | M-05 | p. 103–104 (5–7 ações a cada 2–3 meses; 20–33% do capital) | Implementado |
+| RF-CAR-03 | E4 | Livro | M-05 | p. 104 (Passo 4); p. 109–110 | Implementado |
+| RF-CAR-04 | E4 | Sistema | M-07 | p. 120 — "registros a serem mantidos" | Implementado |
 | RF-CAR-05 | E4 | Livro + Adaptação | M-05 | p. 104 (Passo 6); p. 58 (manter 1 ano) | Pendente |
 | RF-CAR-06 | E4 | Adaptação B3 | M-05 | nota 43 (p. 147) — IR no Brasil | Pendente |
-| RF-CAR-07 | E4 | Livro | M-05 | p. 109–110 — não escolher a dedo | Pendente |
+| RF-CAR-07 | E4 | Livro | M-05 | p. 109–110 — não escolher a dedo | Implementado |
 | RF-CAR-08 | E5 | Sistema | M-05 | nota 35 (p. 146) — conta previdência | Pendente |
 | RF-REV-01 | E4 | Livro | M-05, M-07 | p. 104 (Passos 5–7); p. 79–80 | Pendente |
 | RF-REV-02 | E4 | Livro | M-07 | p. 120 — "momentos de agir a serem lembrados" | Pendente |
@@ -53,7 +53,7 @@ Liga cada requisito à regra da metodologia ([01](01-metodologia-do-livro.md)) e
 | RF-ACO-03 | E5 | Livro | M-07 | p. 53; p. 79–80; p. 111 | Pendente |
 | RF-ACO-04 | E5 | Livro | M-07 | p. 68; p. 120 | Pendente |
 | RF-EDU-01 | E3 | Livro | M-01 a M-03 | Cap. 5 (p. 41–47); Cap. 6 (p. 48–53); Apêndice (p. 123–126) | Implementado |
-| RF-EDU-02 | E4 | Livro | M-07 | p. 68; p. 78; p. 109; p. 111; nota 24 (p. 143) | Pendente |
+| RF-EDU-02 | E4 | Livro | M-07 | p. 68; p. 78; p. 109; p. 111; nota 24 (p. 143) | Implementado |
 | RF-EDU-03 | E5 | Livro | M-07 | p. 115; p. 68 | Pendente |
 | RF-EDU-04 | E3 | Sistema | — | — | Implementado |
 | RF-BKT-01 | E6 | Livro | M-08 | nota 10 (p. 139); nota 17 (p. 141); nota 19 (p. 143) | Pendente |
@@ -63,9 +63,9 @@ Liga cada requisito à regra da metodologia ([01](01-metodologia-do-livro.md)) e
 | RF-ALT-01 | E7 | Livro | M-06 | p. 105; nota 45 (p. 147) | Pendente |
 | RF-ALT-02 | E7 | Sistema | M-06 | — | Pendente |
 | RF-CFG-01 | E2 | Sistema | — | — | Implementado |
-| RF-CFG-02 | E4 | Sistema | — | — | Pendente |
+| RF-CFG-02 | E4 | Sistema | — | — | Implementado |
 | RF-EXP-01 | E3 | Sistema | — | — | Implementado |
-| RF-EXP-02 | E4 | Sistema | M-07 | p. 120 | Pendente |
+| RF-EXP-02 | E4 | Sistema | M-07 | p. 120 | Implementado |
 | RF-EXP-03 | E4 | Sistema | M-07 | p. 120 | Pendente |
 | RF-EXP-04 | E5 | Sistema | — | — | Pendente |
 

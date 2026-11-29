@@ -1,6 +1,7 @@
 import { LocalDate } from '@mf/shared-kernel';
 
 import type { FundamentalsReader } from './application/ports/fundamentals-reader.port.js';
+import type { GetB3HolidaysBetweenHandler } from './application/queries/get-b3-holidays-between/get-b3-holidays-between.handler.js';
 import type { GetFundamentalsAsOfHandler } from './application/queries/get-fundamentals-as-of/get-fundamentals-as-of.handler.js';
 import type { CompanyFundamentalsReadModel } from './application/read-models/company-fundamentals.read-model.js';
 
@@ -15,6 +16,14 @@ export interface FundamentalsAsOfQuery {
   readonly maxSessionsWithoutTrade: number;
 }
 
+/** Feriados da B3 entre duas datas, inclusive (ADR-0002). */
+export interface B3HolidaysBetween {
+  /** `YYYY-MM-DD`, em ordem. */
+  readonly dates: string[];
+  /** Anos do intervalo com algum feriado cadastrado; os demais pulam só fins de semana (HOL-07). */
+  readonly yearsWithHolidays: number[];
+}
+
 /** Data inválida é bug do chamador, que valida a entrada antes de chegar aqui. */
 function parseDate(iso: string): LocalDate {
   const date = LocalDate.parse(iso);
@@ -22,11 +31,12 @@ function parseDate(iso: string): LocalDate {
   return date.value;
 }
 
-/** API pública de `market-data`: fundamentos point-in-time (RNF-PRE-03). */
+/** API pública de `market-data`: fundamentos point-in-time (RNF-PRE-03) e feriados da B3. */
 export class MarketDataFacade {
   constructor(
     private readonly fundamentals: GetFundamentalsAsOfHandler,
     private readonly reader: FundamentalsReader,
+    private readonly holidays: GetB3HolidaysBetweenHandler,
   ) {}
 
   fundamentalsAsOf(query: FundamentalsAsOfQuery): Promise<readonly CompanyFundamentals[]> {
@@ -35,5 +45,13 @@ export class MarketDataFacade {
 
   async lastSessionAsOf(date: string): Promise<string | undefined> {
     return (await this.reader.lastSessionAsOf(parseDate(date)))?.toString();
+  }
+
+  async holidaysBetween(from: string, to: string): Promise<B3HolidaysBetween> {
+    const { dates, yearsWithHolidays } = await this.holidays.execute({
+      from: parseDate(from),
+      to: parseDate(to),
+    });
+    return { dates: [...dates], yearsWithHolidays: [...yearsWithHolidays] };
   }
 }

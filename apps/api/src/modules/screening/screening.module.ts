@@ -40,6 +40,7 @@ import { RankedCompaniesController } from './presentation/http/ranked-companies.
 import { RankingSnapshotsController } from './presentation/http/ranking-snapshots.controller.js';
 import { ScreeningParametersController } from './presentation/http/screening-parameters.controller.js';
 import { UniverseController } from './presentation/http/universe.controller.js';
+import { ScreeningFacade } from './screening.facade.js';
 import {
   CONTENT_HASHER,
   FUNDAMENTALS_PROVIDER,
@@ -185,6 +186,16 @@ const SNAPSHOT_QUERIES = [
         new ExportRankingHandler(reader, exporter),
       inject: [RANKING_SNAPSHOT_READER, RANKING_EXPORTER],
     },
+    {
+      provide: ScreeningFacade,
+      useFactory: (
+        calculateRanking: CalculateRankingUseCase,
+        reader: RankingSnapshotReader,
+        fundamentals: FundamentalsProvider,
+      ) => new ScreeningFacade(calculateRanking, reader, fundamentals),
+      inject: [CalculateRankingUseCase, RANKING_SNAPSHOT_READER, FUNDAMENTALS_PROVIDER],
+    },
   ],
+  exports: [ScreeningFacade],
 })
 export class ScreeningModule {}

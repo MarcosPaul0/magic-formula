@@ -1,15 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import {
+  type AddB3HolidayRequest,
+  B3HolidaySchema,
   type ScreeningParametersResponse,
   ScreeningParametersResponseSchema,
   type UpdateScreeningParametersRequest,
 } from '@mf/contracts';
 
-import { SCREENING_PARAMETERS_URL } from './queries';
-import { screeningParametersKeys } from './query-keys';
+import { B3_HOLIDAYS_URL, SCREENING_PARAMETERS_URL } from './queries';
+import { b3HolidayKeys, PORTFOLIO_PLAN_KEY, screeningParametersKeys } from './query-keys';
 
-import { apiRequest } from '@/lib/api-client';
+import { apiRequest, apiSend } from '@/lib/api-client';
 
 function useRememberParameters() {
   const queryClient = useQueryClient();
@@ -47,5 +49,40 @@ export function useRestoreScreeningParameters() {
         },
       ),
     onSuccess: rememberParameters,
+  });
+}
+
+/** HOL-06: a lista de feriados e as datas dos lotes pendentes são relidas. */
+function useRefreshHolidays() {
+  const queryClient = useQueryClient();
+  return async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: b3HolidayKeys.all }),
+      queryClient.invalidateQueries({ queryKey: PORTFOLIO_PLAN_KEY }),
+    ]);
+  };
+}
+
+/** HOL-02; o 409 (HOL-04) e o 422 (HOL-05) vão para o toast global com o `detail`. */
+export function useAddB3Holiday() {
+  const refresh = useRefreshHolidays();
+  return useMutation({
+    mutationFn: (request: AddB3HolidayRequest) =>
+      apiRequest(B3_HOLIDAYS_URL, B3HolidaySchema, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(request),
+      }),
+    onSuccess: refresh,
+  });
+}
+
+/** HOL-03. */
+export function useRemoveB3Holiday() {
+  const refresh = useRefreshHolidays();
+  return useMutation({
+    mutationFn: (date: string) =>
+      apiSend(`${B3_HOLIDAYS_URL}/${encodeURIComponent(date)}`, { method: 'DELETE' }),
+    onSuccess: refresh,
   });
 }

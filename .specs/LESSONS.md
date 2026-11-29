@@ -92,6 +92,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: magic-formula.ranker.ts:67 (comments)
 - last seen: 2026-11-16T14:08:57Z
 
+### L-014 - Prove a bound from both sides: one case just inside it is accepted, one just outside is refused
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: e4a-plano-lotes
+- evidence: C4 mutation MAX_BUILD_UP_MONTHS-2 (tests)
+- last seen: 2026-11-16T18:45:02Z
+
+### L-015 - When a rule floors a quotient, include an example whose fractional part is 0.5 or more so rounding and flooring differ
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: e4a-plano-lotes
+- evidence: C36 mutation Math.round (tests)
+- last seen: 2026-11-16T18:45:02Z
+
+### L-016 - Prove a count or total where it is computed (domain or API), not only on the screen that renders a canned value
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: e4a-plano-lotes
+- evidence: C63 mutation deviations.filter(SKIPPED) (tests)
+- last seen: 2026-11-16T18:45:02Z
+
+### L-017 - Before approving an E2E criterion with a concrete count, check the fixtures can produce that count with the default parameters
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `e2e` · harmful: 0
+- features: e4a-plano-lotes
+- evidence: C75 WEB-07 (e2e)
+- last seen: 2026-11-16T18:45:02Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

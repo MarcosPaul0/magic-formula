@@ -49,10 +49,10 @@ Before declaring a task done, run: `pnpm lint && pnpm typecheck && pnpm test && 
 
 | Context           | Type        | Requirements                           | Stage     |
 | ----------------- | ----------- | -------------------------------------- | --------- |
-| `market-data`     | supporting  | RF-ING-\*                              | E1        |
+| `market-data`     | supporting  | RF-ING-\*, RF-CFG-02                   | E1, E4    |
 | `screening`       | **core**    | RF-UNI-_, RF-IND-_, RF-RNK-_, RF-ALT-_ | E2–E3, E7 |
 | `portfolio`       | **core**    | RF-CAR-\*                              | E4        |
-| `review-calendar` | supporting  | RF-REV-\*, RF-CFG-02                   | E4        |
+| `review-calendar` | supporting  | RF-REV-\*                              | E4        |
 | `notifications`   | generic     | RF-REV-04, RF-EXP-03                   | E4        |
 | `performance`     | supporting  | RF-ACO-\*, RF-EDU-03                   | E5        |
 | `identity`        | generic     | RNF-SEG-02                             | E5        |

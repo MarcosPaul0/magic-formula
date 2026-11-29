@@ -25,7 +25,21 @@ export default defineConfig({
     baseURL: 'http://localhost:5173',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // A carteira importa as fixtures de `e2e/`, com o último pregão em 30/10/2026: depois delas, a
+  // data-base padrão e as contagens que o ranking e o universo conferem mudariam. Com um worker,
+  // os projetos rodam na ordem da lista, então a carteira vem por último.
+  projects: [
+    {
+      name: 'chromium',
+      testIgnore: '**/portfolio.e2e.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'portfolio',
+      testMatch: '**/portfolio.e2e.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
   webServer: [
     {
       // O script `dev` aplica as migrações no banco temporário antes de subir.

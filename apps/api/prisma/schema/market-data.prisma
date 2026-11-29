@@ -176,3 +176,11 @@ model UploadPreview {
   @@index([createdAt])
   @@map("market_data_upload_preview")
 }
+
+// RF-CFG-02 (ADR-0002): dias úteis sem pregão na B3; data `AAAA-MM-DD`.
+model B3Holiday {
+  date        String @id
+  description String
+
+  @@map("market_data_b3_holiday")
+}

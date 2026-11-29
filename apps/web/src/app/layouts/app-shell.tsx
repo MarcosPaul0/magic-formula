@@ -1,4 +1,5 @@
 import {
+  BriefcaseIcon,
   DatabaseIcon,
   HouseIcon,
   ListFilterIcon,
@@ -58,6 +59,14 @@ function AppSidebar() {
                 <NavLink to="/ranking" className="aria-[current=page]:font-semibold">
                   <ListOrderedIcon aria-hidden="true" />
                   <span>Ranking</span>
+                </NavLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <NavLink to="/carteira" className="aria-[current=page]:font-semibold">
+                  <BriefcaseIcon aria-hidden="true" />
+                  <span>Carteira</span>
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>

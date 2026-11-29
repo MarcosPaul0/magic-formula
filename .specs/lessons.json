@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 14,
+  "next_id": 18,
   "lessons": [
     {
       "id": "L-001",
@@ -238,6 +238,78 @@
       ],
       "created": "2026-11-16T14:08:57Z",
       "last_seen": "2026-11-16T14:08:57Z"
+    },
+    {
+      "id": "L-014",
+      "key": "surviving_mutant::prove a bound from both sides one case just inside it is accepted one just outside is refused",
+      "text": "Prove a bound from both sides: one case just inside it is accepted, one just outside is refused",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "e4a-plano-lotes"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C4 mutation MAX_BUILD_UP_MONTHS-2 (tests)"
+      ],
+      "created": "2026-11-16T18:45:02Z",
+      "last_seen": "2026-11-16T18:45:02Z"
+    },
+    {
+      "id": "L-015",
+      "key": "surviving_mutant::when a rule floors a quotient include an example whose fractional part is 0 5 or more so rounding and flooring differ",
+      "text": "When a rule floors a quotient, include an example whose fractional part is 0.5 or more so rounding and flooring differ",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "e4a-plano-lotes"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C36 mutation Math.round (tests)"
+      ],
+      "created": "2026-11-16T18:45:02Z",
+      "last_seen": "2026-11-16T18:45:02Z"
+    },
+    {
+      "id": "L-016",
+      "key": "surviving_mutant::prove a count or total where it is computed domain or api not only on the screen that renders a canned value",
+      "text": "Prove a count or total where it is computed (domain or API), not only on the screen that renders a canned value",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "e4a-plano-lotes"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C63 mutation deviations.filter(SKIPPED) (tests)"
+      ],
+      "created": "2026-11-16T18:45:02Z",
+      "last_seen": "2026-11-16T18:45:02Z"
+    },
+    {
+      "id": "L-017",
+      "key": "ac_gap::before approving an e2e criterion with a concrete count check the fixtures can produce that count with the default parameters",
+      "text": "Before approving an E2E criterion with a concrete count, check the fixtures can produce that count with the default parameters",
+      "signal": "ac_gap",
+      "scope": "e2e",
+      "status": "candidate",
+      "features": [
+        "e4a-plano-lotes"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C75 WEB-07 (e2e)"
+      ],
+      "created": "2026-11-16T18:45:02Z",
+      "last_seen": "2026-11-16T18:45:02Z"
     }
   ]
 }

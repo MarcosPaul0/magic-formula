@@ -34,6 +34,7 @@ const PRIMARY_KEYS: Readonly<Record<string, readonly string[]>> = {
   market_data_import_run_source: ['id'],
   market_data_download_validator: ['url'],
   market_data_upload_preview: ['id'],
+  market_data_b3_holiday: ['date'],
 };
 
 /** Tabelas de outros contextos, que continuam dentro da lista exata do banco. */
@@ -41,6 +42,11 @@ const OTHER_CONTEXT_TABLES = [
   'screening_parameters',
   'screening_ranking_snapshot',
   'screening_ranked_company',
+  'portfolio_plan',
+  'portfolio_tranche',
+  'portfolio_recommendation_item',
+  'portfolio_position',
+  'portfolio_deviation',
 ];
 
 const BUSINESS_TABLES = [

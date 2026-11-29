@@ -22,6 +22,7 @@ export default defineConfig({
       provider: 'v8',
       include: [
         'src/modules/screening/domain/**/*.ts',
+        'src/modules/portfolio/domain/**/*.ts',
         'src/modules/market-data/domain/services/trailing-twelve-months.calculator.ts',
         'src/modules/market-data/domain/services/current-statement.selector.ts',
         'src/modules/market-data/domain/policies/ticker-completion.policy.ts',

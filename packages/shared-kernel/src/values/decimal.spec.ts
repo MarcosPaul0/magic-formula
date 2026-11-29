@@ -182,3 +182,12 @@ describe('EXP-04 Decimal fixed places for display', () => {
     expect(() => decimal('1').toFixed(1.5)).toThrow(RangeError);
   });
 });
+
+describe('REC-03 Decimal floor', () => {
+  it('rounds down toward negative infinity', () => {
+    expect(decimal('72.2124').floor().toString()).toBe('72');
+    expect(decimal('3.9999').floor().toString()).toBe('3');
+    expect(decimal('5').floor().toString()).toBe('5');
+    expect(decimal('-0.5').floor().toString()).toBe('-1');
+  });
+});

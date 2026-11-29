@@ -25,6 +25,14 @@ const SCREENING_TABLES = [
   'screening_ranking_snapshot',
 ] as const;
 
+const PORTFOLIO_TABLES = [
+  'portfolio_recommendation_item',
+  'portfolio_tranche',
+  'portfolio_position',
+  'portfolio_deviation',
+  'portfolio_plan',
+] as const;
+
 export type TableDump = Readonly<Record<string, readonly unknown[]>>;
 
 /** REL-03 e UPL-11: conteúdo completo das tabelas de negócio; a linha serializada dá a ordem. */
@@ -39,7 +47,12 @@ export async function dumpBusinessTables(prisma: PrismaService): Promise<TableDu
 
 /** O banco é migrado uma vez por arquivo de teste; cada teste começa com as tabelas vazias. */
 export async function clearMarketDataTables(prisma: PrismaService): Promise<void> {
-  for (const table of [...BUSINESS_TABLES, ...OPERATIONAL_TABLES, ...SCREENING_TABLES]) {
+  for (const table of [
+    ...BUSINESS_TABLES,
+    ...OPERATIONAL_TABLES,
+    ...SCREENING_TABLES,
+    ...PORTFOLIO_TABLES,
+  ]) {
     await prisma.$executeRawUnsafe(`DELETE FROM ${table}`);
   }
 }
