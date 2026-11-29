@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   aCompanyFacts,
+  anAccountSource,
   aStatementFacts,
+  itrEbitTerms,
 } from '../../../../../test/builders/company-facts.builder.js';
 import { localDate } from '../../../../../test/builders/dates.js';
 import { aScreeningParameters } from '../../../../../test/builders/screening-parameters.builder.js';
+import { aSourceDocument } from '../../../../../test/builders/source-document.builder.js';
 import { decimal } from '../../../../../test/builders/statement-facts.builder.js';
 import { aTickerFacts } from '../../../../../test/builders/universe-candidate.builder.js';
 import type { CompanyFacts } from '../value-objects/company-facts.vo.js';
@@ -316,6 +319,127 @@ describe('UniverseCandidateFactory', () => {
       });
 
       expect(candidate.markers).not.toContain('quantidade_acoes_suspeita');
+    });
+  });
+
+  describe('RF-IND-05 provenance', () => {
+    it('DET-01 carries the statement document and the accounts of each figure', () => {
+      const document = aSourceDocument({ version: 2, link: 'http://www.rad.cvm.gov.br/v2' });
+      const cash = anAccountSource({
+        accountCode: '1.01.01',
+        description: 'Caixa e Equivalentes de Caixa',
+        value: decimal('100'),
+        document,
+      });
+      const facts = aCompanyFacts({
+        statement: aStatementFacts({ document, figureSources: { cash: [cash] } }),
+      });
+
+      const candidate = build(facts);
+
+      expect(candidate.provenance?.document).toEqual(document);
+      expect(candidate.provenance?.figureSources).toEqual({ cash: [cash] });
+    });
+
+    it('DET-01 has no provenance without a statement', () => {
+      const candidate = build(aCompanyFacts({ statement: undefined }));
+
+      expect(candidate.provenance).toBeUndefined();
+    });
+
+    it('DET-02 records the ticker, price, session date and outstanding shares of each class', () => {
+      const facts = aCompanyFacts({
+        tickers: [
+          aTickerFacts({ ticker: 'WEGE3', lastClose: decimal('10.04') }),
+          aTickerFacts({
+            ticker: 'WEGE4',
+            shareClass: 'PN',
+            lastClose: decimal('9'),
+            lastTradeDate: localDate('2026-10-29'),
+          }),
+        ],
+        statement: aStatementFacts({
+          shares: { commonOutstanding: decimal('1000'), preferredOutstanding: decimal('500') },
+        }),
+      });
+
+      const candidate = build(facts);
+
+      expect(candidate.provenance?.marketCapPrices).toEqual([
+        {
+          ticker: 'WEGE3',
+          shareClass: 'ON',
+          price: decimal('10.04'),
+          tradeDate: localDate('2026-10-30'),
+          outstandingShares: decimal('1000'),
+        },
+        {
+          ticker: 'WEGE4',
+          shareClass: 'PN',
+          price: decimal('9'),
+          tradeDate: localDate('2026-10-29'),
+          outstandingShares: decimal('500'),
+        },
+      ]);
+      expect(candidate.marketCap?.toString()).toBe('14540');
+    });
+
+    it('DET-02 records the other class price when a held class has none, as the market cap does', () => {
+      const facts = aCompanyFacts({
+        tickers: [
+          aTickerFacts({ ticker: 'WEGE3', lastClose: decimal('10.04') }),
+          aTickerFacts({ ticker: 'WEGE4', shareClass: 'PN', lastClose: undefined }),
+        ],
+        statement: aStatementFacts({
+          shares: { commonOutstanding: decimal('1000'), preferredOutstanding: decimal('500') },
+        }),
+      });
+
+      const candidate = build(facts);
+
+      expect(
+        candidate.provenance?.marketCapPrices.map((price) => [price.shareClass, price.ticker]),
+      ).toEqual([
+        ['ON', 'WEGE3'],
+        ['PN', 'WEGE3'],
+      ]);
+      expect(candidate.markers).toContain('preco_estimado');
+    });
+
+    it('DET-02 records the shares scaled by the inference, as they entered the market cap', () => {
+      const facts = aCompanyFacts({
+        statement: aStatementFacts({
+          shares: { commonOutstanding: decimal('1'), preferredOutstanding: decimal('0') },
+        }),
+      });
+
+      const candidate = build(facts);
+
+      expect(candidate.provenance?.marketCapPrices).toHaveLength(1);
+      expect(candidate.provenance?.marketCapPrices[0]?.outstandingShares.toString()).toBe('1000');
+      expect(candidate.markers).toContain('quantidade_acoes_inferida');
+    });
+
+    it('DET-02 records no price when the market cap could not be calculated', () => {
+      const facts = aCompanyFacts({ statement: aStatementFacts({ shares: undefined }) });
+
+      const candidate = build(facts);
+
+      expect(candidate.provenance?.marketCapPrices).toEqual([]);
+    });
+
+    it('DET-03 carries the LTM EBIT terms with their documents', () => {
+      const terms = itrEbitTerms();
+      const facts = aCompanyFacts({ statement: aStatementFacts({ ebitTerms: terms }) });
+
+      const candidate = build(facts);
+
+      expect(candidate.provenance?.ebitTerms).toEqual(terms);
+      expect(candidate.provenance?.ebitTerms.map((term) => term.term)).toEqual([
+        'ebitYtd',
+        'ebitAnnual',
+        'ebitPreviousYtd',
+      ]);
     });
   });
 });

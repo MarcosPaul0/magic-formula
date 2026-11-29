@@ -1,8 +1,43 @@
 import { describe, expect, it } from 'vitest';
 
 import { localDate } from '../../../../../test/builders/dates.js';
+import { decimal } from '../../../../../test/builders/statement-facts.builder.js';
 import type { CompanyFundamentals, FundamentalsAsOfQuery } from '../../../market-data/index.js';
 import { MarketDataFundamentalsAdapter } from './market-data-fundamentals.adapter.js';
+
+const ITR_DOCUMENT = {
+  type: 'QUARTERLY',
+  referenceDate: '2026-06-30',
+  version: 2,
+  receivedAt: '2026-08-12',
+  link: 'http://www.rad.cvm.gov.br/itr',
+} as const;
+
+const DFP_DOCUMENT = {
+  type: 'ANNUAL',
+  referenceDate: '2025-12-31',
+  version: 1,
+  receivedAt: '2026-02-25',
+  link: 'http://www.rad.cvm.gov.br/dfp',
+} as const;
+
+const ebitTermOf = (
+  term: 'ebitYtd' | 'ebitAnnual' | 'ebitPreviousYtd',
+  value: string,
+  document: typeof ITR_DOCUMENT | typeof DFP_DOCUMENT,
+) => ({
+  term,
+  value,
+  document,
+  sources: [
+    {
+      accountCode: '3.05',
+      description: 'Resultado Antes do Resultado Financeiro',
+      value,
+      document,
+    },
+  ],
+});
 
 const COMPANY: CompanyFundamentals = {
   cnpj: '84429695000111',
@@ -20,6 +55,7 @@ const COMPANY: CompanyFundamentals = {
       market: 'Bolsa',
       specification: 'ON      NM',
       lastClose: '46.16',
+      lastTradeDate: '2026-10-27',
       sessionsSinceLastTrade: 0,
       averageVolume: '1003920441.5',
       averageQuantity: '21748.25',
@@ -31,6 +67,7 @@ const COMPANY: CompanyFundamentals = {
       market: undefined,
       specification: undefined,
       lastClose: undefined,
+      lastTradeDate: undefined,
       sessionsSinceLastTrade: undefined,
       averageVolume: '0',
       averageQuantity: '0',
@@ -45,6 +82,11 @@ const COMPANY: CompanyFundamentals = {
     link: 'http://www.rad.cvm.gov.br/documento',
     hasEmptyCurrentVersion: true,
     ebitTtm: '7804262000',
+    ebitTerms: [
+      ebitTermOf('ebitYtd', '3805395000', ITR_DOCUMENT),
+      ebitTermOf('ebitAnnual', '7998741000', DFP_DOCUMENT),
+      ebitTermOf('ebitPreviousYtd', '3965329000', ITR_DOCUMENT),
+    ],
     missingFigures: ['fixedAssets'],
     figures: {
       currentAssets: '1000.5',
@@ -57,6 +99,30 @@ const COMPANY: CompanyFundamentals = {
       equity: '900',
       minorityInterest: '9',
       leaseLiabilities: '14',
+    },
+    figureSources: {
+      currentAssets: [
+        {
+          accountCode: '1.01',
+          description: 'Ativo Circulante',
+          value: '1000.5',
+          document: ITR_DOCUMENT,
+        },
+      ],
+      leaseLiabilities: [
+        {
+          accountCode: '2.01.05.02.04',
+          description: 'Arrendamentos',
+          value: '6',
+          document: ITR_DOCUMENT,
+        },
+        {
+          accountCode: '2.02.02.02.03',
+          description: 'Arrendamentos',
+          value: '8',
+          document: ITR_DOCUMENT,
+        },
+      ],
     },
     shares: { commonOutstanding: '4197317998', preferredOutstanding: '12' },
     previousTotalShares: undefined,
@@ -201,5 +267,110 @@ describe('RF-IND MarketDataFundamentalsAdapter', () => {
 
     expect(found?.toString()).toBe('2026-10-30');
     expect(none).toBeUndefined();
+  });
+  it('DET-01 translates the accounts of each figure with their document', async () => {
+    const { statement } = await factsOf(COMPANY);
+
+    const itr = {
+      type: 'QUARTERLY',
+      referenceDate: localDate('2026-06-30'),
+      version: 2,
+      receivedAt: localDate('2026-08-12'),
+      link: 'http://www.rad.cvm.gov.br/itr',
+    };
+    expect(statement?.figureSources).toEqual({
+      currentAssets: [
+        {
+          accountCode: '1.01',
+          description: 'Ativo Circulante',
+          value: decimal('1000.5'),
+          document: itr,
+        },
+      ],
+      leaseLiabilities: [
+        {
+          accountCode: '2.01.05.02.04',
+          description: 'Arrendamentos',
+          value: decimal('6'),
+          document: itr,
+        },
+        {
+          accountCode: '2.02.02.02.03',
+          description: 'Arrendamentos',
+          value: decimal('8'),
+          document: itr,
+        },
+      ],
+    });
+  });
+
+  it('DET-01 translates the document the statement values came from', async () => {
+    const { statement } = await factsOf(COMPANY);
+
+    expect(statement?.document).toEqual({
+      type: 'QUARTERLY',
+      referenceDate: localDate('2026-06-30'),
+      version: 2,
+      receivedAt: localDate('2026-08-12'),
+      link: 'http://www.rad.cvm.gov.br/documento',
+    });
+  });
+
+  it('DET-02 translates the session date of the last trade, keeping what is undefined', async () => {
+    const { tickers } = await factsOf(COMPANY);
+
+    expect(tickers[0]?.lastTradeDate?.toString()).toBe('2026-10-27');
+    expect(tickers[1]?.lastTradeDate).toBeUndefined();
+  });
+
+  it('DET-03 translates each LTM EBIT term with its document and accounts', async () => {
+    const { statement } = await factsOf(COMPANY);
+
+    const documentOf = (document: typeof ITR_DOCUMENT | typeof DFP_DOCUMENT) => ({
+      ...document,
+      referenceDate: localDate(document.referenceDate),
+      receivedAt: localDate(document.receivedAt),
+    });
+    const term = (
+      name: string,
+      value: string,
+      document: typeof ITR_DOCUMENT | typeof DFP_DOCUMENT,
+    ) => ({
+      term: name,
+      value: decimal(value),
+      document: documentOf(document),
+      sources: [
+        {
+          accountCode: '3.05',
+          description: 'Resultado Antes do Resultado Financeiro',
+          value: decimal(value),
+          document: documentOf(document),
+        },
+      ],
+    });
+    expect(statement?.ebitTerms).toEqual([
+      term('ebitYtd', '3805395000', ITR_DOCUMENT),
+      term('ebitAnnual', '7998741000', DFP_DOCUMENT),
+      term('ebitPreviousYtd', '3965329000', ITR_DOCUMENT),
+    ]);
+  });
+
+  it('DET-03 throws on a corrupted date in a term document', async () => {
+    const statement = COMPANY.statement;
+    if (!statement) throw new Error('a fixture tem demonstração');
+    const corrupted = {
+      ...COMPANY,
+      statement: {
+        ...statement,
+        ebitTerms: [
+          {
+            ...ebitTermOf('ebitYtd', '1', ITR_DOCUMENT),
+            document: { ...ITR_DOCUMENT, receivedAt: '12/08/2026' },
+          },
+        ],
+      },
+    };
+
+    await expect(factsOf(corrupted)).rejects.toThrow();
   });
 });

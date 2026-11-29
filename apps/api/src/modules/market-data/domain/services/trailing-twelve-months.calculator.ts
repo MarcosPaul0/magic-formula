@@ -1,7 +1,11 @@
 import { type Decimal, err, type LocalDate, ok, type Result } from '@mf/shared-kernel';
 
 import { type EbitTerm, MissingEbitTermsError } from '../errors/missing-ebit-terms.error.js';
-import type { StatementFacts, StatementFigureLine } from '../value-objects/statement-facts.vo.js';
+import type {
+  StatementFacts,
+  StatementFigureLine,
+  StatementFigureSource,
+} from '../value-objects/statement-facts.vo.js';
 import type { StatementPeriodOrder, StatementScope } from '../value-objects/statement-line.vo.js';
 
 const MONTHS_PER_YEAR = 12;
@@ -14,32 +18,57 @@ export interface TrailingTwelveMonthsInput {
   readonly asOf: LocalDate;
 }
 
+/** RF-IND-05: o documento de onde veio um termo, sem as linhas. */
+export type StatementDocument = Pick<
+  StatementFacts,
+  'type' | 'referenceDate' | 'version' | 'receivedAt' | 'link'
+>;
+
+export interface EbitTermFacts {
+  readonly term: EbitTerm;
+  readonly value: Decimal;
+  readonly document: StatementDocument;
+  readonly sources: readonly StatementFigureSource[];
+}
+
+/** O EBIT LTM e os termos que o formam: só `ebitAnnual` numa DFP; YTD, anual e YTD anterior num ITR. */
+export interface EbitTtmWithTerms {
+  readonly value: Decimal;
+  readonly terms: readonly EbitTermFacts[];
+}
+
+interface FoundEbit {
+  readonly statement: StatementFacts;
+  readonly line: StatementFigureLine;
+}
+
 /** 03 §2.1: o acumulado do exercício é a linha com o início de período mais antigo. */
 function accumulatedEbit(
   statement: StatementFacts,
   scope: StatementScope,
   periodOrder: StatementPeriodOrder,
-): StatementFigureLine | undefined {
-  return statement.lines
+): FoundEbit | undefined {
+  const line = statement.lines
     .filter(
-      (line) => line.figure === 'ebit' && line.scope === scope && line.periodOrder === periodOrder,
+      (item) => item.figure === 'ebit' && item.scope === scope && item.periodOrder === periodOrder,
     )
     .reduce<StatementFigureLine | undefined>(
-      (oldest, line) => (oldest && !line.periodStart.isBefore(oldest.periodStart) ? oldest : line),
+      (oldest, item) => (oldest && !item.periodStart.isBefore(oldest.periodStart) ? oldest : item),
       undefined,
     );
+  return line && { statement, line };
 }
 
 function latestPublishedEbit(
   input: TrailingTwelveMonthsInput,
   isWantedDocument: (statement: StatementFacts) => boolean,
-): Decimal | undefined {
+): FoundEbit | undefined {
   const versions = input.statements
     .filter((statement) => !statement.receivedAt.isAfter(input.asOf) && isWantedDocument(statement))
     .sort((left, right) => right.version - left.version);
   for (const statement of versions) {
-    const line = accumulatedEbit(statement, input.scope, 'LATEST');
-    if (line) return line.value;
+    const found = accumulatedEbit(statement, input.scope, 'LATEST');
+    if (found) return found;
   }
   return undefined;
 }
@@ -63,9 +92,9 @@ function isSameQuarterOfPreviousYear(candidate: LocalDate, reference: LocalDate)
 }
 
 /** IND-04: o comparativo do próprio ITR vem reapresentado; o ITR antigo é só o recurso. */
-function previousYearToDateEbit(input: TrailingTwelveMonthsInput): Decimal | undefined {
+function previousYearToDateEbit(input: TrailingTwelveMonthsInput): FoundEbit | undefined {
   const comparative = accumulatedEbit(input.current, input.scope, 'PREVIOUS');
-  if (comparative) return comparative.value;
+  if (comparative) return comparative;
   return latestPublishedEbit(
     input,
     (statement) =>
@@ -74,14 +103,31 @@ function previousYearToDateEbit(input: TrailingTwelveMonthsInput): Decimal | und
   );
 }
 
+function termOf(term: EbitTerm, { statement, line }: FoundEbit): EbitTermFacts {
+  const { type, referenceDate, version, receivedAt, link } = statement;
+  return {
+    term,
+    value: line.value,
+    document: { type, referenceDate, version, receivedAt, link },
+    sources: line.sources,
+  };
+}
+
 function calculateFromQuarterly(
   input: TrailingTwelveMonthsInput,
-  yearToDate: StatementFigureLine,
-): Result<Decimal, MissingEbitTermsError> {
-  const annual = annualEbit(input, yearToDate.periodStart);
+  yearToDate: FoundEbit,
+): Result<EbitTtmWithTerms, MissingEbitTermsError> {
+  const annual = annualEbit(input, yearToDate.line.periodStart);
   const previousYearToDate = previousYearToDateEbit(input);
   if (annual && previousYearToDate) {
-    return ok(yearToDate.value.plus(annual).minus(previousYearToDate));
+    return ok({
+      value: yearToDate.line.value.plus(annual.line.value).minus(previousYearToDate.line.value),
+      terms: [
+        termOf('ebitYtd', yearToDate),
+        termOf('ebitAnnual', annual),
+        termOf('ebitPreviousYtd', previousYearToDate),
+      ],
+    });
   }
   const missingTerms: readonly EbitTerm[] = [
     ...(annual ? [] : (['ebitAnnual'] as const)),
@@ -94,13 +140,23 @@ function calculateFromQuarterly(
 export const TrailingTwelveMonthsCalculator = {
   /** IND-05: o acumulado do exercício corrente de um ITR ou DFP. */
   yearToDate(statement: StatementFacts, scope: StatementScope): Decimal | undefined {
-    return accumulatedEbit(statement, scope, 'LATEST')?.value;
+    return accumulatedEbit(statement, scope, 'LATEST')?.line.value;
   },
 
   calculate(input: TrailingTwelveMonthsInput): Result<Decimal, MissingEbitTermsError> {
+    const result = TrailingTwelveMonthsCalculator.calculateWithTerms(input);
+    return result.ok ? ok(result.value.value) : result;
+  },
+
+  /** RF-IND-05: o mesmo cálculo, com o valor, o documento e as contas de cada termo. */
+  calculateWithTerms(
+    input: TrailingTwelveMonthsInput,
+  ): Result<EbitTtmWithTerms, MissingEbitTermsError> {
     const yearToDate = accumulatedEbit(input.current, input.scope, 'LATEST');
     if (input.current.type === 'ANNUAL') {
-      return yearToDate ? ok(yearToDate.value) : err(new MissingEbitTermsError(['ebitAnnual']));
+      return yearToDate
+        ? ok({ value: yearToDate.line.value, terms: [termOf('ebitAnnual', yearToDate)] })
+        : err(new MissingEbitTermsError(['ebitAnnual']));
     }
     if (!yearToDate) return err(new MissingEbitTermsError(['ebitYtd']));
     return calculateFromQuarterly(input, yearToDate);

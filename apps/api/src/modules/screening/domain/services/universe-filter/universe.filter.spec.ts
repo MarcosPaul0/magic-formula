@@ -4,6 +4,7 @@ import { localDate } from '../../../../../../test/builders/dates.js';
 import { aScreeningParameters } from '../../../../../../test/builders/screening-parameters.builder.js';
 import { decimal } from '../../../../../../test/builders/statement-facts.builder.js';
 import {
+  aCalculationProvenance,
   aTickerFacts,
   aUniverseCandidate,
 } from '../../../../../../test/builders/universe-candidate.builder.js';
@@ -188,6 +189,17 @@ describe('RF-UNI-01 UniverseFilter', () => {
     expect(eligible?.liquidity.toString()).toBe('2000000');
     expect(eligible?.returnOnCapital.toString()).toBe('0.5');
     expect(eligible?.earningsYield.toString()).toBe('0.0000001');
+  });
+
+  it('DET-01 carries the provenance of an eligible company', () => {
+    const provenance = aCalculationProvenance({ ebitTerms: [] });
+
+    const [eligible] = UniverseFilter.apply(
+      [aUniverseCandidate({ provenance })],
+      SETTINGS,
+    ).eligible;
+
+    expect(eligible?.provenance).toBe(provenance);
   });
 
   it('applies the stored parameters', () => {

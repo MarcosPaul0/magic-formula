@@ -12,6 +12,7 @@ function aTicker(ticker: string, averageVolume: string, overrides: Partial<Ticke
     market: 'Bolsa',
     specification: undefined,
     lastClose: decimal('10'),
+    lastTradeDate: undefined,
     averageVolume: decimal(averageVolume),
     averageQuantity: decimal('5'),
     ...overrides,

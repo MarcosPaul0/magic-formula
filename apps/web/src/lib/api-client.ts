@@ -42,6 +42,17 @@ export async function apiRequest<T>(
   return import.meta.env.DEV ? schema.parse(body) : body;
 }
 
+/** Como `apiRequest`, mais o status: 200 e 201 querem dizer coisas diferentes (SNP-05, SNP-06). */
+export async function apiRequestWithStatus<T>(
+  path: string,
+  schema: { parse(body: unknown): T },
+  init?: RequestInit,
+): Promise<{ readonly status: number; readonly body: T }> {
+  const response = await send(path, init);
+  const body = (await response.json()) as T;
+  return { status: response.status, body: import.meta.env.DEV ? schema.parse(body) : body };
+}
+
 /** Para respostas sem corpo (204). */
 export async function apiSend(path: string, init?: RequestInit): Promise<void> {
   await send(path, init);

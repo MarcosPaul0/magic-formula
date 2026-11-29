@@ -3,6 +3,10 @@ const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   timeStyle: 'short',
   timeZone: 'America/Sao_Paulo',
 });
+const instantDateFormatter = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'short',
+  timeZone: 'America/Sao_Paulo',
+});
 const integerFormatter = new Intl.NumberFormat('pt-BR');
 const moneyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const percentFormatter = new Intl.NumberFormat('pt-BR', {
@@ -31,8 +35,18 @@ export function formatDateTime(isoInstant: string): string {
   return dateTimeFormatter.format(new Date(isoInstant));
 }
 
+/** O dia de um instante técnico, como o `createdAt` de um snapshot, no fuso da B3. */
+export function formatDateOfInstant(isoInstant: string): string {
+  return instantDateFormatter.format(new Date(isoInstant));
+}
+
 export function formatInteger(value: number): string {
   return integerFormatter.format(value);
+}
+
+/** Quantidade decimal da API, como ações em circulação (`"4196317270"`), em `4.196.317.270`. */
+export function formatQuantity(value: string): string {
+  return formatDecimal(integerFormatter, value);
 }
 
 /** Decimal da API (`"1234.5"`) em `R$ 1.234,50`. */

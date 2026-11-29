@@ -10,8 +10,10 @@ import {
 import {
   aFigureLine,
   aStatementFacts,
+  decimal,
 } from '../../../../../../test/builders/statement-facts.builder.js';
 import { FakeFundamentalsReader } from '../../../../../../test/fakes/fake-fundamentals.reader.js';
+import type { StatementFacts } from '../../../domain/value-objects/statement-facts.vo.js';
 import type { FundamentalsSnapshot } from '../../ports/fundamentals-reader.port.js';
 import { GetFundamentalsAsOfHandler } from './get-fundamentals-as-of.handler.js';
 
@@ -77,6 +79,24 @@ const QUARTERLY = aStatementFacts()
   )
   .build();
 
+function documentOf(statement: StatementFacts) {
+  return {
+    type: statement.type,
+    referenceDate: statement.referenceDate.toString(),
+    version: statement.version,
+    receivedAt: statement.receivedAt.toString(),
+    link: statement.link,
+  };
+}
+
+const ebitSource = (value: string) => [
+  {
+    accountCode: '3.05',
+    description: 'Resultado Antes do Resultado Financeiro',
+    value: decimal(value),
+  },
+];
+
 describe('GetFundamentalsAsOfHandler', () => {
   it('PIT-05 drops the price when the last trade is beyond the allowed delay', async () => {
     const ticker = await delayedTicker(6);
@@ -101,6 +121,7 @@ describe('GetFundamentalsAsOfHandler', () => {
       market: 'Bolsa',
       specification: 'ON      NM',
       lastClose: '48.36',
+      lastTradeDate: '2026-10-30',
       sessionsSinceLastTrade: 0,
       averageVolume: '822028790',
       averageQuantity: '16840900',
@@ -118,6 +139,7 @@ describe('GetFundamentalsAsOfHandler', () => {
         market: 'Bolsa',
         specification: undefined,
         lastClose: undefined,
+        lastTradeDate: undefined,
         sessionsSinceLastTrade: undefined,
         averageVolume: '0',
         averageQuantity: '0',
@@ -149,6 +171,11 @@ describe('GetFundamentalsAsOfHandler', () => {
       link: QUARTERLY.link,
       hasEmptyCurrentVersion: false,
       ebitTtm: '1100',
+      ebitTerms: [
+        { term: 'ebitYtd', value: '300', document: documentOf(QUARTERLY), sources: [] },
+        { term: 'ebitAnnual', value: '1000', document: documentOf(ANNUAL), sources: [] },
+        { term: 'ebitPreviousYtd', value: '200', document: documentOf(QUARTERLY), sources: [] },
+      ],
       missingFigures: [],
       figures: {
         currentAssets: '100',
@@ -161,6 +188,18 @@ describe('GetFundamentalsAsOfHandler', () => {
         equity: '60',
         minorityInterest: '1',
         leaseLiabilities: '4',
+      },
+      figureSources: {
+        currentAssets: [],
+        cash: [],
+        financialInvestments: [],
+        currentLiabilities: [],
+        currentLoans: [],
+        nonCurrentLoans: [],
+        fixedAssets: [],
+        equity: [],
+        minorityInterest: [],
+        leaseLiabilities: [],
       },
       shares: { commonOutstanding: '4197000000', preferredOutstanding: '0' },
     });
@@ -298,5 +337,166 @@ describe('GetFundamentalsAsOfHandler', () => {
       cvmSector: undefined,
       tickers: [],
     });
+  });
+  it('DET-01 returns code, description, value and document of each account used', async () => {
+    const quarterly = aStatementFacts()
+      .quarterly('2026-09-30')
+      .withReceivedAt('2026-10-21')
+      .withLines(
+        balanceLine({
+          figure: 'currentAssets',
+          value: '100',
+          sources: [
+            { accountCode: '1.01', description: 'Ativo Circulante', value: decimal('100') },
+          ],
+        }),
+        balanceLine({
+          figure: 'fixedAssets',
+          value: '30',
+          sources: [{ accountCode: '1.02.03', description: 'Imobilizado', value: decimal('30') }],
+        }),
+        balanceLine({
+          figure: 'leaseLiabilities',
+          value: '10',
+          sources: [
+            { accountCode: '2.01.05.02.04', description: 'Arrendamentos', value: decimal('6') },
+            { accountCode: '2.02.02.02.03', description: 'Arrendamentos', value: decimal('4') },
+          ],
+        }),
+        balanceLine({
+          figure: 'cash',
+          scope: 'INDIVIDUAL',
+          value: '99',
+          sources: ebitSource('99'),
+        }),
+      )
+      .build();
+    const snapshot = aFundamentalsSnapshot().withStatements(quarterly).build();
+
+    const { companies } = await fundamentals(snapshot);
+
+    const document = documentOf(quarterly);
+    expect(companies[0]?.statement?.figureSources).toEqual({
+      currentAssets: [
+        { accountCode: '1.01', description: 'Ativo Circulante', value: '100', document },
+      ],
+      fixedAssets: [{ accountCode: '1.02.03', description: 'Imobilizado', value: '30', document }],
+      leaseLiabilities: [
+        { accountCode: '2.01.05.02.04', description: 'Arrendamentos', value: '6', document },
+        { accountCode: '2.02.02.02.03', description: 'Arrendamentos', value: '4', document },
+      ],
+    });
+  });
+
+  it('DET-01 points the accounts to the previous statement when the current version is empty', async () => {
+    const withSources = aStatementFacts()
+      .quarterly('2026-09-30')
+      .withReceivedAt('2026-10-21')
+      .withLines(
+        balanceLine({
+          figure: 'currentAssets',
+          value: '100',
+          sources: [
+            { accountCode: '1.01', description: 'Ativo Circulante', value: decimal('100') },
+          ],
+        }),
+      )
+      .build();
+    const emptyCurrent = aStatementFacts()
+      .quarterly('2026-09-30')
+      .withVersion(2)
+      .withReceivedAt('2026-10-28')
+      .build();
+    const snapshot = aFundamentalsSnapshot().withStatements(withSources, emptyCurrent).build();
+
+    const { companies } = await fundamentals(snapshot);
+
+    expect(companies[0]?.statement?.figureSources.currentAssets?.[0]?.document).toEqual(
+      documentOf(withSources),
+    );
+  });
+
+  it('DET-02 returns the session date of the last trade of each ticker', async () => {
+    const snapshot = aFundamentalsSnapshot()
+      .withActivity(aTickerActivity({ lastClose: '46.16', lastTradeDate: '2026-10-27' }))
+      .build();
+
+    const { companies } = await fundamentals(snapshot);
+
+    expect(companies[0]?.tickers[0]).toMatchObject({
+      lastClose: '46.16',
+      lastTradeDate: '2026-10-27',
+    });
+  });
+
+  it('DET-03 returns each LTM EBIT term with its document and accounts', async () => {
+    const annual = aStatementFacts()
+      .annual('2025-12-31')
+      .withReceivedAt('2026-02-25')
+      .withLines(
+        aFigureLine({
+          periodStart: '2025-01-01',
+          periodEnd: '2025-12-31',
+          value: '7998741000',
+          sources: ebitSource('7998741000'),
+        }),
+      )
+      .build();
+    const quarterly = aStatementFacts()
+      .quarterly('2026-06-30')
+      .withReceivedAt('2026-07-22')
+      .withLines(
+        balanceLine({
+          figure: 'currentAssets',
+          periodStart: '2026-06-30',
+          periodEnd: '2026-06-30',
+        }),
+        aFigureLine({ value: '3805395000', sources: ebitSource('3805395000') }),
+        aFigureLine({
+          periodOrder: 'PREVIOUS',
+          periodStart: '2025-01-01',
+          periodEnd: '2025-06-30',
+          value: '3965329000',
+          sources: ebitSource('3965329000'),
+        }),
+      )
+      .build();
+    const snapshot = aFundamentalsSnapshot().withStatements(annual, quarterly).build();
+
+    const { companies } = await fundamentals(snapshot);
+
+    const term = (name: string, value: string, statement: StatementFacts) => ({
+      term: name,
+      value,
+      document: documentOf(statement),
+      sources: [
+        {
+          accountCode: '3.05',
+          description: 'Resultado Antes do Resultado Financeiro',
+          value,
+          document: documentOf(statement),
+        },
+      ],
+    });
+    expect(companies[0]?.statement?.ebitTtm).toBe('7838807000');
+    expect(companies[0]?.statement?.ebitTerms).toEqual([
+      term('ebitYtd', '3805395000', quarterly),
+      term('ebitAnnual', '7998741000', annual),
+      term('ebitPreviousYtd', '3965329000', quarterly),
+    ]);
+  });
+
+  it('DET-03 returns no terms when the LTM EBIT cannot be calculated', async () => {
+    const quarterly = aStatementFacts()
+      .quarterly('2026-06-30')
+      .withReceivedAt('2026-07-22')
+      .withLines(aFigureLine({ value: '300', sources: ebitSource('300') }))
+      .build();
+    const snapshot = aFundamentalsSnapshot().withStatements(quarterly).build();
+
+    const { companies } = await fundamentals(snapshot);
+
+    expect(companies[0]?.statement?.ebitTtm).toBeUndefined();
+    expect(companies[0]?.statement?.ebitTerms).toEqual([]);
   });
 });

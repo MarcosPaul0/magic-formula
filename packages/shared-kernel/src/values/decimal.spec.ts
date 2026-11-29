@@ -163,3 +163,22 @@ describe('KERN-10 Decimal operations and comparisons', () => {
     expect(() => Decimal.fromInteger(1.5)).toThrow(RangeError);
   });
 });
+
+describe('EXP-04 Decimal fixed places for display', () => {
+  it('rounds to the given places half-even and pads with zeros', () => {
+    expect(decimal('16.666666').toFixed(2)).toBe('16.67');
+    expect(decimal('0.125').toFixed(2)).toBe('0.12');
+    expect(decimal('0.135').toFixed(2)).toBe('0.14');
+    expect(decimal('10040').toFixed(2)).toBe('10040.00');
+  });
+
+  it('drops the sign of a negative value that rounds to zero', () => {
+    expect(decimal('-0.001').toFixed(2)).toBe('0.00');
+    expect(decimal('-40.005').toFixed(2)).toBe('-40.00');
+  });
+
+  it('throws on negative or fractional places, a programming error', () => {
+    expect(() => decimal('1').toFixed(-1)).toThrow(RangeError);
+    expect(() => decimal('1').toFixed(1.5)).toThrow(RangeError);
+  });
+});

@@ -9,10 +9,20 @@ import type {
   StatementFiguresFacts,
 } from '../value-objects/company-facts.vo.js';
 import type { ScreeningParameters } from '../value-objects/screening-parameters.vo.js';
-import type { UniverseCandidate, UniverseMarker } from '../value-objects/universe-candidate.vo.js';
+import type { TickerFacts } from '../value-objects/ticker-facts.vo.js';
+import type {
+  CalculationProvenance,
+  MarketCapPriceFacts,
+  UniverseCandidate,
+  UniverseMarker,
+} from '../value-objects/universe-candidate.vo.js';
 import { EarningsYieldCalculator } from './earnings-yield.calculator.js';
 import { LiquidityCalculator } from './liquidity.calculator.js';
-import { MarketCapCalculator, type MarketCapResult } from './market-cap.calculator.js';
+import {
+  MarketCapCalculator,
+  type MarketCapResult,
+  type PricingQuote,
+} from './market-cap.calculator.js';
 import { ReturnOnCapitalCalculator } from './return-on-capital.calculator.js';
 
 type RequiredFigures = {
@@ -140,6 +150,41 @@ function markersOf(
   return markers.filter((marker) => marker !== false);
 }
 
+/** DET-02: sem preço da classe, vale o da outra, como no cálculo do valor de mercado. */
+function marketCapPricesOf(
+  tickers: readonly TickerFacts[],
+  marketCap: MarketCapResult,
+): readonly MarketCapPriceFacts[] {
+  if (marketCap.kind !== 'calculated') return [];
+  const { common, preferred } = MarketCapCalculator.quotesFrom(tickers);
+  const classes: readonly {
+    readonly shareClass: MarketCapPriceFacts['shareClass'];
+    readonly quote: PricingQuote | undefined;
+    readonly outstandingShares: MarketCapPriceFacts['outstandingShares'];
+  }[] = [
+    { shareClass: 'ON', quote: common ?? preferred, outstandingShares: marketCap.commonShares },
+    { shareClass: 'PN', quote: preferred ?? common, outstandingShares: marketCap.preferredShares },
+  ];
+  return classes.flatMap(({ shareClass, quote, outstandingShares }) =>
+    quote && outstandingShares.isPositive() ? [{ ...quote, shareClass, outstandingShares }] : [],
+  );
+}
+
+/** RF-IND-05: documento, contas, termos do LTM e preços que formaram os indicadores. */
+function provenanceOf(
+  facts: CompanyFacts,
+  marketCap: MarketCapResult,
+): CalculationProvenance | undefined {
+  const { statement } = facts;
+  if (!statement) return undefined;
+  return {
+    document: statement.document,
+    figureSources: statement.figureSources,
+    ebitTerms: statement.ebitTerms,
+    marketCapPrices: marketCapPricesOf(facts.tickers, marketCap),
+  };
+}
+
 /** Fatos + parâmetros → candidato. Quem vai sair calcula só o que der, para mostrar a evidência. */
 export const UniverseCandidateFactory = {
   build(
@@ -190,6 +235,7 @@ export const UniverseCandidateFactory = {
       // UNI-19: a empresa continua no universo; quem impede a compra é a E4.
       isPurchaseBlocked: isRecentResult && parameters.blockRecentResults,
       daysSinceResults,
+      provenance: provenanceOf(facts, marketCap),
     };
   },
 };

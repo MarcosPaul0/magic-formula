@@ -121,6 +121,35 @@ const WEG_DFP_2025_LINES = [
   }),
 ];
 
+const WEG_ITR_3T26_DOCUMENT = {
+  type: 'QUARTERLY',
+  referenceDate: '2026-09-30',
+  version: 1,
+  receivedAt: '2026-10-21',
+  link: 'http://www.rad.cvm.gov.br/documento',
+};
+
+const WEG_DFP_2025_DOCUMENT = {
+  type: 'ANNUAL',
+  referenceDate: '2025-12-31',
+  version: 1,
+  receivedAt: '2026-02-25',
+  link: 'http://www.rad.cvm.gov.br/documento',
+};
+
+function itrSource(accountCode: string, value: string, description = 'Conta') {
+  return { accountCode, description, value, document: WEG_ITR_3T26_DOCUMENT };
+}
+
+function ebitTerm(term: string, value: string, document: typeof WEG_ITR_3T26_DOCUMENT) {
+  return {
+    term,
+    value,
+    document,
+    sources: [{ accountCode: '3.05', description: 'Conta', value, document }],
+  };
+}
+
 describe('Fundamentals reader', () => {
   let database: TestDatabase;
   let prisma: PrismaService;
@@ -275,6 +304,32 @@ describe('Fundamentals reader', () => {
       expect(beyond).toMatchObject({ lastClose: undefined, sessionsSinceLastTrade: 5 });
     });
 
+    it('DET-02 reads the session date of the last trade of each ticker', async () => {
+      await records.saveQuotes([
+        aQuoteOf('WEGE3', '2026-10-27', { close: '46.16' }),
+        aQuoteOf('PETR4', '2026-10-28'),
+        aQuoteOf('PETR4', '2026-10-30'),
+      ]);
+      const reader = new PrismaFundamentalsReader(prisma);
+
+      const { tickerActivity } = await reader.read({
+        asOf: localDate('2026-10-29'),
+        liquidityWindowSessions: 42,
+        lookbackSessions: 42,
+      });
+
+      expect(
+        tickerActivity.map(({ ticker, lastClose, lastTradeDate }) => [
+          ticker,
+          lastClose.toString(),
+          lastTradeDate.toString(),
+        ]),
+      ).toEqual([
+        ['PETR4', '10', '2026-10-28'],
+        ['WEGE3', '46.16', '2026-10-27'],
+      ]);
+    });
+
     it('reads the last session up to a date', async () => {
       await records.saveQuotes([aQuoteOf('WEGE3', '2026-10-28'), aQuoteOf('WEGE3', '2026-10-30')]);
       const reader = new PrismaFundamentalsReader(prisma);
@@ -414,7 +469,7 @@ describe('Fundamentals reader', () => {
           .build(),
       ]);
 
-    it('translates the stored accounts into named facts and computes the real EBIT', async () => {
+    it('DET-01 DET-03 translates the stored accounts into named facts with their sources and computes the real EBIT', async () => {
       await saveWegItrAndDfp();
 
       expect(await wegStatement('2026-10-30')).toEqual({
@@ -426,6 +481,11 @@ describe('Fundamentals reader', () => {
         link: 'http://www.rad.cvm.gov.br/documento',
         hasEmptyCurrentVersion: false,
         ebitTtm: '7884487000',
+        ebitTerms: [
+          ebitTerm('ebitYtd', '5887920000', WEG_ITR_3T26_DOCUMENT),
+          ebitTerm('ebitAnnual', '7998741000', WEG_DFP_2025_DOCUMENT),
+          ebitTerm('ebitPreviousYtd', '6002174000', WEG_ITR_3T26_DOCUMENT),
+        ],
         missingFigures: [],
         figures: {
           currentAssets: '1000',
@@ -438,6 +498,21 @@ describe('Fundamentals reader', () => {
           equity: '900',
           minorityInterest: '9',
           leaseLiabilities: '14',
+        },
+        figureSources: {
+          currentAssets: [itrSource('1.01', '1000')],
+          cash: [itrSource('1.01.01', '100')],
+          financialInvestments: [itrSource('1.01.02', '50')],
+          currentLiabilities: [itrSource('2.01', '400')],
+          currentLoans: [itrSource('2.01.04', '40')],
+          nonCurrentLoans: [itrSource('2.02.01', '70')],
+          fixedAssets: [itrSource('1.02.03', '300')],
+          equity: [itrSource('2.03', '900')],
+          minorityInterest: [itrSource('2.03.09', '9')],
+          leaseLiabilities: [
+            itrSource('2.01.05.02.04', '6', 'Arrendamento mercantil'),
+            itrSource('2.02.02.02.03', '8', 'Arrendamentos'),
+          ],
         },
         shares: { commonOutstanding: '4195511693', preferredOutstanding: '0' },
       });

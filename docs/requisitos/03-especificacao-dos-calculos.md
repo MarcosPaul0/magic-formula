@@ -336,3 +336,11 @@ O sistema gera e mantém os seguintes eventos:
 - **Eventos corporativos:** detectar desdobramentos e grupamentos pela variação da quantidade de ações (`composicao_capital`) combinada com saltos de preço maiores que `limiar_salto = 40%` em um pregão, e ajustar a série. Na v1 o backtest considera **somente preço** (sem dividendos) e exibe essa limitação de forma clara.
 - **Custos:** `custo_transacao_bps = 10` por operação, configurável.
 - **Métricas:** CAGR, volatilidade anual, máximo *drawdown*, % de janelas de 12 e 36 meses acima do benchmark, pior janela de 36 meses (comparáveis às p. 78 e nota 21).
+
+## 7. Versões do algoritmo
+
+Cada snapshot de ranking guarda a versão do algoritmo que o calculou (`algorithmVersion`, semver). Toda mudança de fórmula, de desempate ou de marcação que altere o resultado exige uma nova versão e uma entrada nesta tabela (RNF-PRE-05).
+
+| Versão | Data | Mudança |
+|---|---|---|
+| 1.0.0 | 2026-11-04 | Primeira versão. Ranking pelo §3: `pos_ROC` e `pos_EY` com empate pelo método "min", pontuação `pos_ROC + pos_EY`, desempates por maior EY, maior ROC e ticker, posição final contígua e decil. Top 30 com as 30 primeiras posições sem `ebit_negativo`. Empresas com EBIT LTM ≤ 0 ficam no ranking com a marcação `ebit_negativo` e nunca entram no Top 30. |

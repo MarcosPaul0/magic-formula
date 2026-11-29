@@ -98,6 +98,7 @@ function toTickerActivity(
     ticker: lastQuote.ticker,
     specification: lastQuote.specification,
     lastClose: storedDecimal(lastQuote.close),
+    lastTradeDate: storedDate(lastQuote.sessionDate),
     sessionsSinceLastTrade: sessions.indexOf(lastQuote.sessionDate),
     // UNI-11: pregão sem cotação do ticker conta zero, porque o divisor são os pregões da janela.
     averageVolume: average(

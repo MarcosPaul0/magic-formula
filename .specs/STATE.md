@@ -90,11 +90,18 @@
 - **Date**: 2026-10-31
 - **Status**: active
 
+### AD-012
+- **Decision**: E4 é dividida em dois specs: `e4a-plano-lotes` (RF-CAR-01 a 04, RF-CAR-07, RF-EDU-02, RF-EXP-02) e `e4b-revisao-calendario` (RF-CAR-05, RF-CAR-06, RF-REV-01 a 06, RF-CFG-02, RF-EXP-03, simulação de 24 meses e E2E do DoD). As notificações da E4 ficam só no aplicativo, com exportação `.ics`; o e-mail por SMTP é adiado. O PDF da RF-EXP-02 é gerado na API com `pdfkit`, nova dependência de runtime. A E4 só começa depois de fechar a verificação da E3. User: perguntas "One spec or two?", "What goes into E4?" (e-mail), "How should the PDF be made?" e "How do we proceed?" (E3); opções escolhidas "Two specs (Recommended)", "In-app + .ics only (Recommended)", "pdfkit on the API (Recommended)" e "Close E3 first (Recommended)".
+- **Reason**: A E4 inteira passaria de 50 tarefas; a divisão dá duas aprovações e dois Verifiers menores. RF-REV-04 é prioridade S e o e-mail é opcional nele.
+- **Trade-off**: O e-mail fica para depois; `pdfkit` entra como dependência.
+- **Scope**: E4 (`portfolio`, `review-calendar`, `notifications`, web).
+- **Date**: 2026-11-16
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: `e2-universo-indicadores`, branch `feat/screening-universo`, só local.
-- **Fase**: Execute; tarefas, achados do Verifier e mutações fechados.
-- **Pendente do usuário**: preencher `.specs/features/e2-universo-indicadores/conferencia-10-empresas.md` (valor de mercado da B3 e 2 ou 3 documentos no ENET) e reenviar `cad_cia_aberta.csv` em `/dados`.
-- **Próximo passo**: rodar `conferencia/calcula-diferencas.py`, depois `check_proofs.py e2-universo-indicadores --mutations .specs/features/e2-universo-indicadores/mutations.json`, `validate_verification.py e2-universo-indicadores`, distill de lições, e marcar RNF-PRE-04 em `07-rastreabilidade.md`.
-- **Bloqueio**: só C88, que falha de propósito até o preenchimento.
-- **Em aberto**: AD-004(a) pendente; teste intermitente `WEB-05 renders Inter` no E2E e falhas intermitentes em `data-import` da web sob carga, sem causa confirmada.
+- **E3** (`e3-ranking`, branch `feat/screening-ranking`): fechada em 2026-11-16. Proofs 91/91 e 7 mutações mortas em 04ba1c3; `validate_verification.py e3-ranking` com 0 erros.
+- **E2** (`e2-universo-indicadores`): ainda depende do usuário preencher `.specs/features/e2-universo-indicadores/conferencia-10-empresas.md` (C88) e reenviar `cad_cia_aberta.csv` em `/dados`; depois rodar `conferencia/calcula-diferencas.py`, `check_proofs.py ... --mutations`, `validate_verification.py` e marcar RNF-PRE-04.
+- **Próximo passo**: Specify de `e4a-plano-lotes` (AD-012) em `feat/portfolio-plano-lotes`, criada a partir de `feat/screening-ranking`.
+- **Stash**: `stash@{0}` guarda linhas em branco do usuário em dois use cases de `market-data` (fora da E3).
+- **Em aberto**: AD-004(a) pendente; intermitências `WEB-05 renders Inter` no E2E e em `data-import` da web sob carga.

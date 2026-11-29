@@ -6,14 +6,22 @@ import type {
   FundamentalsQuery,
 } from '../../application/ports/fundamentals-provider.port.js';
 import type {
+  AccountSourceFacts,
   CompanyFacts,
   CompanyStatementFacts,
+  EbitTermFacts,
+  FigureSourcesFacts,
+  SourceDocumentFacts,
 } from '../../domain/value-objects/company-facts.vo.js';
 import type { TickerFacts } from '../../domain/value-objects/ticker-facts.vo.js';
 
 type FundamentalsFacade = Pick<MarketDataFacade, 'fundamentalsAsOf' | 'lastSessionAsOf'>;
 type CompanyStatement = NonNullable<CompanyFundamentals['statement']>;
 type CompanyTicker = CompanyFundamentals['tickers'][number];
+type EbitTerm = CompanyStatement['ebitTerms'][number];
+type FigureSources = CompanyStatement['figureSources'];
+type FigureSource = EbitTerm['sources'][number];
+type SourceDocument = EbitTerm['document'];
 
 /** Decimal inválido vindo da base é dado corrompido, e não erro esperado. */
 function toDecimal(value: string): Decimal {
@@ -32,6 +40,60 @@ function toDate(value: string): LocalDate {
   return date.value;
 }
 
+function toOptionalDate(value: string | undefined): LocalDate | undefined {
+  return value === undefined ? undefined : toDate(value);
+}
+
+function toDocument(document: SourceDocument): SourceDocumentFacts {
+  return {
+    type: document.type,
+    referenceDate: toDate(document.referenceDate),
+    version: document.version,
+    receivedAt: toDate(document.receivedAt),
+    link: document.link,
+  };
+}
+
+function toSource(source: FigureSource): AccountSourceFacts {
+  return {
+    accountCode: source.accountCode,
+    description: source.description,
+    value: toDecimal(source.value),
+    document: toDocument(source.document),
+  };
+}
+
+function toEbitTerm(term: EbitTerm): EbitTermFacts {
+  return {
+    term: term.term,
+    value: toDecimal(term.value),
+    document: toDocument(term.document),
+    sources: term.sources.map(toSource),
+  };
+}
+
+const FIGURE_NAMES = [
+  'currentAssets',
+  'cash',
+  'financialInvestments',
+  'currentLiabilities',
+  'currentLoans',
+  'nonCurrentLoans',
+  'fixedAssets',
+  'equity',
+  'minorityInterest',
+  'leaseLiabilities',
+] as const satisfies readonly (keyof FigureSourcesFacts)[];
+
+function toFigureSources(figureSources: FigureSources): FigureSourcesFacts {
+  const facts: { [name in keyof FigureSourcesFacts]: FigureSourcesFacts[name] } = {};
+  for (const name of FIGURE_NAMES) {
+    const sources = figureSources[name];
+    if (sources) facts[name] = sources.map(toSource);
+  }
+  return facts;
+}
+
 function toTickerFacts(ticker: CompanyTicker): TickerFacts {
   return {
     ticker: ticker.ticker,
@@ -40,6 +102,7 @@ function toTickerFacts(ticker: CompanyTicker): TickerFacts {
     market: ticker.market,
     specification: ticker.specification,
     lastClose: toOptionalDecimal(ticker.lastClose),
+    lastTradeDate: toOptionalDate(ticker.lastTradeDate),
     averageVolume: toDecimal(ticker.averageVolume),
     averageQuantity: toDecimal(ticker.averageQuantity),
   };
@@ -48,10 +111,12 @@ function toTickerFacts(ticker: CompanyTicker): TickerFacts {
 function toStatementFacts(statement: CompanyStatement): CompanyStatementFacts {
   const { figures, shares } = statement;
   return {
+    document: toDocument(statement),
     referenceDate: toDate(statement.referenceDate),
     currentVersionReceivedAt: toDate(statement.currentVersionReceivedAt),
     hasEmptyCurrentVersion: statement.hasEmptyCurrentVersion,
     ebitTtm: toOptionalDecimal(statement.ebitTtm),
+    ebitTerms: statement.ebitTerms.map(toEbitTerm),
     missingFigures: statement.missingFigures,
     figures: {
       currentAssets: toOptionalDecimal(figures.currentAssets),
@@ -65,6 +130,7 @@ function toStatementFacts(statement: CompanyStatement): CompanyStatementFacts {
       minorityInterest: toOptionalDecimal(figures.minorityInterest),
       leaseLiabilities: toDecimal(figures.leaseLiabilities),
     },
+    figureSources: toFigureSources(statement.figureSources),
     shares: shares && {
       commonOutstanding: toDecimal(shares.commonOutstanding),
       preferredOutstanding: toDecimal(shares.preferredOutstanding),

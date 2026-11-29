@@ -104,4 +104,13 @@ export class Decimal extends ValueObject<{ value: DecimalJs }> {
   override toString(): string {
     return this.props.value.toFixed();
   }
+
+  /** Só para exibição e exportação (clean-code: arredondar só na apresentação); meio-par. */
+  toFixed(decimalPlaces: number): string {
+    if (!Number.isInteger(decimalPlaces) || decimalPlaces < 0) {
+      throw new RangeError(`Casas decimais inválidas: ${String(decimalPlaces)}`);
+    }
+    const rounded = this.props.value.toDecimalPlaces(decimalPlaces);
+    return (rounded.isZero() ? rounded.abs() : rounded).toFixed(decimalPlaces);
+  }
 }

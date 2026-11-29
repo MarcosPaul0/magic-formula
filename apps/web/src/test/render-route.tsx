@@ -12,4 +12,5 @@ export function renderRoute(path: string) {
       <RouterProvider router={router} />
     </AppProviders>,
   );
+  return router;
 }

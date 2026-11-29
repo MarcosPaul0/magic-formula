@@ -7,8 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { AppProviders } from '../providers';
 import { appRoutes } from '../router';
 
+import { aProblem } from '@/test/data-import-api';
 import { server } from '@/test/msw-server';
-import { aUniverse, screeningUrls, someParameters } from '@/test/screening-api';
+import { aUniverse, rankingUrls, screeningUrls, someParameters } from '@/test/screening-api';
 
 function renderAt(path: string) {
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
@@ -91,4 +92,26 @@ describe('E2 AppShell routes', () => {
       expect(link).toHaveAttribute('aria-current', 'page');
     },
   );
+});
+
+describe('RF-RNK-02 AppShell ranking item', () => {
+  it('WEB-21 shows "Ranking" in the sidebar and opens /ranking when clicked', async () => {
+    server.use(
+      http.get(rankingUrls.snapshots, () => HttpResponse.json([])),
+      http.get(rankingUrls.latest, () =>
+        HttpResponse.json(aProblem(404, 'RANKING_SNAPSHOT_NOT_FOUND', 'Nenhum ranking.'), {
+          status: 404,
+        }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderAt('/');
+    const link = await screen.findByRole('link', { name: 'Ranking' });
+    expect(link).toHaveAttribute('href', '/ranking');
+
+    await user.click(link);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ranking' })).toBeVisible();
+    expect(link).toHaveAttribute('aria-current', 'page');
+  });
 });

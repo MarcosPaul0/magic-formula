@@ -81,6 +81,7 @@ function toEligible(candidate: UniverseCandidate): EligibleCompany {
     markers: candidate.markers,
     isPurchaseBlocked: candidate.isPurchaseBlocked,
     daysSinceResults: required(candidate.daysSinceResults, 'daysSinceResults', cnpj),
+    provenance: required(candidate.provenance, 'provenance', cnpj),
   };
 }
 

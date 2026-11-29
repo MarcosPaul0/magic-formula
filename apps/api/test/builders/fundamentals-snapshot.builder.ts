@@ -6,6 +6,7 @@ import type {
   TickerActivity,
 } from '../../src/modules/market-data/application/ports/fundamentals-reader.port.js';
 import type { StatementFacts } from '../../src/modules/market-data/domain/value-objects/statement-facts.vo.js';
+import { localDate } from './dates.js';
 import { decimal } from './statement-facts.builder.js';
 
 export const WEG_CNPJ = '84429695000111';
@@ -37,6 +38,7 @@ export interface TickerActivityOptions {
   readonly ticker?: string;
   readonly specification?: string;
   readonly lastClose?: string;
+  readonly lastTradeDate?: string;
   readonly sessionsSinceLastTrade?: number;
   readonly averageVolume?: string;
   readonly averageQuantity?: string;
@@ -47,6 +49,7 @@ export function aTickerActivity(options: TickerActivityOptions = {}): TickerActi
     ticker: options.ticker ?? 'WEGE3',
     specification: options.specification ?? 'ON      NM',
     lastClose: decimal(options.lastClose ?? '48.36'),
+    lastTradeDate: localDate(options.lastTradeDate ?? '2026-10-30'),
     sessionsSinceLastTrade: options.sessionsSinceLastTrade ?? 0,
     averageVolume: decimal(options.averageVolume ?? '822028790'),
     averageQuantity: decimal(options.averageQuantity ?? '16840900'),

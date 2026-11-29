@@ -29,11 +29,11 @@ Liga cada requisito à regra da metodologia ([01](01-metodologia-do-livro.md)) e
 | RF-IND-02 | E2 | Livro | M-01, M-03 | p. 45–46; p. 123–124 | Implementado |
 | RF-IND-03 | E2 | Livro | M-03 | p. 124; nota 50 (p. 148) | Implementado |
 | RF-IND-04 | E2 | Livro | M-01, M-03 | p. 43–44; p. 124–126 | Implementado |
-| RF-IND-05 | E3 | Sistema | M-03 | — | Pendente |
-| RF-RNK-01 | E3 | Livro | M-02 | p. 51–52; nota 13 (p. 139) | Pendente |
-| RF-RNK-02 | E3 | Livro + Sistema | M-02, M-05 | p. 51–52; p. 102 (~30 ações) | Pendente |
-| RF-RNK-03 | E3 | Sistema | — | — | Pendente |
-| RF-RNK-04 | E3 | Sistema | — | — | Pendente |
+| RF-IND-05 | E3 | Sistema | M-03 | — | Implementado |
+| RF-RNK-01 | E3 | Livro | M-02 | p. 51–52; nota 13 (p. 139) | Implementado |
+| RF-RNK-02 | E3 | Livro + Sistema | M-02, M-05 | p. 51–52; p. 102 (~30 ações) | Implementado |
+| RF-RNK-03 | E3 | Sistema | — | — | Implementado |
+| RF-RNK-04 | E3 | Sistema | — | — | Implementado |
 | RF-CAR-01 | E4 | Livro | M-05 | p. 102; p. 104 (Passos 4–5) | Pendente |
 | RF-CAR-02 | E4 | Livro | M-05 | p. 103–104 (5–7 ações a cada 2–3 meses; 20–33% do capital) | Pendente |
 | RF-CAR-03 | E4 | Livro | M-05 | p. 104 (Passo 4); p. 109–110 | Pendente |
@@ -52,10 +52,10 @@ Liga cada requisito à regra da metodologia ([01](01-metodologia-do-livro.md)) e
 | RF-ACO-02 | E5 | Sistema | — | — | Pendente |
 | RF-ACO-03 | E5 | Livro | M-07 | p. 53; p. 79–80; p. 111 | Pendente |
 | RF-ACO-04 | E5 | Livro | M-07 | p. 68; p. 120 | Pendente |
-| RF-EDU-01 | E3 | Livro | M-01 a M-03 | Cap. 5 (p. 41–47); Cap. 6 (p. 48–53); Apêndice (p. 123–126) | Pendente |
+| RF-EDU-01 | E3 | Livro | M-01 a M-03 | Cap. 5 (p. 41–47); Cap. 6 (p. 48–53); Apêndice (p. 123–126) | Implementado |
 | RF-EDU-02 | E4 | Livro | M-07 | p. 68; p. 78; p. 109; p. 111; nota 24 (p. 143) | Pendente |
 | RF-EDU-03 | E5 | Livro | M-07 | p. 115; p. 68 | Pendente |
-| RF-EDU-04 | E3 | Sistema | — | — | Pendente |
+| RF-EDU-04 | E3 | Sistema | — | — | Implementado |
 | RF-BKT-01 | E6 | Livro | M-08 | nota 10 (p. 139); nota 17 (p. 141); nota 19 (p. 143) | Pendente |
 | RF-BKT-02 | E6 | Sistema | M-08 | — | Pendente |
 | RF-BKT-03 | E6 | Livro | M-07, M-08 | p. 58–59 (Tabela 7.2); p. 116–117 (Tabela A.2) | Pendente |
@@ -64,7 +64,7 @@ Liga cada requisito à regra da metodologia ([01](01-metodologia-do-livro.md)) e
 | RF-ALT-02 | E7 | Sistema | M-06 | — | Pendente |
 | RF-CFG-01 | E2 | Sistema | — | — | Implementado |
 | RF-CFG-02 | E4 | Sistema | — | — | Pendente |
-| RF-EXP-01 | E3 | Sistema | — | — | Pendente |
+| RF-EXP-01 | E3 | Sistema | — | — | Implementado |
 | RF-EXP-02 | E4 | Sistema | M-07 | p. 120 | Pendente |
 | RF-EXP-03 | E4 | Sistema | M-07 | p. 120 | Pendente |
 | RF-EXP-04 | E5 | Sistema | — | — | Pendente |

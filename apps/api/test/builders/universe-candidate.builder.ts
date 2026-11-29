@@ -1,6 +1,10 @@
 import type { TickerFacts } from '../../src/modules/screening/domain/value-objects/ticker-facts.vo.js';
-import type { UniverseCandidate } from '../../src/modules/screening/domain/value-objects/universe-candidate.vo.js';
+import type {
+  CalculationProvenance,
+  UniverseCandidate,
+} from '../../src/modules/screening/domain/value-objects/universe-candidate.vo.js';
 import { localDate } from './dates.js';
+import { aSourceDocument } from './source-document.builder.js';
 import { decimal } from './statement-facts.builder.js';
 
 export function aTickerFacts(overrides: Partial<TickerFacts> = {}): TickerFacts {
@@ -11,8 +15,30 @@ export function aTickerFacts(overrides: Partial<TickerFacts> = {}): TickerFacts 
     market: 'Bolsa',
     specification: 'ON      NM',
     lastClose: decimal('10'),
+    lastTradeDate: localDate('2026-10-30'),
     averageVolume: decimal('2000000'),
     averageQuantity: decimal('200000'),
+    ...overrides,
+  };
+}
+
+/** Proveniência de um ITR, sem contas: os testes que leem as fontes as informam. */
+export function aCalculationProvenance(
+  overrides: Partial<CalculationProvenance> = {},
+): CalculationProvenance {
+  return {
+    document: aSourceDocument(),
+    figureSources: {},
+    ebitTerms: [],
+    marketCapPrices: [
+      {
+        ticker: 'WEGE3',
+        shareClass: 'ON',
+        price: decimal('10'),
+        tradeDate: localDate('2026-10-30'),
+        outstandingShares: decimal('500000000'),
+      },
+    ],
     ...overrides,
   };
 }
@@ -43,6 +69,7 @@ export function aUniverseCandidate(overrides: Partial<UniverseCandidate> = {}): 
     markers: [],
     isPurchaseBlocked: false,
     daysSinceResults: 80,
+    provenance: aCalculationProvenance(),
     ...overrides,
   };
 }
