@@ -1,6 +1,6 @@
 # e4a-plano-lotes proofs
 
-**HEAD**: be96c71
+**HEAD**: 1f5f870
 **Tree**: clean
 **Result**: 80 pass, 0 fail; mutations 5 killed, 0 not
 
