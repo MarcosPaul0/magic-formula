@@ -34,7 +34,7 @@ Padrão comum a todos os arquivos da CVM:
 - Separador `;`, codificação **ISO-8859-1 (Latin-1)**, decimal com ponto.
 - O campo `VERSAO` indica a reapresentação. **Usar sempre a maior versão** de cada `(CNPJ_CIA, DT_REFER)`.
 - Valores em `ESCALA_MOEDA` = `MIL` ou `UNIDADE`. **Normalizar para reais (unidade)**.
-- `ORDEM_EXERC` = `ÚLTIMO` (período corrente) ou `PENÚLTIMO` (comparativo). Usar só `ÚLTIMO`.
+- `ORDEM_EXERC` = `ÚLTIMO` (período corrente) ou `PENÚLTIMO` (comparativo). Na DRE, guardar os dois: `YTD(Y−1,q)` usa o `PENÚLTIMO` ([03 §2.1](03-especificacao-dos-calculos.md)). No balanço, só `ÚLTIMO`.
 
 ### F1 — Cadastro de companhias
 - **Download:** https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv

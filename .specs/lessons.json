@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 5,
+  "next_id": 9,
   "lessons": [
     {
       "id": "L-001",
@@ -76,6 +76,78 @@
       ],
       "created": "2026-10-30T21:36:18Z",
       "last_seen": "2026-10-30T21:36:18Z"
+    },
+    {
+      "id": "L-005",
+      "key": "surviving_mutant::prove a persistence rule through the real write path not by calling its policy directly in the test",
+      "text": "Prove a persistence rule through the real write path, not by calling its policy directly in the test",
+      "signal": "surviving_mutant",
+      "scope": "import-pipeline",
+      "status": "candidate",
+      "features": [
+        "e1-ingestao-dados"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md STM-05 / C13 (import-pipeline)"
+      ],
+      "created": "2026-10-31T03:19:11Z",
+      "last_seen": "2026-10-31T03:19:11Z"
+    },
+    {
+      "id": "L-006",
+      "key": "ac_gap::verify archive checksums and real sizes when reading untrusted files because decompression alone accepts altered bytes",
+      "text": "Verify archive checksums and real sizes when reading untrusted files, because decompression alone accepts altered bytes",
+      "signal": "ac_gap",
+      "scope": "file-ingestion",
+      "status": "candidate",
+      "features": [
+        "e1-ingestao-dados"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md UPL-07 / zip-reader.ts (file-ingestion)"
+      ],
+      "created": "2026-10-31T03:19:11Z",
+      "last_seen": "2026-10-31T03:19:11Z"
+    },
+    {
+      "id": "L-007",
+      "key": "ac_gap::run parsers and clients against the real source before closing because reduced fixtures miss its anomalies",
+      "text": "Run parsers and clients against the real source before closing, because reduced fixtures miss its anomalies",
+      "signal": "ac_gap",
+      "scope": "external-data",
+      "status": "candidate",
+      "features": [
+        "e1-ingestao-dados"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "real-proof.md / f0fe050 6f5d856 (external-data)"
+      ],
+      "created": "2026-10-31T03:19:11Z",
+      "last_seen": "2026-10-31T03:19:11Z"
+    },
+    {
+      "id": "L-008",
+      "key": "ac_gap::check every format pattern in a spec against real data before approval",
+      "text": "Check every format pattern in a spec against real data before approval",
+      "signal": "ac_gap",
+      "scope": "external-data",
+      "status": "candidate",
+      "features": [
+        "e1-ingestao-dados"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "spec.md FCA-04 / ef75b3c (external-data)"
+      ],
+      "created": "2026-10-31T03:19:11Z",
+      "last_seen": "2026-10-31T03:19:11Z"
     }
   ]
 }

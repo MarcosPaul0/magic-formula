@@ -1,0 +1,10 @@
+{
+  "extends": "@mf/tsconfig/nest.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../dist/proof",
+    "types": ["node"]
+  },
+  "include": [".", "../src"],
+  "exclude": ["../src/**/*.spec.ts"]
+}

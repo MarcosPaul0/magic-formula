@@ -26,6 +26,14 @@
 - **Date**: 2026-10-30
 - **Status**: active
 
+### AD-004
+- **Decision**: Pendente. Proposta: (a) a prévia avisa quando um COTAHIST diário deixa um buraco entre o último pregão guardado e o dia do arquivo; (b) a E2 trata uma data-base cuja versão vigente naquela data não tem linhas recorrendo à regra que o usuário decidir (por exemplo, a versão seguinte com linhas, ou a empresa fica fora do ranking).
+- **Reason**: Dois fatos apontados pelo Verifier da E1, ambos conforme a spec. Enviar um COTAHIST diário recente sobre dados antigos deixa um buraco que a atualização não preenche, porque COT-08 parte do último pregão guardado. E a CVM só publica linhas da maior versão, então as versões anteriores chegam vazias: uma data-base entre `receivedAt` da v1 e da v2 encontra um documento sem linhas.
+- **Trade-off**: (a) acrescenta um alerta à prévia, sem bloquear o envio. (b) é escolha entre usar um dado entregue depois da data-base, o que pede cuidado com o ranking point-in-time, e perder a empresa naquela data.
+- **Scope**: `market-data` (prévia de upload), `screening` (E2).
+- **Date**: 2026-10-30
+- **Status**: pending user decision
+
 ## Handoff
 
 _vazio_

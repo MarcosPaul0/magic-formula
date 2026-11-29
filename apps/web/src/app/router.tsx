@@ -15,6 +15,13 @@ export const appRoutes: RouteObject[] = [
           return { Component: HomePage };
         },
       },
+      {
+        path: 'dados',
+        lazy: async () => {
+          const { DataPage } = await import('@/features/data-import');
+          return { Component: DataPage };
+        },
+      },
       { path: '*', element: <NotFoundState /> },
     ],
   },

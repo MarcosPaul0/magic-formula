@@ -13,3 +13,6 @@ docs/
 .specs/
 AGENTS.md
 CLAUDE.md
+
+# Corpo real da resposta do SGS, byte a byte (o hash do CDI é do corpo JSON)
+apps/api/test/fixtures/bcb/

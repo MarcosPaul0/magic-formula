@@ -11,6 +11,14 @@ const isoDateFormatter = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
+/** Data de negócio de um instante técnico, como `importedAt`. */
+export function businessDateOf(instant: Date): LocalDate {
+  const iso = isoDateFormatter.format(instant);
+  const parsed = LocalDate.parse(iso);
+  if (!parsed.ok) throw new Error(`Data do relógio do sistema fora do formato ISO: ${iso}`);
+  return parsed.value;
+}
+
 export class SystemClock implements Clock {
   constructor(private readonly currentInstant: () => Date = () => new Date()) {}
 
@@ -19,9 +27,6 @@ export class SystemClock implements Clock {
   }
 
   today(): LocalDate {
-    const iso = isoDateFormatter.format(this.currentInstant());
-    const parsed = LocalDate.parse(iso);
-    if (!parsed.ok) throw new Error(`Data do relógio do sistema fora do formato ISO: ${iso}`);
-    return parsed.value;
+    return businessDateOf(this.currentInstant());
   }
 }

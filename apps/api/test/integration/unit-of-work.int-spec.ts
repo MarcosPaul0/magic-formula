@@ -1,3 +1,5 @@
+import { setTimeout as sleep } from 'node:timers/promises';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { DomainError, err, ok } from '@mf/shared-kernel';
@@ -86,6 +88,38 @@ describe('Unit of work', () => {
       expect(result).toBe(rejection);
       expect(countSeenInsideTransaction).toBe(1);
       expect(await countThroughBaseClient()).toBe(0);
+    });
+  });
+
+  describe('long writes of an annual import', () => {
+    it('commits a work that outlasts the 5 s default transaction timeout of Prisma', async () => {
+      const result = await unitOfWork.run(async () => {
+        await insertThroughCurrentClient('a');
+        await sleep(5_500);
+        await insertThroughCurrentClient('b');
+        return ok('saved');
+      });
+
+      expect(result).toEqual(ok('saved'));
+      expect(await countThroughBaseClient()).toBe(2);
+    });
+
+    it('queues a transaction behind one that outlasts the 2 s default maxWait of Prisma', async () => {
+      const first = unitOfWork.run(async () => {
+        await insertThroughCurrentClient('a');
+        await sleep(2_500);
+        return ok('first');
+      });
+      await sleep(50);
+
+      const second = await unitOfWork.run(async () => {
+        await insertThroughCurrentClient('b');
+        return ok('second');
+      });
+
+      expect(second).toEqual(ok('second'));
+      expect(await first).toEqual(ok('first'));
+      expect(await countThroughBaseClient()).toBe(2);
     });
   });
 });

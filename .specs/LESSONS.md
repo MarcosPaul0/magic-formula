@@ -38,6 +38,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: verification.md KERN-13 KERN-14 / local-date.ts (shared-kernel)
 - last seen: 2026-10-30T21:36:18Z
 
+### L-005 - Prove a persistence rule through the real write path, not by calling its policy directly in the test
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `import-pipeline` · harmful: 0
+- features: e1-ingestao-dados
+- evidence: verification.md STM-05 / C13 (import-pipeline)
+- last seen: 2026-10-31T03:19:11Z
+
+### L-006 - Verify archive checksums and real sizes when reading untrusted files, because decompression alone accepts altered bytes
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `file-ingestion` · harmful: 0
+- features: e1-ingestao-dados
+- evidence: verification.md UPL-07 / zip-reader.ts (file-ingestion)
+- last seen: 2026-10-31T03:19:11Z
+
+### L-007 - Run parsers and clients against the real source before closing, because reduced fixtures miss its anomalies
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `external-data` · harmful: 0
+- features: e1-ingestao-dados
+- evidence: real-proof.md / f0fe050 6f5d856 (external-data)
+- last seen: 2026-10-31T03:19:11Z
+
+### L-008 - Check every format pattern in a spec against real data before approval
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `external-data` · harmful: 0
+- features: e1-ingestao-dados
+- evidence: spec.md FCA-04 / ef75b3c (external-data)
+- last seen: 2026-10-31T03:19:11Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

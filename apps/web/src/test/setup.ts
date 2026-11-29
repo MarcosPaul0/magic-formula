@@ -1,7 +1,9 @@
 import '@testing-library/jest-dom/vitest';
 
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterAll, afterEach, beforeAll } from 'vitest';
+
+import { server } from './msw-server';
 
 // O jsdom não implementa matchMedia; o hook use-mobile do shadcn depende dele.
 Object.defineProperty(window, 'matchMedia', {
@@ -15,6 +17,15 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 });
 
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' });
+});
+
 afterEach(() => {
   cleanup();
+  server.resetHandlers();
+});
+
+afterAll(() => {
+  server.close();
 });

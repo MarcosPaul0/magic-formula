@@ -159,3 +159,29 @@ describe('KERN-14 LocalDate arithmetic never builds an impossible date', () => {
     expect(date('0001-02-28').plusMonths(-1).toString()).toBe('0001-01-28');
   });
 });
+
+describe('LocalDate calendar helpers', () => {
+  it.each([
+    ['2026-10-26', 1],
+    ['2026-10-27', 2],
+    ['2026-10-30', 5],
+    ['2026-10-31', 6],
+    ['2026-11-01', 7],
+    ['1970-01-01', 4],
+    ['1969-12-28', 7],
+    ['1969-12-29', 1],
+  ])('%s has ISO day of week %i', (iso, dayOfWeek) => {
+    expect(date(iso).dayOfWeek()).toBe(dayOfWeek);
+  });
+
+  it('counts Monday to Friday as weekdays', () => {
+    expect(date('2026-10-26').isWeekday()).toBe(true);
+    expect(date('2026-10-30').isWeekday()).toBe(true);
+    expect(date('2026-10-31').isWeekday()).toBe(false);
+    expect(date('2026-11-01').isWeekday()).toBe(false);
+  });
+
+  it('exposes the year', () => {
+    expect(date('2026-10-30').year).toBe(2026);
+  });
+});

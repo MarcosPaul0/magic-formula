@@ -33,6 +33,9 @@
       "@swc/core",
       "better-sqlite3",
       "prisma"
-    ]
+    ],
+    "overrides": {
+      "multer": "2.5.0"
+    }
   }
 }

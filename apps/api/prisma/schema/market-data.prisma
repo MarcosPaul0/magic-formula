@@ -1,0 +1,177 @@
+// Contexto market-data. Decimais e datas de negócio são String (TEXT), convertidos nos mappers.
+// Tabelas de negócio têm chave natural e não têm timestamp: REL-03 e UPL-11 comparam linha a linha.
+
+model Company {
+  cnpj         String  @id
+  cvmCode      String  @map("cvm_code")
+  legalName    String  @map("legal_name")
+  tradeName    String? @map("trade_name")
+  sector       String?
+  status       String
+  issuerStatus String? @map("issuer_status")
+
+  @@map("market_data_company")
+}
+
+// Sem FK para company: cadastro, FCA e demonstrações chegam em qualquer ordem (edge case da spec).
+model TickerListing {
+  ticker         String  @id
+  cnpj           String
+  shareClass     String  @map("share_class")
+  market         String?
+  listingSegment String? @map("listing_segment")
+  isActive       Boolean @map("is_active")
+
+  @@index([cnpj])
+  @@map("market_data_ticker_listing")
+}
+
+model FinancialStatement {
+  cnpj          String
+  referenceDate String  @map("reference_date")
+  version       Int
+  type          String
+  receivedAt    String  @map("received_at")
+  link          String
+  isCurrent     Boolean @map("is_current")
+  cvmCode       String  @map("cvm_code")
+
+  lines      StatementLine[]
+  shareCount ShareCount?
+
+  @@id([cnpj, referenceDate, version, type])
+  @@index([receivedAt])
+  @@map("market_data_financial_statement")
+}
+
+// BPA e BPP não têm início de período na CVM: nessas linhas, period_start = period_end,
+// porque coluna de chave primária composta não pode ser nula.
+model StatementLine {
+  cnpj          String
+  referenceDate String @map("reference_date")
+  version       Int
+  type          String
+  scope         String
+  accountCode   String @map("account_code")
+  periodOrder   String @map("period_order")
+  periodStart   String @map("period_start")
+  periodEnd     String @map("period_end")
+  description   String
+  value         String
+
+  statement FinancialStatement @relation(fields: [cnpj, referenceDate, version, type], references: [cnpj, referenceDate, version, type], onDelete: Cascade)
+
+  @@id([cnpj, referenceDate, version, type, scope, accountCode, periodOrder, periodStart, periodEnd])
+  @@map("market_data_statement_line")
+}
+
+model ShareCount {
+  cnpj              String
+  referenceDate     String @map("reference_date")
+  version           Int
+  type              String
+  commonPaidIn      String @map("common_paid_in")
+  preferredPaidIn   String @map("preferred_paid_in")
+  commonTreasury    String @map("common_treasury")
+  preferredTreasury String @map("preferred_treasury")
+
+  statement FinancialStatement @relation(fields: [cnpj, referenceDate, version, type], references: [cnpj, referenceDate, version, type], onDelete: Cascade)
+
+  @@id([cnpj, referenceDate, version, type])
+  @@map("market_data_share_count")
+}
+
+model DailyQuote {
+  ticker        String
+  sessionDate   String @map("session_date")
+  close         String
+  volume        String
+  tradeCount    Int    @map("trade_count")
+  quantity      String
+  specification String
+  isin          String
+
+  @@id([ticker, sessionDate])
+  @@index([sessionDate])
+  @@map("market_data_daily_quote")
+}
+
+model BenchmarkPoint {
+  benchmark String
+  pointDate String @map("point_date")
+  value     String
+
+  @@id([benchmark, pointDate])
+  @@map("market_data_benchmark_point")
+}
+
+model SectorClassification {
+  issuerCode     String  @id @map("issuer_code")
+  economicSector String  @map("economic_sector")
+  subsector      String
+  segment        String
+  tradingName    String  @map("trading_name")
+  listingSegment String? @map("listing_segment")
+
+  @@map("market_data_sector_classification")
+}
+
+model DataImport {
+  id            String   @id
+  source        String
+  fileName      String   @map("file_name")
+  sha256        String
+  importedAt    DateTime @map("imported_at")
+  recordCount   Int      @map("record_count")
+  parserVersion String   @map("parser_version")
+  result        String
+  errorMessage  String?  @map("error_message")
+
+  @@index([sha256, result])
+  @@index([importedAt])
+  @@map("market_data_data_import")
+}
+
+model ImportRun {
+  id         String    @id
+  status     String
+  startedAt  DateTime  @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+
+  sources ImportRunSource[]
+
+  @@index([status])
+  @@map("market_data_import_run")
+}
+
+model ImportRunSource {
+  id      String  @id
+  runId   String  @map("run_id")
+  source  String
+  result  String
+  message String?
+
+  run ImportRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@map("market_data_import_run_source")
+}
+
+model DownloadValidator {
+  url          String  @id
+  etag         String?
+  lastModified String? @map("last_modified")
+
+  @@map("market_data_download_validator")
+}
+
+model UploadPreview {
+  id           String   @id
+  fileName     String   @map("file_name")
+  storedPath   String   @map("stored_path")
+  detectedType String   @map("detected_type")
+  createdAt    DateTime @map("created_at")
+
+  @@index([createdAt])
+  @@map("market_data_upload_preview")
+}
